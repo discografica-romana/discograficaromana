@@ -1,7 +1,8 @@
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
+import type { Handle } from '@sveltejs/kit';
 import { createServerClient } from '@supabase/ssr';
 
-export const handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve }) => {
   event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
       getAll() {
@@ -9,7 +10,7 @@ export const handle = async ({ event, resolve }) => {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value, options }) => {
-          event.cookies.set(name, value, options);
+          event.cookies.set(name, value, { ...options, path: options.path ?? '/' });
         });
       },
     },

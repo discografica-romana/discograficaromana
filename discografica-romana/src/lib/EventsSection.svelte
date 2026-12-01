@@ -1,12 +1,14 @@
-<script>
-  export let events = [];
+<script lang="ts">
+  import type { EventListItem } from '$lib/events';
+
+  export let events: EventListItem[] = [];
   export let loading = true;
   export let showAll = true;
-  export let maxItems = null; // number | null - if set, limits displayed items on the page
+  export let maxItems: number | null = null;
 
   $: displayed = maxItems && Array.isArray(events) ? events.slice(0, maxItems) : events;
 
-  function formatDate(dt) {
+  function formatDate(dt: EventListItem['start_at']) {
     if (!dt) return '';
     return new Date(dt).toLocaleString(undefined, {
       day: '2-digit',

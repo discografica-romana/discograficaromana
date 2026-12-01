@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
 
+  type ArtistOption = { id: string | number; name: string };
+
   let selected: 'dashboard' | 'artists' | 'events' | 'studios' | 'publications' = 'dashboard';
 
   // form models
@@ -12,11 +14,16 @@
 
   let msg = '';
   let err = '';
-  let artists = [];
+  let artists: ArtistOption[] = [];
 
   onMount(async () => {
     // fetch artists for publication artist_id reference (optional)
-    const { data, error } = await supabase.from('artists').select('id,name').order('created_at', { ascending: false }).limit(200);
+    const { data, error } = await supabase
+      .from('artists')
+      .select('id,name')
+      .order('created_at', { ascending: false })
+      .limit(200)
+      .overrideTypes<ArtistOption[], { merge: false }>();
     if (!error) artists = data ?? [];
   });
 
@@ -65,7 +72,12 @@
   }
 
   async function refreshArtists() {
-    const { data } = await supabase.from('artists').select('id,name').order('created_at', { ascending: false }).limit(200);
+    const { data } = await supabase
+      .from('artists')
+      .select('id,name')
+      .order('created_at', { ascending: false })
+      .limit(200)
+      .overrideTypes<ArtistOption[], { merge: false }>();
     artists = data ?? [];
   }
 </script>

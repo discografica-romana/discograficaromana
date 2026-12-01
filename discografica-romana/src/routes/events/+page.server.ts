@@ -1,3 +1,4 @@
+import type { EventRow } from '$lib/events';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -8,13 +9,15 @@ export const load: PageServerLoad = async ({ locals }) => {
       .from('events')
       .select('*')
       .gte('start_at', now)
-      .order('start_at', { ascending: true });
+      .order('start_at', { ascending: true })
+      .overrideTypes<EventRow[], { merge: false }>();
 
     const { data: past, error: errPast } = await locals.supabase
       .from('events')
       .select('*')
       .lt('start_at', now)
-      .order('start_at', { ascending: false });
+      .order('start_at', { ascending: false })
+      .overrideTypes<EventRow[], { merge: false }>();
 
     if (errUp || errPast) {
       console.error('Supabase load events error', errUp ?? errPast);
