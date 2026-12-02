@@ -1,32 +1,12 @@
-<script>
-  // minimal hero with video background
-</script>
-
-<section class="hero-minimal" aria-label="Hero">
-  <video class="hero-video" autoplay muted loop playsinline poster="/images/hero-poster.jpg">
-    <source src="/video/1920x1080_orange2.mp4" type="video/mp4" />
-    Your browser does not support the video tag.
-  </video>
-
-  <div class="hero-overlay">
-    <div class="hero-content container">
-      <h1 class="hero-title">Lo spazio delle possibilità</h1>
-      <p class="lead">Artisti e filiera tecnologica del suono sotto lo stesso tetto.</p>
-
-      <div class="hero-actions">
-        <a class="btn primary" href="/events" role="button">Scopri gli Eventi</a>
-        <a class="btn" href="/about" role="button">Conosci il Collettivo</a>
-      </div>
+<section class="dr-hero">
+  <img class="dr-hero-image" src="/images/hero-poster.jpg" alt="" width="1280" height="570" fetchpriority="high" />
+  <div class="dr-wrap dr-hero-content">
+    <p class="dr-kicker">Collettivo musicale indipendente</p>
+    <h1>Lo spazio delle<br />possibilità.</h1>
+    <p class="dr-hero-lead">Artisti, spazi e competenze per fare musica insieme, dalla prima idea alla pubblicazione.</p>
+    <div class="dr-actions">
+      <a class="dr-button dr-button-primary" href="/about">Conosci il collettivo</a>
+      <a class="dr-button dr-button-outline" href="/residencies">Esplora le residenze</a>
     </div>
-
-    <!-- scroll indicator (replaced) -->
-    <a href="#chi-siamo" class="arrow-container" aria-label="Scorri al contenuto" role="link">
-      <div class="arrow-2" aria-hidden="true">
-        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 5v12" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M6.5 12.5L12 18l5.5-5.5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-    </a>
   </div>
 </section>

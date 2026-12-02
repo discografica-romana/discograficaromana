@@ -1,2 +1,41 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+  import ContentCard from '$lib/demo/ContentCard.svelte';
+  import PageIntro from '$lib/demo/PageIntro.svelte';
+  import SectionHeading from '$lib/demo/SectionHeading.svelte';
+  import { artists } from '$lib/demo/content';
+
+  const residents = artists.filter((artist) => artist.relationship === 'Resident');
+  const guestGroups = [
+    { title: 'Ospiti in residenza', artists: artists.filter((artist) => artist.relationship === 'Ospite in residenza') },
+    { title: 'Altre collaborazioni', artists: artists.filter((artist) => artist.relationship === 'Collaborazione') }
+  ];
+</script>
+
+<PageIntro title="Artisti" intro="Percorsi continuativi, periodi in studio e collaborazioni di progetto. I profili di questa pagina sono dimostrativi." />
+
+<div class="dr-wrap dr-page-body">
+  <section>
+    <SectionHeading title="Resident" intro="Chi porta avanti un percorso di ricerca e produzione con il collettivo." />
+    <div class="dr-grid dr-grid-four">
+      {#each residents as artist (artist.slug)}
+        <ContentCard title={artist.title} summary={artist.summary} href={'/artists/' + artist.slug} art={artist.art} />
+      {/each}
+    </div>
+  </section>
+
+  <section id="ospiti" class="dr-section dr-section-line">
+    <SectionHeading title="Ospiti e collaborazioni" />
+    <div class="dr-grid dr-grid-two dr-guest-groups">
+      {#each guestGroups as group (group.title)}
+        <section>
+          <h3>{group.title}</h3>
+          <ul class="dr-resource-list">
+            {#each group.artists as artist (artist.slug)}
+              <li><a href={'/artists/' + artist.slug}>{artist.title}</a><p>{artist.summary}</p></li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    </div>
+  </section>
+</div>
