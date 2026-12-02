@@ -2,96 +2,63 @@
 
 🇬🇧 English · **[Italiano](README.it.md)**
 
-Web application for **Discografica Romana**: the label's website, with a public showcase of events and studios and a private area to manage content (artists, events, studios, publications).
+Discografica Romana is an independent music collective that connects artists, spaces, equipment and expertise, from experimentation through release.
 
-> This is the `main` branch: the full application, with a Supabase backend and an admin area.
-> The `landing-page` branch holds the static landing page published at [discograficaromana.it](https://discograficaromana.it).
+The `main` branch contains the first public SvelteKit demo prepared for review with Xonex. The `landing-page` branch contains the source for the static landing page published at [discograficaromana.it](https://discograficaromana.it).
 
-## Features
+## Public demo
 
-- **Home** with About, Events and Studios sections.
-- **Events** (`/events`): upcoming and past events, loaded from Supabase.
-- **Studios** (`/studios`): studio pages with description and services.
-- **Artists** (`/artists`): artists page.
-- **Admin area** (`/admin`): protected dashboard to add artists, events, studios and publications.
-- **Login** (`/login`): email and password sign-in through Supabase Auth. `/admin` routes redirect to the login page when there is no valid session.
-
-## Tech stack
-
-| Area | Technology |
+| Route | Content |
 | --- | --- |
-| Framework | [SvelteKit 2](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev) |
-| Language | TypeScript |
-| Styling | [Tailwind CSS 4](https://tailwindcss.com) |
-| Icons | [lucide-svelte](https://lucide.dev) |
-| Backend and auth | [Supabase](https://supabase.com) (`@supabase/supabase-js`, `@supabase/ssr`) |
-| Component dev | Storybook 10 |
-| Testing | Vitest + Playwright |
+| `/` | Collective identity, resident artists, activities, collaborations, magazine, network and events |
+| `/about` | Mission, expertise, Muziki Factory as the host venue and organisations in the network |
+| `/artists` | Resident artists, residency guests and collaborators, with individual profiles |
+| `/residencies` and `/studios` | Residency process, workspaces and a request preview |
+| `/services` | Music production, vinyl, photo and video, distribution and events, with detail pages |
+| `/magazine` | Category filters and article pages, including Gear and Releases |
+| `/events` | Sample proposals and archive entries, with event detail pages |
+| `/contact` | Project type selection and a preview of the relevant fields |
 
-## Repository structure
-
-```
-.
-└── discografica-romana/           # SvelteKit application
-    ├── src/
-    │   ├── hooks.server.ts        # server-side Supabase client + session
-    │   ├── lib/                   # components (Navbar, Hero, EventsSection, StudiosSection...)
-    │   │   └── supabaseClient.js  # browser-side Supabase client
-    │   └── routes/
-    │       ├── events/            # events list
-    │       ├── studios/           # studios list
-    │       ├── artists/           # artists
-    │       ├── login/             # authentication
-    │       └── admin/             # protected dashboard
-    ├── static/                    # images, fonts, video
-    └── .storybook/                # Storybook configuration
-```
+Public pages use [typed local data](discografica-romana/src/lib/demo/content.ts) and work without a real database. Sample profiles, articles and events are labelled as demo content. Form previews send no email, make no database writes and store no data. Back-office development, live form integration and the residency configurator are planned for later phases.
 
 ## Getting started
 
-**Requirements:** Node.js 22 and npm, plus a Supabase project.
+Use Node.js 22.12 or later in the Node 22 series and npm. From the repository root, install the locked dependencies.
 
-1. Install dependencies:
+~~~sh
+cd discografica-romana
+npm ci
+~~~
 
-   ```sh
-   cd discografica-romana
-   npm install
-   ```
+If you do not already have a `.env` file, copy `.env.example` to `.env` in the app directory. Both variables are required when building the demo. These example values are enough to browse the public pages.
 
-2. Copy `.env.example` to `.env` in the `discografica-romana/` folder and fill in your Supabase credentials (Project Settings → API):
+~~~env
+PUBLIC_SUPABASE_URL=http://127.0.0.1:43918
+PUBLIC_SUPABASE_ANON_KEY=staging-audit-placeholder
+~~~
 
-   ```env
-   PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
-   PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
-   ```
+Git ignores `.env`. Start the server with `npm run dev` and open `http://localhost:5173`.
 
-   `.env` is ignored by git and must never be committed.
+### Login and admin
 
-3. Start the development server:
+`/login` uses email and password with Supabase Auth. `/admin` redirects to login when there is no session. The existing dashboard inserts records into the `artists`, `events`, `studios` and `publications` tables. To try it, use a test Supabase project with the schema, a user account and access policies configured. Set the project URL and anonymous key in `.env`. Admin inserts are independent of the content shown in the public demo.
 
-   ```sh
-   npm run dev
-   ```
+### Available commands
 
-   The site is available at `http://localhost:5173`.
-
-### Database
-
-The app reads from and writes to these Supabase tables: `events`, `studios`, `artists`, `publications`. Access to the admin area requires a user created in Supabase Auth (Authentication → Users). Configure Row Level Security so that public read access is limited to `events` and `studios`, and write access is restricted to authenticated users.
-
-### Available scripts
-
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Development server with hot reload |
-| `npm run build` | Production build |
-| `npm run preview` | Preview the production build locally |
-| `npm run check` | Type checking with `svelte-check` |
-| `npm run storybook` | Storybook at `http://localhost:6006` |
+| `npm run dev` | Start the development server |
+| `npm run check` | Check types with `svelte-check` |
+| `npm run build` | Build the client and server bundles |
+| `npm run preview` | Preview the build locally |
+| `npm run storybook` | Start Storybook |
+| `npm run build-storybook` | Build Storybook as a static site |
 
-## Deployment
+## Structure and deployment
 
-The build uses `@sveltejs/adapter-auto`, which picks the right adapter for the hosting platform. On an unsupported platform, replace it with a suitable one. Set the two `PUBLIC_SUPABASE_*` variables in the production environment as well.
+The app uses SvelteKit 2, Svelte 5, TypeScript, Vite and Tailwind CSS. `discografica-romana/src/routes/` contains pages and layouts, `src/lib/demo/` holds reusable public components and data, and `static/` contains images, fonts and video. The server-side Supabase client and session handling are in `src/hooks.server.ts`.
+
+The build uses `@sveltejs/adapter-auto`. Staging requires an environment that supports SvelteKit server-side rendering, a compatible adapter and both `PUBLIC_SUPABASE_*` variables.
 
 ## Credits
 
