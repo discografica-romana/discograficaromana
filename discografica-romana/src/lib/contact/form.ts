@@ -1,6 +1,7 @@
 import type { Answers, Field, FieldItem, Path } from './types';
 
 export type Errors = Record<string, string>;
+export const unknownValue = 'unknown';
 
 export function visibleFields(items: readonly FieldItem[], answers: Answers): Field[] {
   return items.filter((item) => !item.when || item.when(answers)).flatMap((item) =>
@@ -31,10 +32,12 @@ function isDate(value: string) {
   return Number.isSafeInteger(year) && year > 0 && day > 0 && day <= monthDays[month - 1];
 }
 
-function validationError(field: Field, value: Answers[string], badInput: boolean) {
+function validationError(field: Field, answers: Answers, badInput: boolean) {
+  const value = answers[field.id];
   if (field.type === 'checkbox') {
     const choices = Array.isArray(value) ? value : [];
-    if ((field.required && !choices.length) || choices.some((choice) => !field.options.some(({ value }) => value === choice))) {
+    if ((field.required && !choices.length) || choices.some((choice) => !field.options.some(({ value }) => value === choice))
+      || (field.exclusive && choices.includes(field.exclusive) && choices.length > 1)) {
       return "Seleziona almeno un'opzione.";
     }
     return;
@@ -49,9 +52,24 @@ function validationError(field: Field, value: Answers[string], badInput: boolean
 
   const raw = typeof value === 'string' ? value : '';
   const text = raw.trim();
+  if ('allowUnknown' in field && field.allowUnknown && text === unknownValue) return;
   if (badInput && field.type === 'date') return 'Inserisci una data valida.';
   if (badInput && field.type === 'euro') return 'Inserisci un importo maggiore di zero.';
-  if (badInput && field.type === 'number') return 'Inserisci un numero valido.';
+  if (field.type === 'number' && (badInput || text)) {
+    const number = badInput ? NaN : Number(text);
+    switch (field.numeric) {
+      case 'integer':
+        return Number.isInteger(number) && number > 0 ? undefined : 'Inserisci un numero intero maggiore di zero.';
+      case 'positive':
+        return Number.isFinite(number) && number > 0 ? undefined : 'Inserisci un numero maggiore di zero.';
+      case 'minutes':
+        return Number.isFinite(number) && number >= 0 ? undefined : 'Inserisci un numero di minuti maggiore o uguale a zero.';
+      case 'seconds':
+        return Number.isInteger(number) && number >= 0 && number <= 59 ? undefined : 'Inserisci un numero intero di secondi da 0 a 59.';
+      default:
+        return Number.isFinite(number) ? undefined : 'Inserisci un numero valido.';
+    }
+  }
   if (!text) return field.required || raw ? 'Compila questo campo.' : undefined;
 
   switch (field.type) {
@@ -66,19 +84,21 @@ function validationError(field: Field, value: Answers[string], badInput: boolean
     case 'euro':
       if (!Number.isFinite(Number(text)) || Number(text) <= 0) return 'Inserisci un importo maggiore di zero.';
       break;
-    case 'number':
-      if (!Number.isFinite(Number(text))) return 'Inserisci un numero valido.';
-      break;
-    case 'date':
+    case 'date': {
       if (!isDate(text)) return 'Inserisci una data valida.';
+      const start = field.from ? answers[field.from] : undefined;
+      if (typeof start === 'string' && isDate(start) && text.padStart(start.length, '0') < start.padStart(text.length, '0')) {
+        return 'La data di fine non può precedere quella di inizio.';
+      }
       break;
+    }
   }
 }
 
 export function validate(items: readonly FieldItem[], answers: Answers, badInputs: ReadonlySet<string> = new Set()): Errors {
   const errors: Errors = {};
   for (const field of visibleFields(items, answers)) {
-    const error = validationError(field, answers[field.id], badInputs.has(field.id));
+    const error = validationError(field, answers, badInputs.has(field.id));
     if (error) errors[field.id] = error;
   }
   return errors;
@@ -108,17 +128,22 @@ export function transferAnswers(from: Path | undefined, to: Path | undefined, an
 
   const ids = from.transfer?.[to.id] ?? [];
   const extras = Object.fromEntries(Object.entries(activeAnswers(from, answers)).filter(([id]) => ids.includes(id)));
-  return activeAnswers(to, { ...shared, ...extras });
+  // An explicitly mapped answer can become relevant after the destination's branch is chosen.
+  return { ...activeAnswers(to, shared), ...extras };
 }
 
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumSignificantDigits: 17 });
 
 export function summarySections(path: Path, answers: Answers) {
   const active = activeAnswers(path, answers);
-  const fields = visibleFields(allItems(path), answers);
+  const steps = path.steps.map((step) => ({
+    id: step.id, title: step.title, fields: visibleFields(step.items, answers)
+  }));
+  const fields = steps.flatMap((step) => step.fields);
 
   return path.summary.sections.map((section) => ({
     ...section,
+    editSteps: steps.filter((step) => step.fields.some((field) => field.summary === section.id && Object.hasOwn(active, field.id))),
     entries: fields.filter((field) => field.summary === section.id && Object.hasOwn(active, field.id))
       .map((field) => {
         const value = active[field.id];
@@ -126,6 +151,8 @@ export function summarySections(path: Path, answers: Answers) {
         if ('options' in field) {
           const selected = typeof value === 'string' ? [value] : value ?? [];
           display = field.options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(', ');
+        } else if ('allowUnknown' in field && field.allowUnknown && value === unknownValue) {
+          display = 'Da definire';
         } else if (field.type === 'euro') {
           display = euro.format(Number(value));
         } else if (field.type === 'date' && typeof value === 'string') {

@@ -80,6 +80,15 @@
 }
 .contact-option:has(:checked) { border-color: var(--accent); }
 .contact-option input { margin: 0; flex: none; accent-color: var(--accent); }
+.contact-option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.contact-option small { display: block; color: var(--dr-soft); }
+.contact-visual-options { display: flex; }
+.contact-visual-options .contact-option { flex-wrap: wrap; }
+.contact-quantities .contact-option { justify-content: center; min-width: 4.5rem; min-height: 3.2rem; font-weight: 700; }
+.contact-option-art { display: grid; place-items: center; min-height: 4.1rem; }
+.contact-swatch { width: 1.2rem; height: 1.2rem; border: 1px solid #939398; border-radius: 50%; }
+.contact-field-group > :is(h4, p) { margin-block: .6rem; }
+.contact-summary-edits { display: flex; flex-wrap: wrap; gap: .25rem .85rem; }
 .contact-field :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
   display: block;
   width: 100%;
@@ -129,6 +138,6 @@
 .contact-summary dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 48rem) {
-  .contact-options { display: grid; }
+  .contact-options:not(.contact-visual-options) { display: grid; }
   .contact-recapiti { grid-template-columns: minmax(0, 1fr); }
 }

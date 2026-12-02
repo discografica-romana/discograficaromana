@@ -1,6 +1,9 @@
 import { budgetFields, contactFields, profileFields, timingFields, whenSelected } from './groups';
 import type { ChoiceId } from './choices';
 import type { Answers, Path } from './types';
+import { residencyPath } from './residency';
+import { studiosPath } from './studios';
+import { vinylPath } from './vinyl';
 
 export const projectPath = {
   id: 'progetto-musicale',
@@ -101,7 +104,7 @@ export const orientationPath = {
   title: 'Non devi avere già tutte le risposte.',
   intro: "Hai un'idea, una curiosità o un progetto che non sai ancora come sviluppare? Raccontaci da dove parti. Possiamo aiutarti a individuare il percorso più adatto alle tue esigenze.",
   access: 'Iniziamo a parlarne',
-  transfer: { 'progetto-musicale': ['idea', 'materials'] },
+  transfer: { 'progetto-musicale': ['idea', 'materials'], vinile: ['materials'], studi: ['idea', 'materials'] },
   steps: [
     {
       id: 'request', title: 'Raccontaci',
@@ -160,7 +163,7 @@ export const orientationPath = {
   }
 } satisfies Path;
 
-const paths: readonly Path[] = [projectPath, orientationPath];
+const paths: readonly Path[] = [projectPath, orientationPath, residencyPath, vinylPath, studiosPath];
 
 export function getPath(id: string | undefined) {
   return paths.find((path) => path.id === id);

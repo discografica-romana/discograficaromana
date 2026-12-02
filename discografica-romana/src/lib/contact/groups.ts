@@ -3,6 +3,16 @@ import type { Condition, Field, FieldGroup } from './types';
 export const whenSelected = (id: string, ...values: string[]): Condition =>
   (answers) => values.some((value) => answers[id] === value);
 
+export const whenIncludes = (id: string, ...values: string[]): Condition =>
+  (answers) => {
+    const selected = answers[id];
+    return Array.isArray(selected) && values.some((value) => selected.includes(value));
+  };
+
+export function options(...entries: [string, string][]) {
+  return entries.map(([value, label]) => ({ value, label }));
+}
+
 export function profileFields(required: boolean, summary: string): FieldGroup {
   const identity = (id: string, label: string, mandatory: boolean, ...profiles: string[]): Field => ({
     id, label, type: 'text', summary, required: required && mandatory,
@@ -55,19 +65,19 @@ export function contactFields(summary: string): FieldGroup {
   };
 }
 
-export function budgetFields(summary: string): FieldGroup {
+export function budgetFields(summary: string, label = 'Hai già previsto un budget per questo progetto?', amountLabel = 'Budget indicativo in euro'): FieldGroup {
   return {
     id: 'budget-fields',
     fields: [
       {
-        id: 'budget', label: 'Hai già previsto un budget per questo progetto?', type: 'radio', summary,
+        id: 'budget', label, type: 'radio', summary,
         options: [
           { value: 'amount', label: 'Sì, ho un budget indicativo.' },
           { value: 'costs', label: 'Ho bisogno di capire i costi.' },
           { value: 'discuss', label: 'Preferisco parlarne durante un primo confronto.' }
         ]
       },
-      { id: 'budget-amount', label: 'Budget indicativo in euro', type: 'euro', required: true, when: whenSelected('budget', 'amount'), summary }
+      { id: 'budget-amount', label: amountLabel, type: 'euro', required: true, when: whenSelected('budget', 'amount'), summary }
     ]
   };
 }

@@ -17,10 +17,13 @@
   {/each}
 {/snippet}
 
-{#if 'fields' in item}
+{#if 'fields' in item && (!item.when || item.when(answers))}
   <div class="contact-field-group" class:contact-recapiti={item.id === 'contact-fields'}>
+    {#if item.title}<h4>{item.title}</h4>{/if}
+    {#if item.intro}<p class="contact-help">{item.intro}</p>{/if}
     {@render fields()}
+    {#if item.note}<p class="contact-help">{item.note}</p>{/if}
   </div>
-{:else}
+{:else if !('fields' in item)}
   {@render fields()}
 {/if}

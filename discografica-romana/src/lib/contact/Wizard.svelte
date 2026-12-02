@@ -8,6 +8,7 @@
   import Progress from './Progress.svelte';
   import StepNavigation from './StepNavigation.svelte';
   import Summary from './Summary.svelte';
+  import VinylSummary from './VinylSummary.svelte';
 
   let { path, answers, onanswer, onchoose, oncomplete }: {
     path: Path;
@@ -103,13 +104,14 @@
       {#each step.items as item (item.id)}
         <FieldGroup {item} {answers} {errors} onanswer={answer} />
       {/each}
+      {#if path.id === 'vinile' && step.id === 'disc'}<VinylSummary {answers} />{/if}
       {#if suggestion}
         <aside class="contact-suggestion" aria-labelledby="contact-suggestion-title">
           <h4 id="contact-suggestion-title">Potrebbe interessarti</h4>
           <p><strong>{suggestion.title}</strong></p>
           <p>{suggestion.description}</p>
           <div class="dr-actions">
-            {#if suggestion.legacy || getPath(suggestion.id)}
+            {#if getPath(suggestion.id)}
               <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
             {:else}
               <button type="button" class="dr-button dr-button-outline" disabled>Esplora questo percorso</button>

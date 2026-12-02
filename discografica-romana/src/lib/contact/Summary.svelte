@@ -1,6 +1,7 @@
 <script lang="ts">
   import { summarySections } from './form';
   import type { Answers, Path } from './types';
+  import VinylSummary from './VinylSummary.svelte';
 
   let { path, answers, onedit, onback, oncomplete }: {
     path: Path;
@@ -9,14 +10,23 @@
     onback: () => void;
     oncomplete: () => void;
   } = $props();
+  let action = $derived(typeof path.summary.action === 'function' ? path.summary.action(answers) : path.summary.action);
+  let note = $derived(typeof path.summary.note === 'function' ? path.summary.note(answers) : path.summary.note);
 </script>
 
 {#each summarySections(path, answers) as section (section.id)}
   <section class="contact-summary">
     <header>
       <h4>{section.title}</h4>
-      <button type="button" class="dr-text-link contact-link" aria-label={'Modifica ' + section.title} onclick={() => onedit(section.step)}>Modifica</button>
+      <div class="contact-summary-edits">
+        {#each section.editSteps as step (step.id)}
+          <button type="button" class="dr-text-link contact-link"
+            aria-label={section.editSteps.length > 1 ? 'Modifica ' + step.title + ' · ' + section.title : 'Modifica ' + section.title}
+            onclick={() => onedit(step.id)}>Modifica{section.editSteps.length > 1 ? ' ' + step.title : ''}</button>
+        {/each}
+      </div>
     </header>
+    {#if path.id === 'vinile' && section.id === 'disc'}<VinylSummary {answers} details={false} />{/if}
     <dl>
       {#each section.entries as entry (entry.id)}
         <div>
@@ -27,8 +37,8 @@
     </dl>
   </section>
 {/each}
-<p class="contact-help">{path.summary.note}</p>
+{#if note}<p class="contact-help">{note}</p>{/if}
 <div class="dr-actions">
-  <button type="button" class="dr-button dr-button-primary" onclick={oncomplete}>{path.summary.action}</button>
+  <button type="button" class="dr-button dr-button-primary" onclick={oncomplete}>{action}</button>
   <button type="button" class="dr-button dr-button-outline" onclick={onback}>Indietro</button>
 </div>

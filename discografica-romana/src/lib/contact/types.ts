@@ -1,7 +1,7 @@
 import type { ChoiceId } from './choices';
 
 export type Answers = Readonly<Partial<Record<string, string | readonly string[]>>>;
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; description?: string; diameter?: number; swatch?: string };
 export type Condition = (answers: Answers) => boolean;
 export type Field = {
   id: string;
@@ -12,11 +12,13 @@ export type Field = {
   placeholder?: string;
   summary: string;
 } & (
-  | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'number' | 'euro' | 'date' }
-  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[] }
+  | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'euro' }
+  | { type: 'number'; numeric?: 'integer' | 'positive' | 'minutes' | 'seconds'; allowUnknown?: boolean }
+  | { type: 'date'; from?: string; allowUnknown?: boolean }
+  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[]; visual?: 'disc' | 'quantity' | 'swatch'; exclusive?: string }
 );
 
-export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean };
+export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean; title?: string; intro?: string; note?: string };
 export type FieldItem = Field | FieldGroup;
 export type Step = { id: string; title: string; short?: string; heading?: string; items: readonly FieldItem[] };
 export type Path = {
@@ -31,8 +33,8 @@ export type Path = {
     title: string;
     review: string;
     sections: readonly { id: string; title: string; step: string }[];
-    action: string;
-    note: string;
+    action: string | ((answers: Answers) => string);
+    note?: string | ((answers: Answers) => string | undefined);
   };
 };
 

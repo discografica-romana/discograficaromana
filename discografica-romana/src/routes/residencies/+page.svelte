@@ -1,7 +1,8 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
-  import RequestPreview from '$lib/demo/RequestPreview.svelte';
+  import { contactHref } from '$lib/contact/choices';
+  import { residencyPath } from '$lib/contact/residency';
 </script>
 
 <PageIntro title="Residenze" intro="Un periodo di lavoro a Formello per sviluppare musica, provare idee in studio e confrontarsi con il collettivo." />
@@ -33,5 +34,7 @@
     </ol>
   </section>
 
-  <RequestPreview kind="residenza" contactLink />
+  <div class="dr-section dr-section-line">
+    <a class="dr-button dr-button-primary" href={contactHref(residencyPath.id)}>{residencyPath.access}</a>
+  </div>
 </div>

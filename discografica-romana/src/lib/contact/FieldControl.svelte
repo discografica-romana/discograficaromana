@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { fieldLabel } from './form';
+  import { fieldLabel, unknownValue } from './form';
   import type { Answers, Field } from './types';
+  import VinylDisc from './VinylDisc.svelte';
 
   let { field, answers, error, onanswer }: {
     field: Field;
@@ -12,6 +13,7 @@
   let id = $derived('contact-field-' + field.id);
   let value = $derived(answers[field.id]);
   let label = $derived(fieldLabel(field, answers));
+  let unknown = $derived('allowUnknown' in field && field.allowUnknown && value === unknownValue);
   let description = $derived([
     field.help ? id + '-help' : '',
     error ? id + '-error' : ''
@@ -20,6 +22,13 @@
   function input(event: Event & { currentTarget: HTMLInputElement }) {
     const control = event.currentTarget;
     onanswer(field.id, control.value, control.validity.badInput);
+  }
+
+  function toggle(option: string, checked: boolean) {
+    if (field.type !== 'checkbox') return;
+    const selected = typeof value === 'string' ? [] : value ?? [];
+    const others = selected.filter((item) => item !== option && (!checked || item !== field.exclusive));
+    onanswer(field.id, checked ? [...(option === field.exclusive ? [] : others), option] : others);
   }
 </script>
 
@@ -40,23 +49,30 @@
   <fieldset class="contact-field" aria-describedby={description}>
     <legend>{@render question()}</legend>
     {@render help()}
-    <div class="contact-options">
+    <div class="contact-options" class:contact-visual-options={field.visual} class:contact-quantities={field.visual === 'quantity'}>
       {#each field.options as option, index (option.value)}
         <label class="contact-option">
           {#if field.type === 'radio'}
             <input id={index === 0 ? id : undefined} type="radio" name={id} value={option.value}
               checked={value === option.value} required={field.required}
-              aria-describedby={description}
+              aria-label={option.description ? option.label : undefined}
+              aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
               onchange={() => onanswer(field.id, option.value)} />
           {:else}
             {@const selected = typeof value === 'string' ? [] : value ?? []}
             <input id={index === 0 ? id : undefined} type="checkbox" checked={selected.includes(option.value)}
               aria-invalid={error ? true : undefined} aria-describedby={description}
-              onchange={(event) => onanswer(field.id, event.currentTarget.checked
-                ? [...selected, option.value]
-                : selected.filter((item) => item !== option.value))} />
+              onchange={(event) => toggle(option.value, event.currentTarget.checked)} />
           {/if}
-          <span>{option.label}</span>
+          {#if option.diameter}
+            <span class="contact-option-art"><VinylDisc size={option.diameter * .34}
+              finish={field.id === 'finish' ? option.value : undefined} /></span>
+          {:else if option.swatch}
+            <span class="contact-swatch" style:background={option.swatch} aria-hidden="true"></span>
+          {/if}
+          <span>{option.label}
+            {#if option.description}<small id={id + '-option-' + index}>{option.description}</small>{/if}
+          </span>
         </label>
       {/each}
     </div>
@@ -64,7 +80,7 @@
   </fieldset>
 {:else}
   <div class="contact-field">
-    <label for={id}>{@render question()}</label>
+    <label for={id} id={id + '-label'}>{@render question()}</label>
     {@render help()}
     {#if field.type === 'textarea'}
       <textarea {id} rows="4" value={typeof value === 'string' ? value : ''} placeholder={field.placeholder}
@@ -81,10 +97,20 @@
       </select>
     {:else}
       <input {id} type={field.type === 'euro' ? 'number' : field.type}
-        step={field.type === 'euro' || field.type === 'number' ? 'any' : undefined}
-        value={typeof value === 'string' ? value : ''} placeholder={field.placeholder}
-        required={field.required} aria-invalid={error ? true : undefined} aria-describedby={description}
+        step={field.type === 'number' && (field.numeric === 'integer' || field.numeric === 'seconds') ? '1'
+          : field.type === 'euro' || field.type === 'number' ? 'any' : undefined}
+        value={!unknown && typeof value === 'string' ? value : ''} placeholder={field.placeholder}
+        disabled={unknown} required={field.required} aria-invalid={error ? true : undefined} aria-describedby={description}
         oninput={input} />
+      {#if 'allowUnknown' in field && field.allowUnknown}
+        <div class="contact-options">
+          <label class="contact-option">
+            <input type="checkbox" checked={unknown} aria-describedby={id + '-label'}
+              onchange={(event) => onanswer(field.id, event.currentTarget.checked ? unknownValue : '')} />
+            <span>Da definire</span>
+          </label>
+        </div>
+      {/if}
     {/if}
     {@render feedback()}
   </div>

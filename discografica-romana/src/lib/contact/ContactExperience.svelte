@@ -5,15 +5,16 @@
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
   import { getPath } from './paths';
+  import { studioPrefill } from './studios';
   import Completion from './Completion.svelte';
   import Wizard from './Wizard.svelte';
   import type { Answers } from './types';
   import './contact.css';
 
-  let { initial, intro }: { initial: ChoiceId | undefined; intro: Snippet } = $props();
+  let { initial, prefill, intro }: { initial: ChoiceId | undefined; prefill: Answers; intro: Snippet } = $props();
 
   let selected = $state(untrack(() => initial));
-  let answers: Answers = $state({});
+  let answers: Answers = $state(untrack(() => prefill));
   let edited = $state(false);
   let completed = $state(false);
   let completionUrl: string | undefined;
@@ -72,6 +73,7 @@
   function chooserUrl() {
     const url = new URL(location.href);
     url.searchParams.delete('richiesta');
+    url.searchParams.delete('esigenza');
     url.hash = '';
     return url;
   }
@@ -145,7 +147,7 @@
     });
   });
 
-  afterNavigate(({ to, type }) => {
+  afterNavigate(({ from, to, type }) => {
     const id = to ? choiceIn(to.url) : undefined;
     if (type === 'goto' && to?.url.href === completionUrl && completionUrl) {
       completionUrl = undefined;
@@ -158,17 +160,17 @@
     }
     if (id !== selected) {
       const previous = selected;
-      answers = transferAnswers(path, getPath(id), answers);
+      answers = { ...transferAnswers(path, getPath(id), answers), ...(to ? studioPrefill(to.url.searchParams) : {}) };
       selected = id;
       edited = false;
       void focus(id ? 'contact-path-title' : 'contact-choice-' + previous);
-    } else if (type === 'enter' && id) {
+    } else if (id && (type === 'enter' || from?.route.id !== '/contact')) {
       void focus('contact-path-title');
     }
   });
 </script>
 
-<div hidden={completed}>{@render intro()}</div>
+<div hidden={completed || Boolean(choice)}>{@render intro()}</div>
 <div class="dr-wrap dr-page-body contact-experience">
   {#if completed}
     <Completion onnewrequest={startNewRequest} />
