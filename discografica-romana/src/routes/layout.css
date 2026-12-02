@@ -297,7 +297,7 @@
   border: 1px solid var(--dr-line);
   border-top: 2px solid var(--accent);
 }
-.dr-request :where(h2, p + p, h2 + p) { margin-top: .55rem; }
+.dr-request h2 + p { margin-top: .55rem; }
 .dr-request p { color: var(--dr-soft); }
 .dr-main .dr-note { color: var(--dr-soft); font-size: .975rem; }
 .dr-request-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
@@ -314,23 +314,6 @@
   font: inherit;
 }
 .dr-request-fields input::placeholder { color: #a4a4ab; opacity: 1; }
-.dr-request-status { color: var(--accent); min-height: 1.4em; margin-top: .65rem; }
-.dr-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem 2rem; align-items: start; }
-.dr-contact-grid .dr-request { margin-top: 0; }
-.dr-contact-choices { border: 0; min-width: 0; margin: 0; padding: 0; }
-.dr-contact-choices legend { font-weight: 700; margin-bottom: .65rem; }
-.dr-contact-choices label {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  padding: .61rem .75rem;
-  margin-bottom: .35rem;
-  background: var(--dr-raised);
-  border: 1px solid var(--dr-line);
-  cursor: pointer;
-}
-.dr-contact-choices label:has(:checked) { border-color: var(--accent); }
-.dr-contact-choices input { accent-color: var(--accent); margin: 0; }
 .dr-callout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .dr-callout p { margin-top: .5rem; color: var(--dr-soft); }
 
@@ -374,7 +357,7 @@
   .dr-footer-grid { grid-template-columns: 1fr 1fr; }
   .dr-footer-grid > div:first-child { grid-column: 1 / -1; }
   .dr-footer nav ul { grid-template-columns: 1fr; }
-  .dr-grid-three, .dr-grid-two, .dr-detail-grid, .dr-content-split, .dr-index a, .dr-contact-grid, .dr-steps { grid-template-columns: minmax(0, 1fr); }
+  .dr-grid-three, .dr-grid-two, .dr-detail-grid, .dr-content-split, .dr-index a, .dr-steps { grid-template-columns: minmax(0, 1fr); }
   .dr-section-heading { align-items: start; flex-direction: column; }
   .dr-request-fields { grid-template-columns: minmax(0, 1fr); }
 }

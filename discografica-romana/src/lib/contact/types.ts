@@ -1,0 +1,38 @@
+import type { ChoiceId } from './choices';
+
+export type Answers = Readonly<Partial<Record<string, string | readonly string[]>>>;
+export type Option = { value: string; label: string };
+export type Condition = (answers: Answers) => boolean;
+export type Field = {
+  id: string;
+  label: string | ((answers: Answers) => string);
+  required?: boolean;
+  when?: Condition;
+  help?: string;
+  placeholder?: string;
+  summary: string;
+} & (
+  | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'number' | 'euro' | 'date' }
+  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[] }
+);
+
+export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean };
+export type FieldItem = Field | FieldGroup;
+export type Step = { id: string; title: string; short?: string; heading?: string; items: readonly FieldItem[] };
+export type Path = {
+  id: ChoiceId;
+  kicker: string;
+  title: string;
+  intro: string;
+  access: string;
+  steps: readonly Step[];
+  transfer?: Partial<Record<ChoiceId, readonly string[]>>;
+  summary: {
+    title: string;
+    review: string;
+    sections: readonly { id: string; title: string; step: string }[];
+    action: string;
+    note: string;
+  };
+};
+

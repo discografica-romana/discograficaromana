@@ -61,8 +61,3 @@ export const requests = {
 } satisfies Record<string, RequestExample>;
 
 export type RequestKind = keyof typeof requests;
-export const requestKinds = Object.keys(requests) as RequestKind[];
-
-export function readRequestKind(value: string | null): RequestKind {
-  return requestKinds.find((kind) => kind === value) ?? 'residenza';
-}

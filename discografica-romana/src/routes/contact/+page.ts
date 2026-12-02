@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
-import { readRequestKind } from '$lib/demo/requests';
+import { getChoice } from '$lib/contact/choices';
 
 export const load: PageLoad = ({ url }) => ({
-  kind: readRequestKind(url.searchParams.get('richiesta'))
+  kind: getChoice(url.searchParams.get('richiesta'))?.id
 });

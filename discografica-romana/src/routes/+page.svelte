@@ -4,6 +4,8 @@
   import NetworkCards from '$lib/demo/NetworkCards.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { articles, artists, events, services } from '$lib/demo/content';
+  import { contactHref } from '$lib/contact/choices';
+  import { projectPath } from '$lib/contact/paths';
 
   const residents = artists.filter((item) => item.relationship === 'Resident');
   const guests = artists.filter((item) => item.relationship !== 'Resident');
@@ -79,6 +81,6 @@
       <h2>Hai un progetto in mente?</h2>
       <p>Scegli il percorso di contatto più adatto alla tua idea.</p>
     </div>
-    <a class="dr-button dr-button-primary" href="/contact">Vai ai contatti</a>
+    <a class="dr-button dr-button-primary" href={contactHref(projectPath.id)}>{projectPath.access}</a>
   </div>
 </section>
