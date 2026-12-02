@@ -1,4 +1,4 @@
-import type { Answers, Field, FieldItem, Path } from './types';
+import type { Answers, Condition, Field, FieldItem, Option, Path } from './types';
 
 export type Errors = Record<string, string>;
 export const unknownValue = 'unknown';
@@ -17,6 +17,25 @@ export function isAnswered(value: Answers[string]) {
   return typeof value === 'string' ? Boolean(value.trim()) : Boolean(value?.length);
 }
 
+export function applies(rule: boolean | Condition | undefined, answers: Answers) {
+  return typeof rule === 'function' ? rule(answers) : Boolean(rule);
+}
+
+export function visibleOptions(options: readonly Option[], answers: Answers) {
+  return options.filter((option) => !option.when || option.when(answers));
+}
+
+function activeValue(field: Field, answers: Answers) {
+  const value = answers[field.id];
+  if ('options' in field && field.options.some((option) => option.when)) {
+    const options = visibleOptions(field.options, answers);
+    if (typeof value !== 'string') return value?.filter((choice) => options.some(({ value }) => value === choice));
+    if (!options.some((option) => option.value === value)) return;
+  }
+  if ('allowUnknown' in field && value === unknownValue && !applies(field.allowUnknown, answers)) return;
+  return value;
+}
+
 function isEmail(value: string) {
   const [local, domain, extra] = value.split('@');
   return extra === undefined
@@ -33,10 +52,11 @@ function isDate(value: string) {
 }
 
 function validationError(field: Field, answers: Answers, badInput: boolean) {
-  const value = answers[field.id];
+  const value = activeValue(field, answers);
+  const required = applies(field.required, answers);
   if (field.type === 'checkbox') {
     const choices = Array.isArray(value) ? value : [];
-    if ((field.required && !choices.length) || choices.some((choice) => !field.options.some(({ value }) => value === choice))
+    if ((required && !choices.length) || choices.some((choice) => !field.options.some(({ value }) => value === choice))
       || (field.exclusive && choices.includes(field.exclusive) && choices.length > 1)) {
       return "Seleziona almeno un'opzione.";
     }
@@ -44,7 +64,7 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
   }
 
   if (field.type === 'select' || field.type === 'radio') {
-    if ((field.required || value) && !field.options.some((option) => option.value === value)) {
+    if ((required || value) && !field.options.some((option) => option.value === value)) {
       return "Seleziona un'opzione.";
     }
     return;
@@ -52,14 +72,18 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
 
   const raw = typeof value === 'string' ? value : '';
   const text = raw.trim();
-  if ('allowUnknown' in field && field.allowUnknown && text === unknownValue) return;
+  if ('allowUnknown' in field && text === unknownValue) return;
   if (badInput && field.type === 'date') return 'Inserisci una data valida.';
   if (badInput && field.type === 'euro') return 'Inserisci un importo maggiore di zero.';
   if (field.type === 'number' && (badInput || text)) {
     const number = badInput ? NaN : Number(text);
     switch (field.numeric) {
       case 'integer':
-        return Number.isInteger(number) && number > 0 ? undefined : 'Inserisci un numero intero maggiore di zero.';
+        if (!Number.isInteger(number) || number <= 0) return 'Inserisci un numero intero maggiore di zero.';
+        if (field.maximumFrom && number > Number(answers[field.maximumFrom])) {
+          return 'Il numero di brani per questo intervento non può superare il totale.';
+        }
+        return;
       case 'positive':
         return Number.isFinite(number) && number > 0 ? undefined : 'Inserisci un numero maggiore di zero.';
       case 'minutes':
@@ -70,7 +94,7 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
         return Number.isFinite(number) ? undefined : 'Inserisci un numero valido.';
     }
   }
-  if (!text) return field.required || raw ? 'Compila questo campo.' : undefined;
+  if (!text) return required || raw ? 'Compila questo campo.' : undefined;
 
   switch (field.type) {
     case 'email':
@@ -110,8 +134,8 @@ function allItems(path: Path) {
 
 export function activeAnswers(path: Path, answers: Answers): Answers {
   return Object.fromEntries(visibleFields(allItems(path), answers)
-    .filter(({ id }) => isAnswered(answers[id]))
-    .map(({ id }) => [id, answers[id]]));
+    .map((field) => [field.id, activeValue(field, answers)] as const)
+    .filter(([, value]) => isAnswered(value)));
 }
 
 export function sharedAnswers(path: Path, answers: Answers): Answers {
@@ -140,6 +164,11 @@ export function summarySections(path: Path, answers: Answers) {
     id: step.id, title: step.title, fields: visibleFields(step.items, answers)
   }));
   const fields = steps.flatMap((step) => step.fields);
+  const headings = new Map(
+    allItems(path).flatMap((item) => 'fields' in item && item.summarize
+      ? item.fields.map(({ id }) => [id, { id: item.id, title: item.title }] as const)
+      : [])
+  );
 
   return path.summary.sections.map((section) => ({
     ...section,
@@ -151,7 +180,7 @@ export function summarySections(path: Path, answers: Answers) {
         if ('options' in field) {
           const selected = typeof value === 'string' ? [value] : value ?? [];
           display = field.options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(', ');
-        } else if ('allowUnknown' in field && field.allowUnknown && value === unknownValue) {
+        } else if ('allowUnknown' in field && applies(field.allowUnknown, answers) && value === unknownValue) {
           display = 'Da definire';
         } else if (field.type === 'euro') {
           display = euro.format(Number(value));
@@ -162,5 +191,15 @@ export function summarySections(path: Path, answers: Answers) {
         }
         return { id: field.id, label: fieldLabel(field, answers), display };
       })
-  })).filter((section) => section.entries.length);
+  })).filter((section) => section.entries.length).map(({ entries, ...section }) => {
+    const groups = new Map<string, { id: string; title?: string; entries: typeof entries }>();
+    for (const entry of entries) {
+      const heading = headings.get(entry.id);
+      const id = heading?.id ?? '';
+      const group = groups.get(id) ?? { id, title: heading?.title, entries: [] };
+      group.entries.push(entry);
+      groups.set(id, group);
+    }
+    return { ...section, entries, groups: [...groups.values()] };
+  });
 }

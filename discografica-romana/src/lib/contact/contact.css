@@ -86,6 +86,9 @@
 .contact-visual-options .contact-option { flex-wrap: wrap; }
 .contact-quantities .contact-option { justify-content: center; min-width: 4.5rem; min-height: 3.2rem; font-weight: 700; }
 .contact-option-art { display: grid; place-items: center; min-height: 4.1rem; }
+.contact-ratio { display: block; width: var(--ratio-width); aspect-ratio: var(--ratio); border: 1px solid currentColor; border-radius: .2rem; }
+.contact-tags { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+.contact-summary-group { margin: 1rem 0 .45rem; }
 .contact-swatch { width: 1.2rem; height: 1.2rem; border: 1px solid #939398; border-radius: 50%; }
 .contact-field-group > :is(h4, p) { margin-block: .6rem; }
 .contact-summary-edits { display: flex; flex-wrap: wrap; gap: .25rem .85rem; }

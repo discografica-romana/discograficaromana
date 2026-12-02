@@ -95,6 +95,11 @@
 <p class="dr-kicker">{path.kicker}</p>
 <h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
 <p class="contact-intro">{path.intro}</p>
+{#if path.tags}
+  <ul class="contact-tags">
+    {#each path.tags as tag (tag)}<li>{tag}</li>{/each}
+  </ul>
+{/if}
 
 <Progress steps={path.steps} current={index} />
 {#if step}

@@ -314,6 +314,11 @@ test('orientation on mobile with suggestions and a clean return home after compl
   await page.getByRole('checkbox', { name: 'Utilizzare uno studio', exact: true }).uncheck();
   await activity(page, 'Produrre e arrangiare brani');
   await page.locator('.contact-suggestion').getByText('Una produzione musicale', { exact: true }).waitFor();
+  assert.equal(await button(page, 'Esplora questo percorso').isEnabled(), true);
+  await page.getByRole('checkbox', { name: 'Scrivere e registrare musica', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'Produrre e arrangiare brani', exact: true }).uncheck();
+  await activity(page, 'Pubblicare musica');
+  await page.locator('.contact-suggestion').getByText("Un'uscita discografica", { exact: true }).waitFor();
   assert.equal(await button(page, 'Esplora questo percorso').isDisabled(), true);
   await hasText(page, 'Percorso in preparazione.');
   await field(page, 'idea').fill('Orientamento Demo');
@@ -507,8 +512,6 @@ test('browser history and intercepted internal links preserve an active draft un
 
 test('remaining legacy previews and their contextual entry points', () => scenario(async (page) => {
   for (const [id, title] of [
-    ['produzione', 'Parliamo della tua produzione'],
-    ['audiovisivo', 'Immagina il tuo progetto audiovisivo'],
     ['uscita', 'Organizza la tua uscita'],
     ['evento', 'Proponi un evento o un progetto'],
     ['altro', 'Presenta la tua proposta']
@@ -538,8 +541,7 @@ test('remaining legacy previews and their contextual entry points', () => scenar
     await heading(page, 'Sviluppa il tuo progetto musicale.');
     assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, project);
   }
-  await open(page, '/services');
-  await page.locator('a[href^="/services/"]').first().click();
+  await open(page, '/services/distribuzione-uscita');
   await noPrototypeMessaging(page);
   await page.getByRole('link', { name: 'Vai ai contatti', exact: true }).click();
   await button(page, 'Invia la richiesta').waitFor();
@@ -978,4 +980,515 @@ test('completion replaces the form history entry and leaves no editable draft', 
 
   await open(page, '/contact?richiesta=sconosciuta&esigenza=visit');
   await selectorLayout(page);
+}));
+
+const music = '/contact?richiesta=produzione';
+const visual = '/contact?richiesta=audiovisivo';
+const musicAction = 'Richiedi una proposta di produzione';
+const visualAction = 'Richiedi una proposta creativa';
+const checkbox = (page, name) => page.getByRole('checkbox', { name, exact: true });
+
+async function musicProject(page, count) {
+  await choose(page, 'Privato / Altro');
+  await choose(page, 'Per un progetto personale o amatoriale');
+  await next(page);
+  await choose(page, 'Altro / da definire');
+  if (count) await field(page, 'track-count').fill(count);
+  else await activity(page, 'Da definire');
+  await choose(page, "Ho un'idea musicale da sviluppare");
+  await field(page, 'idea').fill('Descrizione musicale di prova');
+}
+
+async function visualProfile(page, client = 'Per il mio progetto artistico') {
+  await choose(page, 'Privato / Altro');
+  await choose(page, client);
+  await next(page);
+  await heading(page, 'Il concept');
+}
+
+async function chooseConcept(page, description = 'Concept di prova da sviluppare') {
+  await choose(page, 'Vorrei costruire il concept insieme a voi');
+  await field(page, 'idea').fill(description);
+  await next(page);
+  await heading(page, 'La produzione');
+}
+
+async function observeDraft(page, markers) {
+  const requests = [];
+  const logs = [];
+  page.on('request', (request) => requests.push([request.method(), request.url(), request.postData(), request.headers()]));
+  page.on('console', (message) => logs.push(message.text()));
+  const storage = () => page.context().storageState({ indexedDB: true });
+  const session = () => page.evaluate(() => Object.fromEntries(
+    Object.entries(sessionStorage).filter(([key]) => !key.startsWith('sveltekit:'))
+  ));
+  const initialStorage = await storage();
+  const initialSession = await session();
+  return async () => {
+    assert.deepEqual(await storage(), initialStorage);
+    assert.deepEqual(await session(), initialSession);
+    const raw = JSON.stringify([requests, logs, page.url()]);
+    for (const marker of markers) {
+      assert.equal(raw.includes(marker), false);
+      assert.equal(raw.includes(encodeURIComponent(marker)), false);
+    }
+    assert.equal(requests.some(([method, , body]) => !['GET', 'HEAD'].includes(method) || body), false);
+  };
+}
+
+test('F04 contextual entry, exclusive guidance, minimum completion and draft protection on mobile', () => scenario(async (page) => {
+  await open(page, '/services/produzione-musicale');
+  await absent(page.locator('.dr-request'));
+  await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).click();
+  await heading(page, 'Dai forma al tuo suono.');
+  await focusIs(page.locator('#contact-path-title'));
+  await belowHeader(page.locator('#contact-path-title'));
+  await noPrototypeMessaging(page);
+  await musicProject(page);
+  await next(page);
+  await heading(page, 'La produzione');
+  await next(page);
+  await focusIs(field(page, 'music-activities'));
+  await belowHeader(field(page, 'music-activities'));
+  await field(page, 'music-activities').press('Space');
+  await heading(page, 'Scrittura e preproduzione');
+  await activity(page, 'Non so ancora di quali interventi ho bisogno');
+  assert.equal(await checkbox(page, 'Scrittura e preproduzione').isChecked(), false);
+  await absent(field(page, 'writing-support'));
+  await activity(page, 'Registrazione');
+  assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), false);
+  await activity(page, 'Non so ancora di quali interventi ho bisogno');
+  await button(page, returnLabel).click();
+  await focusIs(page.locator('#contact-confirm'));
+  await button(page, 'Continua la compilazione').click();
+  await focusIs(button(page, returnLabel));
+  assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), true);
+  await flowLayout(page);
+  await next(page);
+  await contact(page);
+  await review(page);
+  await hasText(page, 'Non so ancora di quali interventi ho bisogno');
+  await button(page, musicAction).click();
+  await completedRequest(page);
+  await travel(page, 'back');
+  await page.waitForURL(new URL('/services/produzione-musicale', base).href);
+  await travel(page, 'forward');
+  await selectorLayout(page);
+}, 390));
+
+test('F04 standalone mix and mastering, partial counts with an unknown total and editable prefills', () => scenario(async (page) => {
+  for (const activityId of ['mix', 'mastering']) {
+    const url = music + '&attivita=' + activityId + '&attivita=guidance&attivita=invalid&attivita=' + activityId;
+    await open(page, url);
+    await heading(page, 'Dai forma al tuo suono.');
+    await button(page, returnLabel).click();
+    await selectorLayout(page);
+    await absent(confirmation(page));
+    await open(page, url);
+    await musicProject(page);
+    await next(page);
+    assert.deepEqual(await group(page, /^Su quali aspetti vuoi lavorare/).getByRole('checkbox', { checked: true }).all()
+      .then((items) => Promise.all(items.map((item) => item.getAttribute('aria-label')))),
+    [activityId === 'mix' ? 'Mix' : 'Mastering']);
+    await choose(page, 'Solo parte del repertorio');
+    await group(page, /^Su quali aspetti vuoi lavorare/).getByRole('checkbox', { name: activityId === 'mix' ? 'Mix' : 'Mastering', exact: true }).uncheck();
+    await absent(field(page, activityId + '-track-count'));
+    await activity(page, activityId === 'mix' ? 'Mix' : 'Mastering');
+    await activity(page, 'Da definire');
+    if (activityId === 'mix') {
+      await absent(field(page, 'mix-final'));
+      await inGroup(page, /^Hai già completato le registrazioni/, 'No').click();
+    } else {
+      await absent(field(page, 'recordings-complete'));
+      await choose(page, 'Altro / da definire');
+      await next(page);
+      await focusIs(field(page, 'mix-final'));
+      await inGroup(page, /^I mix sono definitivi/, 'No').click();
+    }
+    await next(page);
+    await contact(page);
+    await review(page);
+    await hasText(page, 'Numero di brani per questo intervento');
+    await button(page, musicAction).click();
+    await completedRequest(page);
+    assert.equal(new URL(page.url()).search, '');
+  }
+}));
+
+test('F04 all interventions in order, dependent validation and review with deselected responses', () => scenario(async (page) => {
+  await open(page, music);
+  const checkDraft = await observeDraft(page, ['Descrizione musicale di prova', 'referente@example.test', 'Strumento di prova']);
+  await musicProject(page, '3');
+  await field(page, 'materials').fill('https://example.test/recordings');
+  await next(page);
+  const interventions = ['Scrittura e preproduzione', 'Produzione musicale', 'Registrazione', 'Editing audio', 'Mix', 'Mastering'];
+  for (const label of [...interventions].reverse()) await activity(page, label);
+  assert.deepEqual(await page.locator('form .contact-field-group h4').allTextContents(), interventions);
+  await field(page, 'writing-scope').locator('..').locator('..').getByRole('radio', { name: 'Solo parte del repertorio' }).click();
+  await field(page, 'writing-track-count').fill('4');
+  await next(page);
+  await focusIs(field(page, 'writing-track-count'));
+  await hasText(page, 'Il numero di brani per questo intervento non può superare il totale.');
+  await field(page, 'writing-track-count').fill('2');
+  await activity(page, 'Arrangiamento');
+  await choose(page, 'Completamento o revisione di una produzione esistente');
+  await activity(page, 'Voce');
+  await group(page, /^Che cosa devi registrare/).getByRole('checkbox', { name: 'Altro', exact: true }).check();
+  await choose(page, 'In presa diretta');
+  await choose(page, 'Entrambe');
+  await field(page, 'desired-gear').fill('Microfoni di prova');
+  await field(page, 'recording-musicians').fill('3');
+  await activity(page, 'Editing ritmico');
+  await activity(page, 'Ho bisogno di una valutazione');
+  assert.equal(await checkbox(page, 'Editing ritmico').isChecked(), false);
+  await inGroup(page, /^Hai già le registrazioni separate/, 'Sì').click();
+  await absent(field(page, 'recordings-link'));
+  await inGroup(page, /^Hai già completato le registrazioni/, 'No').click();
+  await choose(page, 'Più supporti differenti');
+  await next(page);
+  await focusIs(field(page, 'other-instruments'));
+  await field(page, 'other-instruments').fill('Strumento di prova');
+  await next(page);
+  await focusIs(field(page, 'master-supports'));
+  await activity(page, 'Distribuzione digitale e streaming');
+  await activity(page, 'Vinile');
+  await activity(page, 'CD');
+  await next(page);
+  await heading(page, 'Tempistiche e contatti');
+  await field(page, 'release-date').fill('2027-05-01');
+  await contact(page);
+  await review(page);
+  await hasText(page, 'Microfoni di prova');
+  await hasText(page, 'Distribuzione digitale e streaming, Vinile, CD');
+  await hasText(page, '01/05/2027');
+  await button(page, 'Modifica Progetto').click();
+  await field(page, 'track-count').fill('1');
+  await review(page);
+  await heading(page, 'La produzione');
+  await focusIs(field(page, 'writing-track-count'));
+  await button(page, 'Indietro').click();
+  await heading(page, 'Il progetto musicale');
+  await field(page, 'track-count').fill('3');
+  await next(page);
+  await checkbox(page, 'Registrazione').uncheck();
+  await absent(field(page, 'other-instruments'));
+  await absent(field(page, 'desired-gear'));
+  await next(page);
+  await review(page);
+  await absent(page.getByText('Strumento di prova', { exact: true }));
+  await absent(page.getByText('Microfoni di prova', { exact: true }));
+  await button(page, 'Modifica Interventi richiesti').click();
+  await checkbox(page, 'Mix').uncheck();
+  await review(page);
+  await focusIs(field(page, 'mix-final'));
+  await inGroup(page, /^I mix sono definitivi/, 'Da verificare').click();
+  await review(page);
+  await button(page, musicAction).click();
+  await completedRequest(page);
+  await checkDraft();
+}));
+
+test('F05 only shooting from its contextual CTA, external location and return to choices', () => scenario(async (page) => {
+  await open(page, '/services/foto-video-live-session');
+  await absent(page.locator('.dr-request'));
+  await page.getByRole('link', { name: 'Raccontaci la tua idea', exact: true }).click();
+  await heading(page, "Dai un'immagine al tuo suono.");
+  await visualProfile(page);
+  await activity(page, 'Shooting fotografico');
+  await chooseConcept(page);
+  await absent(field(page, 'song-title'));
+  await absent(field(page, 'session-audio'));
+  await absent(field(page, 'performance-type'));
+  await absent(field(page, 'campaign'));
+  await activity(page, 'Press kit');
+  await inGroup(page, /^Dove vorresti realizzare lo shooting/, 'Location esterna').click();
+  await field(page, 'desired-location').fill('Location fotografica di prova');
+  await inGroup(page, /^Dove vorresti realizzare lo shooting/, 'Da individuare').click();
+  await absent(field(page, 'desired-location'));
+  await inGroup(page, /^Dove vorresti realizzare lo shooting/, 'Location esterna').click();
+  assert.equal(await field(page, 'desired-location').inputValue(), 'Location fotografica di prova');
+  await activity(page, 'Styling');
+  await field(page, 'photo-count').fill('12');
+  await next(page);
+  await heading(page, 'Consegna e contatti');
+  await absent(field(page, 'visual-formats'));
+  await choose(page, 'Ho un periodo indicativo');
+  await contact(page);
+  await review(page);
+  await focusIs(field(page, 'delivery-period'));
+  await field(page, 'delivery-period').fill('Primavera');
+  await review(page);
+  await hasText(page, 'Location fotografica di prova');
+  await hasText(page, 'Quante immagini finali vorresti ricevere?');
+  await button(page, 'Modifica Contenuti richiesti').click();
+  await focusIs(page.locator('#contact-step-title'));
+  await button(page, 'Indietro').click();
+  await heading(page, 'Conosciamoci');
+  await next(page);
+  await heading(page, 'Il concept');
+  await button(page, returnLabel).click();
+  await button(page, 'Continua la compilazione').click();
+  await focusIs(button(page, returnLabel));
+  assert.equal(await checkbox(page, 'Shooting fotografico').isChecked(), true);
+  await button(page, returnLabel).click();
+  await confirmation(page).getByRole('button', { name: returnLabel }).click();
+  await selectorLayout(page);
+  await focusIs(choice(page, 'audiovisivo'));
+  await choice(page, 'audiovisivo').click();
+  await visualProfile(page);
+  assert.equal(await checkbox(page, 'Shooting fotografico').isChecked(), false);
+}));
+
+test('F05 clip and social use one concept, visual ratios by keyboard and no draft traffic on mobile', () => scenario(async (page) => {
+  await open(page, visual + '&tipo=music-video&tipo=social&tipo=invalid');
+  const checkDraft = await observeDraft(page, ['Concept di prova da sviluppare', 'referente@example.test', 'Estratto di prova']);
+  await visualProfile(page);
+  assert.equal(await checkbox(page, 'Videoclip').isChecked(), true);
+  assert.equal(await checkbox(page, 'Contenuti social e promozionali').isChecked(), true);
+  assert.equal(await group(page, /^Che cosa vuoi realizzare/).getByRole('checkbox', { checked: true }).count(), 2);
+  await next(page);
+  await focusIs(field(page, 'concept-state'));
+  await choose(page, 'Sì, ho già un concept preciso');
+  await field(page, 'defined-concept').fill('Trattamento da escludere');
+  await field(page, 'concept-link').fill('https://example.test/treatment');
+  await choose(page, 'Ho delle idee e dei riferimenti da sviluppare');
+  await absent(field(page, 'defined-concept'));
+  await field(page, 'concept-development').fill('Riferimento da escludere');
+  await field(page, 'visual-references').fill('link non valido');
+  await next(page);
+  await focusIs(field(page, 'visual-references'));
+  await button(page, 'Indietro').click();
+  await heading(page, 'Conosciamoci');
+  await next(page);
+  assert.equal(await field(page, 'visual-references').inputValue(), 'link non valido');
+  await chooseConcept(page);
+  await flowLayout(page);
+  await choose(page, 'Ancora in produzione');
+  await field(page, 'clip-minutes').fill('2');
+  await field(page, 'clip-seconds').fill('60');
+  await next(page);
+  await focusIs(field(page, 'clip-seconds'));
+  await field(page, 'clip-seconds').fill('35');
+  await field(page, 'song-title').fill('Estratto di prova');
+  await activity(page, 'Artista');
+  await activity(page, 'Nessuna persona');
+  assert.equal(await checkbox(page, 'Artista').isChecked(), false);
+  await activity(page, 'Estratti');
+  await activity(page, 'Instagram');
+  await choose(page, 'Da individuare insieme');
+  await field(page, 'production-differences').fill('Estratti ricavati dal videoclip');
+  await next(page);
+  await heading(page, 'Consegna e contatti');
+  const horizontal = checkbox(page, 'Orizzontale 16:9');
+  await horizontal.focus();
+  await horizontal.press('Space');
+  await focusIs(horizontal);
+  assert.equal(await horizontal.isChecked(), true);
+  await activity(page, 'Verticale 9:16');
+  await activity(page, 'Quadrato 1:1');
+  const ratios = await page.locator('.contact-ratio').evaluateAll((nodes) => nodes.map((node) => {
+    const { width, height } = node.getBoundingClientRect();
+    return width / height;
+  }));
+  [16 / 9, 9 / 16, 1].forEach((ratio, index) => assert.ok(Math.abs(ratios[index] - ratio) < 0.02));
+  await activity(page, 'Vorrei farmi consigliare sui formati');
+  assert.equal(await horizontal.isChecked(), false);
+  await activity(page, 'Verticale 9:16');
+  assert.equal(await checkbox(page, 'Vorrei farmi consigliare sui formati').isChecked(), false);
+  await choose(page, 'Sì, ho una data precisa');
+  await contact(page);
+  await review(page);
+  await focusIs(field(page, 'delivery-date'));
+  await field(page, 'delivery-date').fill('2027-06-02');
+  await flowLayout(page);
+  await review(page);
+  await hasText(page, 'Videoclip, Contenuti social e promozionali');
+  await hasText(page, 'Verticale 9:16');
+  await hasText(page, 'Estratti ricavati dal videoclip');
+  await absent(page.getByText('Trattamento da escludere', { exact: true }));
+  await absent(page.getByText('Riferimento da escludere', { exact: true }));
+  await button(page, visualAction).click();
+  await completedRequest(page);
+  await checkDraft();
+  await button(page, "Invia un'altra richiesta").click();
+  await selectorLayout(page);
+  await choice(page, 'audiovisivo').click();
+  await visualProfile(page);
+  assert.equal(await checkbox(page, 'Videoclip').isChecked(), false);
+  await choose(page, 'Vorrei costruire il concept insieme a voi');
+  assert.equal(await field(page, 'idea').inputValue(), '');
+}, 390));
+
+test('F05 live session and shooting share location, participants and lineup', () => scenario(async (page) => {
+  await open(page, visual);
+  await visualProfile(page);
+  await activity(page, 'Live session');
+  await activity(page, 'Shooting fotografico');
+  await chooseConcept(page);
+  await choose(page, 'Più brani');
+  await field(page, 'performance-tracks').fill('3');
+  await choose(page, 'Un set completo');
+  await absent(field(page, 'performance-tracks'));
+  await field(page, 'set-duration').fill('12.5');
+  await field(page, 'lineup').fill('Voce e synth');
+  await field(page, 'participant-count').fill('2');
+  await absent(page.getByText('Quante persone saranno fotografate?', { exact: true }));
+  await absent(field(page, 'shooting-location'));
+  await choose(page, 'In una location esterna');
+  await field(page, 'desired-location').fill('Location condivisa');
+  await field(page, 'production-differences').fill('Una persona aggiuntiva nello shooting');
+  await choose(page, 'Registrazione audio e video della performance dal vivo');
+  await activity(page, 'Foto di gruppo');
+  await next(page);
+  await contact(page);
+  await review(page);
+  await hasText(page, 'Location condivisa');
+  assert.equal(await page.getByText('Location condivisa', { exact: true }).count(), 1);
+  await absent(page.getByText('Numero indicativo di brani', { exact: true }));
+  await hasText(page, 'Voce e synth');
+  await button(page, visualAction).click();
+  await completedRequest(page);
+}));
+
+test('F05 documentary, event and advertising briefs leave review when their trigger is removed', () => scenario(async (page) => {
+  await open(page, visual);
+  await visualProfile(page);
+  await activity(page, 'Documentario e storytelling');
+  await activity(page, 'Documentazione di un evento');
+  await activity(page, 'Produzione pubblicitaria');
+  await group(page, /^Che cosa vuoi realizzare/).getByRole('checkbox', { name: 'Altro / da definire', exact: true }).check();
+  await field(page, 'other-content').fill('Altra tipologia di prova');
+  await choose(page, 'Sì, ho già un concept preciso');
+  await next(page);
+  await focusIs(field(page, 'defined-concept'));
+  await field(page, 'defined-concept').fill('Concept già definito di prova');
+  await next(page);
+  await field(page, 'documentary-story').fill('Racconto di prova');
+  await field(page, 'documentary-duration').fill('Da definire');
+  await choose(page, 'Festival');
+  await field(page, 'event-date').fill('2027-08-02');
+  await field(page, 'desired-location').fill('Luogo di prova');
+  await field(page, 'event-duration').fill('1.5');
+  await activity(page, 'Recap video');
+  await field(page, 'campaign').fill('Campagna da rimuovere');
+  await field(page, 'campaign-use-terms').fill('Territorio di prova');
+  await next(page);
+  await activity(page, 'Orizzontale 16:9');
+  await contact(page);
+  await review(page);
+  for (const value of ['Racconto di prova', 'Luogo di prova', '02/08/2027', 'Campagna da rimuovere', 'Territorio di prova', 'Altra tipologia di prova', 'Orizzontale 16:9']) {
+    await hasText(page, value);
+  }
+  await button(page, 'Modifica Contenuti richiesti').click();
+  for (const label of ['Documentario e storytelling', 'Documentazione di un evento', 'Produzione pubblicitaria']) {
+    await checkbox(page, label).uncheck();
+  }
+  await absent(field(page, 'other-content'));
+  await review(page);
+  for (const value of ['Racconto di prova', 'Luogo di prova', '02/08/2027', 'Campagna da rimuovere', 'Territorio di prova', 'Altra tipologia di prova', 'Orizzontale 16:9']) {
+    await absent(page.getByText(value, { exact: true }));
+  }
+  await button(page, visualAction).click();
+  await completedRequest(page);
+  await page.getByRole('link', { name: 'Torna alla home', exact: true }).click();
+  await page.waitForURL(new URL('/', base).href);
+}));
+
+test('F05 brand or agency activates advertising without a separate concept, client or repeated channel', () => scenario(async (page) => {
+  await open(page, visual);
+  await choose(page, 'Agenzia creativa o brand');
+  await choose(page, 'Per un brand o una campagna');
+  await next(page);
+  await focusIs(field(page, 'company-name'));
+  await field(page, 'company-name').fill('Agenzia di prova');
+  await field(page, 'represented-artist').fill('Cliente di prova');
+  await next(page);
+  await activity(page, 'Contenuti social e promozionali');
+  await choose(page, 'Ho delle idee e dei riferimenti da sviluppare');
+  await field(page, 'concept-development').fill('Concept di campagna');
+  await next(page);
+  await field(page, 'campaign').fill('Prodotto di prova');
+  await activity(page, 'Web');
+  await activity(page, 'Sito web');
+  await absent(checkbox(page, 'Web'));
+  await activity(page, 'Instagram');
+  await absent(checkbox(page, 'Social'));
+  await activity(page, 'Televisione');
+  await activity(page, 'Pubblicitario');
+  await next(page);
+  await contact(page);
+  await review(page);
+  await hasText(page, 'Prodotto di prova');
+  await hasText(page, 'Televisione');
+  await absent(page.getByText('Web', { exact: true }));
+  assert.equal(await page.getByText('Cliente di prova', { exact: true }).count(), 1);
+  assert.equal(await page.getByText('Concept di campagna', { exact: true }).count(), 1);
+  await button(page, 'Modifica Profilo').click();
+  await choose(page, 'Privato / Altro');
+  await review(page);
+  await hasText(page, 'Prodotto di prova');
+  await button(page, 'Modifica Profilo').click();
+  await choose(page, 'Per il mio progetto artistico');
+  await review(page);
+  await absent(page.getByText('Prodotto di prova', { exact: true }));
+  await absent(page.getByText('Televisione', { exact: true }));
+  await hasText(page, 'Instagram, Sito web');
+  await button(page, visualAction).click();
+  await completedRequest(page);
+}));
+
+test('orientation suggests both productions and transfers only compatible answers after confirmation', () => scenario(async (page) => {
+  for (const [interest, destination, title] of [
+    ['Scrivere e registrare musica', music, 'Dai forma al tuo suono.'],
+    ['Realizzare fotografie e video', visual, "Dai un'immagine al tuo suono."]
+  ]) {
+    await open(page, orientation);
+    await choose(page, "Ho un'idea ma non so da dove iniziare");
+    await activity(page, interest);
+    await field(page, 'idea').fill('Idea trasferibile di prova');
+    await field(page, 'materials').fill('https://example.test/materials');
+    await next(page);
+    await choose(page, 'Artista solista / interprete');
+    await field(page, 'stage-name').fill('Nome artistico di prova');
+    await contact(page);
+    await button(page, 'Indietro').click();
+    await button(page, 'Esplora questo percorso').click();
+    await heading(page, 'Vuoi esplorare questo percorso?');
+    await button(page, 'Continua la compilazione').click();
+    await focusIs(button(page, 'Esplora questo percorso'));
+    assert.equal(await field(page, 'idea').inputValue(), 'Idea trasferibile di prova');
+    await button(page, 'Esplora questo percorso').click();
+    await confirmation(page).getByRole('button', { name: 'Esplora questo percorso' }).click();
+    await heading(page, title);
+    await page.waitForURL(new URL(destination, base).href);
+    assert.equal(await field(page, 'stage-name').inputValue(), 'Nome artistico di prova');
+    if (destination === music) {
+      await choose(page, 'Per un mio progetto artistico');
+      await next(page);
+      assert.equal(await field(page, 'materials').inputValue(), 'https://example.test/materials');
+      await choose(page, 'Singolo');
+      await activity(page, 'Da definire');
+      await choose(page, "Ho un'idea musicale da sviluppare");
+      assert.equal(await field(page, 'idea').inputValue(), 'Idea trasferibile di prova');
+      await next(page);
+      assert.equal(await group(page, /^Su quali aspetti vuoi lavorare/).getByRole('checkbox', { checked: true }).count(), 0);
+      await activity(page, 'Non so ancora di quali interventi ho bisogno');
+    } else {
+      await choose(page, 'Per il mio progetto artistico');
+      await next(page);
+      assert.equal(await group(page, /^Che cosa vuoi realizzare/).getByRole('checkbox', { checked: true }).count(), 0);
+      assert.equal(await firstChecked(page, 'concept-state').count(), 0);
+      await group(page, /^Che cosa vuoi realizzare/).getByRole('checkbox', { name: 'Altro / da definire', exact: true }).check();
+      await choose(page, 'Vorrei costruire il concept insieme a voi');
+      assert.equal(await field(page, 'idea').inputValue(), 'Idea trasferibile di prova');
+      await next(page);
+      await heading(page, 'La produzione');
+      await absent(page.getByRole('heading', { name: 'Location e risorse', exact: true }));
+    }
+    await next(page);
+    assert.equal(await field(page, 'email').inputValue(), 'referente@example.test');
+    await review(page);
+    await button(page, destination === music ? musicAction : visualAction).click();
+    await completedRequest(page);
+  }
 }));

@@ -1,5 +1,3 @@
-import type { RequestKind } from './requests';
-
 export type Link = { label: string; href: string };
 export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 
@@ -66,7 +64,7 @@ export type Service = {
   audience: string;
   activities: string[];
   example: string;
-  request: RequestKind;
+  request: 'produzione' | 'vinile' | 'audiovisivo' | 'uscita' | 'evento';
 };
 
 export const services: Service[] = [

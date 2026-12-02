@@ -10,28 +10,12 @@ export const requests = {
       { label: 'Periodo e persone coinvolte', placeholder: 'Es. tre giorni, un trio' }
     ]
   },
-  produzione: {
-    label: 'Una produzione musicale', title: 'Parliamo della tua produzione',
-    intro: 'Descrivi il materiale di partenza e le fasi in cui cerchi un confronto.',
-    fields: [
-      { label: 'Materiale disponibile', placeholder: 'Es. demo, tracce, reference' },
-      { label: 'Intervento desiderato', placeholder: 'Es. arrangiamento e registrazione' }
-    ]
-  },
   vinile: {
     label: 'Un disco in vinile', title: 'Prepara una richiesta per il vinile',
     intro: 'Indica il formato che immagini e lo stato dell’audio e della grafica.',
     fields: [
       { label: 'Formato e tiratura indicativa', placeholder: 'Es. LP 12″, tiratura da definire' },
       { label: 'File e tempi', placeholder: 'Es. master da verificare' }
-    ]
-  },
-  audiovisivo: {
-    label: 'Foto, video o live session', title: 'Immagina il tuo progetto audiovisivo',
-    intro: 'Dai un contesto alle riprese e indica dove vorresti pubblicarle.',
-    fields: [
-      { label: 'Tipo di contenuto', placeholder: 'Es. live session di due brani' },
-      { label: 'Contesto e destinazione', placeholder: 'Es. riprese per il lancio' }
     ]
   },
   uscita: {

@@ -1,24 +1,24 @@
 import type { ChoiceId } from './choices';
 
 export type Answers = Readonly<Partial<Record<string, string | readonly string[]>>>;
-export type Option = { value: string; label: string; description?: string; diameter?: number; swatch?: string };
+export type Option = { value: string; label: string; description?: string; diameter?: number; swatch?: string; ratio?: number; when?: Condition };
 export type Condition = (answers: Answers) => boolean;
 export type Field = {
   id: string;
   label: string | ((answers: Answers) => string);
-  required?: boolean;
+  required?: boolean | Condition;
   when?: Condition;
   help?: string;
   placeholder?: string;
   summary: string;
 } & (
   | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'euro' }
-  | { type: 'number'; numeric?: 'integer' | 'positive' | 'minutes' | 'seconds'; allowUnknown?: boolean }
+  | { type: 'number'; numeric?: 'integer' | 'positive' | 'minutes' | 'seconds'; allowUnknown?: boolean | Condition; maximumFrom?: string }
   | { type: 'date'; from?: string; allowUnknown?: boolean }
-  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[]; visual?: 'disc' | 'quantity' | 'swatch'; exclusive?: string }
+  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[]; visual?: 'disc' | 'quantity' | 'swatch' | 'ratio'; exclusive?: string }
 );
 
-export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean; title?: string; intro?: string; note?: string };
+export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean; title?: string; intro?: string; note?: string; summarize?: boolean };
 export type FieldItem = Field | FieldGroup;
 export type Step = { id: string; title: string; short?: string; heading?: string; items: readonly FieldItem[] };
 export type Path = {
@@ -27,6 +27,7 @@ export type Path = {
   title: string;
   intro: string;
   access: string;
+  tags?: readonly string[];
   steps: readonly Step[];
   transfer?: Partial<Record<ChoiceId, readonly string[]>>;
   summary: {

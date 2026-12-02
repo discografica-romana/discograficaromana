@@ -27,14 +27,17 @@
       </div>
     </header>
     {#if path.id === 'vinile' && section.id === 'disc'}<VinylSummary {answers} details={false} />{/if}
-    <dl>
-      {#each section.entries as entry (entry.id)}
-        <div>
-          <dt>{entry.label}</dt>
-          <dd>{entry.display}</dd>
-        </div>
-      {/each}
-    </dl>
+    {#each section.groups as group (group.id)}
+      {#if group.title}<h5 class="contact-summary-group">{group.title}</h5>{/if}
+      <dl>
+        {#each group.entries as entry (entry.id)}
+          <div>
+            <dt>{entry.label}</dt>
+            <dd>{entry.display}</dd>
+          </div>
+        {/each}
+      </dl>
+    {/each}
   </section>
 {/each}
 {#if note}<p class="contact-help">{note}</p>{/if}

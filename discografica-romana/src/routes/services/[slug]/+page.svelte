@@ -2,10 +2,11 @@
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RequestPreview from '$lib/demo/RequestPreview.svelte';
   import { contactHref } from '$lib/contact/choices';
-  import { vinylPath } from '$lib/contact/vinyl';
+  import { getPath } from '$lib/contact/paths';
 
   let { data } = $props();
   let service = $derived(data.service);
+  let path = $derived(getPath(service.request));
 </script>
 
 <PageIntro title={service.title} intro={service.summary} back={{ href: '/services', label: 'Tutte le produzioni' }} />
@@ -25,11 +26,11 @@
     <h2>Esempio di progetto</h2>
     <div class="dr-prose"><p>{service.example}</p></div>
   </section>
-  {#if service.request === vinylPath.id}
+  {#if path}
     <div class="dr-section dr-section-line">
-      <a class="dr-button dr-button-primary" href={contactHref(vinylPath.id)}>{vinylPath.access}</a>
+      <a class="dr-button dr-button-primary" href={contactHref(path.id)}>{path.access}</a>
     </div>
-  {:else}
+  {:else if service.request === 'uscita' || service.request === 'evento'}
     {#key service.request}<RequestPreview kind={service.request} contactLink />{/key}
   {/if}
 </div>

@@ -2,8 +2,10 @@ import { budgetFields, contactFields, profileFields, timingFields, whenSelected 
 import type { ChoiceId } from './choices';
 import type { Answers, Path } from './types';
 import { residencyPath } from './residency';
-import { studiosPath } from './studios';
+import { studioPrefill, studiosPath } from './studios';
 import { vinylPath } from './vinyl';
+import { musicActivities, musicProductionPath } from './music-production';
+import { audiovisualProductionPath, contentTypes } from './audiovisual-production';
 
 export const projectPath = {
   id: 'progetto-musicale',
@@ -104,7 +106,10 @@ export const orientationPath = {
   title: 'Non devi avere già tutte le risposte.',
   intro: "Hai un'idea, una curiosità o un progetto che non sai ancora come sviluppare? Raccontaci da dove parti. Possiamo aiutarti a individuare il percorso più adatto alle tue esigenze.",
   access: 'Iniziamo a parlarne',
-  transfer: { 'progetto-musicale': ['idea', 'materials'], vinile: ['materials'], studi: ['idea', 'materials'] },
+  transfer: {
+    'progetto-musicale': ['idea', 'materials'], vinile: ['materials'], studi: ['idea', 'materials'],
+    produzione: ['idea', 'materials'], audiovisivo: ['idea']
+  },
   steps: [
     {
       id: 'request', title: 'Raccontaci',
@@ -163,10 +168,27 @@ export const orientationPath = {
   }
 } satisfies Path;
 
-const paths: readonly Path[] = [projectPath, orientationPath, residencyPath, vinylPath, studiosPath];
+const paths: readonly Path[] = [projectPath, orientationPath, residencyPath, vinylPath, studiosPath, musicProductionPath, audiovisualProductionPath];
 
 export function getPath(id: string | undefined) {
   return paths.find((path) => path.id === id);
+}
+
+export function contactPrefill(params: URLSearchParams): Answers {
+  switch (params.get('richiesta')) {
+    case 'produzione': {
+      const requested = params.getAll('attivita');
+      const selected = musicActivities.map(({ value }) => value).filter((value) => requested.includes(value));
+      const activities = selected.filter((value) => value !== 'guidance');
+      return { 'music-activities': activities.length ? activities : selected };
+    }
+    case 'audiovisivo': {
+      const requested = params.getAll('tipo');
+      return { 'content-types': contentTypes.map(({ value }) => value).filter((value) => requested.includes(value)) };
+    }
+    default:
+      return studioPrefill(params);
+  }
 }
 
 export function suggestedPath(answers: Answers): ChoiceId | undefined {

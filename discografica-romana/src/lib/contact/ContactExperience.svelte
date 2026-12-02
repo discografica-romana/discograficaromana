@@ -4,8 +4,7 @@
   import RequestPreview from '$lib/demo/RequestPreview.svelte';
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
-  import { getPath } from './paths';
-  import { studioPrefill } from './studios';
+  import { contactPrefill, getPath } from './paths';
   import Completion from './Completion.svelte';
   import Wizard from './Wizard.svelte';
   import type { Answers } from './types';
@@ -74,6 +73,8 @@
     const url = new URL(location.href);
     url.searchParams.delete('richiesta');
     url.searchParams.delete('esigenza');
+    url.searchParams.delete('attivita');
+    url.searchParams.delete('tipo');
     url.hash = '';
     return url;
   }
@@ -160,7 +161,7 @@
     }
     if (id !== selected) {
       const previous = selected;
-      answers = { ...transferAnswers(path, getPath(id), answers), ...(to ? studioPrefill(to.url.searchParams) : {}) };
+      answers = { ...transferAnswers(path, getPath(id), answers), ...(to ? contactPrefill(to.url.searchParams) : {}) };
       selected = id;
       edited = false;
       void focus(id ? 'contact-path-title' : 'contact-choice-' + previous);
