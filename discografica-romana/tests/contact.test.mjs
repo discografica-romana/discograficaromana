@@ -171,7 +171,10 @@ test('project validation, conditional fields, review editing, simulation and no 
   await heading(page, 'Raccontaci il progetto');
   await noPrototypeMessaging(page);
 
-  await choose(page, 'Altro');
+  const otherType = page.getByRole('radio', { name: 'Altro', exact: true });
+  await otherType.click();
+  await field(page, 'other-project-type').waitFor();
+  await focusIs(otherType);
   await choose(page, 'Ho già delle demo');
   await field(page, 'idea').fill('   ');
   await button(page, 'Continua').click();
@@ -703,15 +706,22 @@ test('F07 festival, technical production, conditional logistics and separate bud
   await button(page, 'Indietro').click();
   await heading(page, 'Il progetto');
   await next(page);
+  await focusIs(page.locator('#contact-step-title'));
+  await belowHeader(page.locator('#contact-step-title'));
+  const noResources = page.getByRole('checkbox', { name: 'Nessuna', exact: true });
   await field(page, 'event-space-name').fill('Spazio di prova');
   await field(page, 'event-space-address').fill('Roma');
   await field(page, 'event-space-link').fill('https://location-fase-quattro.invalid');
   await group(page, /^Quali risorse sono già disponibili/).getByRole('checkbox', { name: 'Luci', exact: true }).check();
-  await activity(page, 'Nessuna');
+  await noResources.check();
+  await focusIs(noResources);
   assert.equal(await group(page, /^Quali risorse sono già disponibili/).getByRole('checkbox', { name: 'Luci', exact: true }).isChecked(), false);
   await group(page, /^Di quali risorse hai bisogno/).getByRole('checkbox', { name: 'Impianto audio', exact: true }).check();
   await inGroup(page, /^Hai già individuato gli artisti/, 'Parzialmente').click();
   await field(page, 'participating-artists').fill('Formazione di prova');
+  // An ordinary browser scroll must reveal options without an id below the header.
+  await noResources.evaluate((control) => control.scrollIntoView({ block: 'start' }));
+  await belowHeader(noResources);
   await next(page);
   await choose(page, "Ho un budget complessivo per l'iniziativa");
   await contact(page, 'DR_EVENT_314');

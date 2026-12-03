@@ -1,3 +1,13 @@
+/* The fixed header is outside the scrollport, even for controls without an id. */
+html:has(.contact-experience) {
+  scroll-behavior: auto;
+  scroll-padding-block-start: calc(var(--topbar-height) + 1rem);
+}
+
+html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
+  scroll-margin-block-start: 0;
+}
+
 .contact-experience { font-size: 1.05rem; }
 .contact-selector h2 { margin-bottom: 1rem; }
 .contact-choices { display: flex; flex-direction: column; gap: .625rem; padding: 0; list-style: none; }

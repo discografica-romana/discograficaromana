@@ -27,17 +27,18 @@
   let suggestedId = $derived(path.id === 'orientamento' && index === 0 ? suggestedPath(answers) : undefined);
   let suggestion = $derived(suggestedId && dismissedSuggestion !== suggestedId ? getChoice(suggestedId) : undefined);
 
-  async function focus(id?: string) {
+  async function focus(targetId: string, block: ScrollLogicalPosition = 'start') {
     await tick();
-    const target = document.getElementById(id ? 'contact-field-' + id : 'contact-step-title');
+    const target = document.getElementById(targetId);
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    target?.scrollIntoView({ block, behavior: 'instant' });
   }
 
   function goTo(next: number, nextErrors: Errors = {}) {
     index = next;
     errors = nextErrors;
-    void focus(Object.keys(errors)[0]);
+    const firstError = Object.keys(nextErrors)[0];
+    void focus(firstError ? 'contact-field-' + firstError : 'contact-step-title');
   }
 
   function answer(id: string, value: string | readonly string[], badInput = false) {
@@ -120,7 +121,7 @@
           <p>{suggestion.description}</p>
           <div class="dr-actions">
             <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
-            <button type="button" class="dr-text-link contact-link" onclick={() => { dismissedSuggestion = suggestedId; document.getElementById('contact-next')?.focus(); }}>Continua con la tua richiesta</button>
+            <button type="button" class="dr-text-link contact-link" onclick={() => { dismissedSuggestion = suggestedId; void focus('contact-next', 'nearest'); }}>Continua con la tua richiesta</button>
           </div>
         </aside>
       {/if}
