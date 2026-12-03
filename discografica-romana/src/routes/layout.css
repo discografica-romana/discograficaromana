@@ -290,30 +290,7 @@
 .dr-event-facts dt { font-weight: 700; color: var(--accent); }
 .dr-event-facts dd { color: var(--dr-soft); }
 
-.dr-request {
-  margin-top: clamp(2.4rem, 5vw, 4rem);
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--dr-raised);
-  border: 1px solid var(--dr-line);
-  border-top: 2px solid var(--accent);
-}
-.dr-request h2 + p { margin-top: .55rem; }
-.dr-request p { color: var(--dr-soft); }
 .dr-main .dr-note { color: var(--dr-soft); font-size: .975rem; }
-.dr-request-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
-.dr-request-fields label { display: grid; gap: .3rem; min-width: 0; }
-.dr-request-fields input {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: .6rem .75rem;
-  background: var(--bg);
-  border: 1px solid #55555a;
-  border-radius: 0;
-  color: var(--text);
-  font: inherit;
-}
-.dr-request-fields input::placeholder { color: #a4a4ab; opacity: 1; }
 .dr-callout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .dr-callout p { margin-top: .5rem; color: var(--dr-soft); }
 
@@ -359,7 +336,6 @@
   .dr-footer nav ul { grid-template-columns: 1fr; }
   .dr-grid-three, .dr-grid-two, .dr-detail-grid, .dr-content-split, .dr-index a, .dr-steps { grid-template-columns: minmax(0, 1fr); }
   .dr-section-heading { align-items: start; flex-direction: column; }
-  .dr-request-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 26rem) {
   .dr-grid-four { grid-template-columns: minmax(0, 1fr); }

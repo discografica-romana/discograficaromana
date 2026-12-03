@@ -1,6 +1,8 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
+  import { contactHref } from '$lib/contact/choices';
+  import { eventsPath } from '$lib/contact/events';
 
   let { data } = $props();
   let event = $derived(data.event);
@@ -26,6 +28,6 @@
   </div>
   <div class="dr-grid dr-grid-two dr-section-line dr-detail-links">
     <RelatedLinks title="Nel sito" links={event.related} />
-    <RelatedLinks title="Proponi un progetto" links={[{ href: '/contact?richiesta=evento', label: 'Anteprima del contatto per eventi' }]} />
+    <RelatedLinks title="Proponi un progetto" links={[{ href: contactHref(eventsPath.id), label: eventsPath.access }]} />
   </div>
 </div>

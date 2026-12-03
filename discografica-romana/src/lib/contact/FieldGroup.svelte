@@ -1,5 +1,6 @@
 <script lang="ts">
   import FieldControl from './FieldControl.svelte';
+  import ReferenceFields from './ReferenceFields.svelte';
   import { visibleFields, type Errors } from './form';
   import type { Answers, FieldItem } from './types';
 
@@ -13,7 +14,11 @@
 
 {#snippet fields()}
   {#each visibleFields([item], answers) as field (field.id)}
-    <FieldControl {field} {answers} error={errors[field.id]} {onanswer} />
+    {#if field.type === 'urls'}
+      <ReferenceFields id={field.id} {answers} {errors} {onanswer} />
+    {:else}
+      <FieldControl {field} {answers} error={errors[field.id]} {onanswer} />
+    {/if}
   {/each}
 {/snippet}
 

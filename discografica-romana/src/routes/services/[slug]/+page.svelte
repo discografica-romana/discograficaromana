@@ -1,6 +1,5 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
-  import RequestPreview from '$lib/demo/RequestPreview.svelte';
   import { contactHref } from '$lib/contact/choices';
   import { getPath } from '$lib/contact/paths';
 
@@ -26,11 +25,7 @@
     <h2>Esempio di progetto</h2>
     <div class="dr-prose"><p>{service.example}</p></div>
   </section>
-  {#if path}
-    <div class="dr-section dr-section-line">
-      <a class="dr-button dr-button-primary" href={contactHref(path.id)}>{path.access}</a>
-    </div>
-  {:else if service.request === 'uscita' || service.request === 'evento'}
-    {#key service.request}<RequestPreview kind={service.request} contactLink />{/key}
-  {/if}
+  <div class="dr-section dr-section-line">
+    <a class="dr-button dr-button-primary" href={contactHref(path.id)}>{path.access}</a>
+  </div>
 </div>

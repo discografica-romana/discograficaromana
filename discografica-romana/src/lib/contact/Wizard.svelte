@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { getChoice, type ChoiceId } from './choices';
-  import { getPath, suggestedPath } from './paths';
+  import { suggestedPath } from './paths';
   import { validate, type Errors } from './form';
   import type { Answers, Path } from './types';
   import FieldGroup from './FieldGroup.svelte';
@@ -49,7 +49,10 @@
       dismissedSuggestion = undefined;
     }
     const currentErrors = validate(step.items, nextAnswers, badInputs);
-    errors = Object.fromEntries(Object.keys(errors).filter((key) => currentErrors[key]).map((key) => [key, currentErrors[key]]));
+    const referenceError = Array.isArray(value) && Object.keys(errors).some((key) => key.startsWith(id + '-'));
+    errors = Object.fromEntries(Object.entries(currentErrors).filter(([key]) =>
+      errors[key] || (referenceError && key.startsWith(id + '-'))
+    ));
   }
 
   function review() {
@@ -116,12 +119,7 @@
           <p><strong>{suggestion.title}</strong></p>
           <p>{suggestion.description}</p>
           <div class="dr-actions">
-            {#if getPath(suggestion.id)}
-              <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
-            {:else}
-              <button type="button" class="dr-button dr-button-outline" disabled>Esplora questo percorso</button>
-              <span>Percorso in preparazione.</span>
-            {/if}
+            <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
             <button type="button" class="dr-text-link contact-link" onclick={() => { dismissedSuggestion = suggestedId; document.getElementById('contact-next')?.focus(); }}>Continua con la tua richiesta</button>
           </div>
         </aside>

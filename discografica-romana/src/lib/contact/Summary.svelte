@@ -33,7 +33,7 @@
         {#each group.entries as entry (entry.id)}
           <div>
             <dt>{entry.label}</dt>
-            <dd>{entry.display}</dd>
+            <dd>{#if entry.highlighted}<strong class="contact-summary-highlight">{entry.display}</strong>{:else}{entry.display}{/if}</dd>
           </div>
         {/each}
       </dl>

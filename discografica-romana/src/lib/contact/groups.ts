@@ -13,7 +13,7 @@ export function options(...entries: [string, string][]) {
   return entries.map(([value, label]) => ({ value, label }));
 }
 
-export function profileFields(required: boolean, summary: string): FieldGroup {
+export function profileFields(required: boolean, summary: string, representedArtistRequired = false): FieldGroup {
   const identity = (id: string, label: string, mandatory: boolean, ...profiles: string[]): Field => ({
     id, label, type: 'text', summary, required: required && mandatory,
     when: whenSelected('profile', ...profiles)
@@ -43,7 +43,8 @@ export function profileFields(required: boolean, summary: string): FieldGroup {
       identity('professional-name', 'Nome professionale', false, 'producer'),
       identity('label-name', "Nome dell'etichetta", true, 'label'),
       identity('management-name', "Nome dell'organizzazione", true, 'management'),
-      identity('represented-artist', 'Artista rappresentato', false, 'label', 'management'),
+      identity('represented-artist', representedArtistRequired ? 'Per quale artista stai presentando la richiesta?' : 'Artista rappresentato',
+        representedArtistRequired, 'label', 'management'),
       identity('company-name', "Nome dell'azienda", true, 'brand'),
       identity('organizer-name', "Nome dell'organizzazione", false, 'organizer'),
       identity('association-name', "Nome dell'ente o dell'associazione", true, 'association'),

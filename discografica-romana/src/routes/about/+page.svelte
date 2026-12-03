@@ -2,6 +2,8 @@
   import NetworkCards from '$lib/demo/NetworkCards.svelte';
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
+  import { contactHref } from '$lib/contact/choices';
+  import { collaborationPath } from '$lib/contact/collaboration';
 </script>
 
 <PageIntro title="La discografica" intro="Discografica Romana è un collettivo musicale. Mettiamo in relazione artisti, spazi, strumenti e competenze per sperimentare, produrre e pubblicare." />
@@ -27,5 +29,8 @@
   <section id="rete" class="dr-section dr-section-line">
     <SectionHeading title="Il luogo e la rete" intro="DR lavora negli spazi di Muziki Factory e si mette in relazione con realtà indipendenti." />
     <NetworkCards />
+    <div class="dr-actions">
+      <a class="dr-button dr-button-primary" href={contactHref(collaborationPath.id)}>{collaborationPath.access}</a>
+    </div>
   </section>
 </div>

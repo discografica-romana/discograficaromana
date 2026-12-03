@@ -6,6 +6,9 @@ import { studioPrefill, studiosPath } from './studios';
 import { vinylPath } from './vinyl';
 import { musicActivities, musicProductionPath } from './music-production';
 import { audiovisualProductionPath, contentTypes } from './audiovisual-production';
+import { releasePath } from './release';
+import { eventsPath } from './events';
+import { collaborationPath } from './collaboration';
 
 export const projectPath = {
   id: 'progetto-musicale',
@@ -108,7 +111,7 @@ export const orientationPath = {
   access: 'Iniziamo a parlarne',
   transfer: {
     'progetto-musicale': ['idea', 'materials'], vinile: ['materials'], studi: ['idea', 'materials'],
-    produzione: ['idea', 'materials'], audiovisivo: ['idea']
+    produzione: ['idea', 'materials'], audiovisivo: ['idea'], uscita: ['idea'], evento: ['idea', 'materials']
   },
   steps: [
     {
@@ -168,10 +171,23 @@ export const orientationPath = {
   }
 } satisfies Path;
 
-const paths: readonly Path[] = [projectPath, orientationPath, residencyPath, vinylPath, studiosPath, musicProductionPath, audiovisualProductionPath];
+const paths: Record<ChoiceId, Path> = {
+  'progetto-musicale': projectPath,
+  orientamento: orientationPath,
+  residenza: residencyPath,
+  vinile: vinylPath,
+  studi: studiosPath,
+  produzione: musicProductionPath,
+  audiovisivo: audiovisualProductionPath,
+  uscita: releasePath,
+  evento: eventsPath,
+  collaborazione: collaborationPath
+};
 
-export function getPath(id: string | undefined) {
-  return paths.find((path) => path.id === id);
+export function getPath(id: ChoiceId): Path;
+export function getPath(id: ChoiceId | undefined): Path | undefined;
+export function getPath(id: ChoiceId | undefined) {
+  return id === undefined ? undefined : paths[id];
 }
 
 export function contactPrefill(params: URLSearchParams): Answers {

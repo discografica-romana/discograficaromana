@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { applies, fieldLabel, unknownValue, visibleOptions } from './form';
-  import type { Answers, Field } from './types';
+  import type { Answers, Field, Option } from './types';
   import VinylDisc from './VinylDisc.svelte';
 
   let { field, answers, error, onanswer }: {
@@ -11,7 +12,9 @@
   } = $props();
 
   let id = $derived('contact-field-' + field.id);
+  let openCategories = $state<Record<string, boolean>>({});
   let value = $derived(answers[field.id]);
+  let selected = $derived(typeof value === 'string' ? [] : value ?? []);
   let label = $derived(fieldLabel(field, answers));
   let required = $derived(applies(field.required, answers));
   let allowUnknown = $derived('allowUnknown' in field && applies(field.allowUnknown, answers));
@@ -28,9 +31,16 @@
 
   function toggle(option: string, checked: boolean) {
     if (field.type !== 'checkbox') return;
-    const selected = typeof value === 'string' ? [] : value ?? [];
     const others = selected.filter((item) => item !== option && (!checked || item !== field.exclusive));
     onanswer(field.id, checked ? [...(option === field.exclusive ? [] : others), option] : others);
+  }
+
+  async function remove(option: string) {
+    const index = selected.indexOf(option);
+    const next = selected[index + 1] ?? selected[index - 1];
+    toggle(option, false);
+    await tick();
+    document.getElementById(next ? id + '-remove-' + next : id)?.focus();
   }
 </script>
 
@@ -47,42 +57,81 @@
   {#if error}<p class="contact-error" id={id + '-error'}>{error}</p>{/if}
 {/snippet}
 
+{#snippet optionControl(option: Option, index: number, controlId: string | undefined)}
+  <label class="contact-option">
+    {#if field.type === 'radio'}
+      <input id={controlId} type="radio" name={id} value={option.value}
+        checked={value === option.value} {required}
+        aria-label={option.description ? option.label : undefined}
+        aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
+        onchange={() => onanswer(field.id, option.value)} />
+    {:else}
+      <input id={controlId} type="checkbox" checked={selected.includes(option.value)}
+        aria-invalid={error ? true : undefined} aria-label={option.description ? option.label : undefined}
+        aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
+        onchange={(event) => toggle(option.value, event.currentTarget.checked)} />
+    {/if}
+    {#if option.diameter}
+      <span class="contact-option-art"><VinylDisc size={option.diameter * .34}
+        finish={field.id === 'finish' ? option.value : undefined} /></span>
+    {:else if option.swatch}
+      <span class="contact-swatch" style:background={option.swatch} aria-hidden="true"></span>
+    {:else if option.ratio}
+      <span class="contact-option-art" aria-hidden="true">
+        <span class="contact-ratio" style:--ratio={option.ratio} style:--ratio-width={Math.min(option.ratio, 1) * 3.25 + 'rem'}></span>
+      </span>
+    {/if}
+    <span>{option.label}
+      {#if option.description}<small id={id + '-option-' + index}>{option.description}</small>{/if}
+    </span>
+  </label>
+{/snippet}
+
 {#if field.type === 'radio' || field.type === 'checkbox'}
+  {@const options = visibleOptions(field.options, answers)}
   <fieldset class="contact-field" aria-describedby={description}>
     <legend>{@render question()}</legend>
     {@render help()}
-    <div class="contact-options" class:contact-visual-options={field.visual} class:contact-quantities={field.visual === 'quantity'}>
-      {#each visibleOptions(field.options, answers) as option, index (option.value)}
-        <label class="contact-option">
-          {#if field.type === 'radio'}
-            <input id={index === 0 ? id : undefined} type="radio" name={id} value={option.value}
-              checked={value === option.value} {required}
-              aria-label={option.description ? option.label : undefined}
-              aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
-              onchange={() => onanswer(field.id, option.value)} />
-          {:else}
-            {@const selected = typeof value === 'string' ? [] : value ?? []}
-            <input id={index === 0 ? id : undefined} type="checkbox" checked={selected.includes(option.value)}
-              aria-invalid={error ? true : undefined} aria-label={option.description ? option.label : undefined}
-              aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
-              onchange={(event) => toggle(option.value, event.currentTarget.checked)} />
-          {/if}
-          {#if option.diameter}
-            <span class="contact-option-art"><VinylDisc size={option.diameter * .34}
-              finish={field.id === 'finish' ? option.value : undefined} /></span>
-          {:else if option.swatch}
-            <span class="contact-swatch" style:background={option.swatch} aria-hidden="true"></span>
-          {:else if option.ratio}
-            <span class="contact-option-art" aria-hidden="true">
-              <span class="contact-ratio" style:--ratio={option.ratio} style:--ratio-width={Math.min(option.ratio, 1) * 3.25 + 'rem'}></span>
-            </span>
-          {/if}
-          <span>{option.label}
-            {#if option.description}<small id={id + '-option-' + index}>{option.description}</small>{/if}
-          </span>
-        </label>
+    {#if field.categories}
+      {#each field.categories as category, index (category.id)}
+        <details class="contact-category"
+          bind:open={() => openCategories[category.id] ?? index === 0, (open) => { openCategories[category.id] = open; }}>
+          <summary id={index === 0 ? id : undefined}>
+            {category.label} <span>({category.values.filter((value) => selected.includes(value)).length})</span>
+          </summary>
+          <div class="contact-options">
+            {#each options.filter(({ value }) => category.values.includes(value)) as option (option.value)}
+              {@render optionControl(option, 0, undefined)}
+            {/each}
+          </div>
+        </details>
       {/each}
-    </div>
+      <div class="contact-options">
+        {#each options.filter(({ value }) => !field.categories?.some((category) => category.values.includes(value))) as option (option.value)}
+          {@render optionControl(option, 0, undefined)}
+        {/each}
+      </div>
+      {#if selected.length}
+        <div class="contact-selected">
+          <p>Competenze selezionate</p>
+          <ul class="contact-options">
+            {#each selected as value (value)}
+              {@const option = options.find((option) => option.value === value)}
+              {#if option}
+                <li><button type="button" class="dr-button dr-button-outline" id={id + '-remove-' + value}
+                  aria-label={'Rimuovi ' + option.label} onclick={() => remove(value)}>{option.label} <span aria-hidden="true">×</span></button></li>
+              {/if}
+            {/each}
+          </ul>
+        </div>
+      {/if}
+    {:else}
+      <div class="contact-options" class:contact-visual-options={field.visual} class:contact-quantities={field.visual === 'quantity'}>
+        {#each options as option, index (option.value)}
+          {@render optionControl(option, index, index === 0 ? id : undefined)}
+        {/each}
+      </div>
+    {/if}
     {@render feedback()}
   </fieldset>
 {:else}

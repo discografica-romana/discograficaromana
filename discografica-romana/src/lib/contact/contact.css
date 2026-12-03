@@ -22,7 +22,6 @@
 .contact-choice-arrow { color: var(--accent); font-size: 1.35rem; flex: none; }
 
 .contact-flow { max-width: 60rem; margin-inline: auto; }
-.contact-flow .dr-request { margin-top: 0; }
 .contact-panel {
   background: var(--dr-raised);
   border: 1px solid var(--dr-line);
@@ -82,6 +81,12 @@
 .contact-option input { margin: 0; flex: none; accent-color: var(--accent); }
 .contact-option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .contact-option small { display: block; color: var(--dr-soft); }
+.contact-category { margin-top: .55rem; border-bottom: 1px solid var(--dr-line); }
+.contact-category summary { min-height: 2.75rem; padding: .6rem 0; cursor: pointer; font-weight: 700; }
+.contact-category summary span { color: var(--dr-soft); }
+.contact-category .contact-options { margin: 0 0 .65rem; }
+.contact-selected { margin-top: .85rem; }
+.contact-selected ul { padding: 0; list-style: none; }
 .contact-visual-options { display: flex; }
 .contact-visual-options .contact-option { flex-wrap: wrap; }
 .contact-quantities .contact-option { justify-content: center; min-width: 4.5rem; min-height: 3.2rem; font-weight: 700; }
@@ -118,8 +123,9 @@
   gap: 1rem;
 }
 .contact-recapiti > .contact-field { grid-column: 1 / -1; margin: 0; }
-.contact-recapiti > .contact-field:nth-child(2),
-.contact-recapiti > .contact-field:nth-child(3) { grid-column: auto; }
+.contact-recapiti > .contact-field:nth-last-child(2),
+.contact-recapiti > .contact-field:nth-last-child(3) { grid-column: auto; }
+.contact-recapiti > h4 { grid-column: 1 / -1; }
 
 .contact-link {
   min-height: 2.75rem;
@@ -133,12 +139,12 @@
 .contact-return { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .65rem; }
 .contact-suggestion { margin-top: 1.45rem; border-inline-start: 2px solid var(--accent); padding-inline-start: 1rem; }
 .contact-suggestion .dr-actions { margin-top: .7rem; }
-.contact-suggestion button:disabled { opacity: .65; cursor: default; }
 .contact-summary { max-width: 42rem; border-top: 1px solid var(--dr-line); padding-top: .45rem; }
 .contact-summary header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .contact-summary dl { display: grid; gap: .55rem; }
 .contact-summary dt { color: var(--dr-soft); font-size: .93rem; }
 .contact-summary dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.contact-summary-highlight { color: var(--accent); }
 
 @media (max-width: 48rem) {
   .contact-options:not(.contact-visual-options) { display: grid; }

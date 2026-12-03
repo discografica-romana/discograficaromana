@@ -1,7 +1,6 @@
 <script lang="ts">
   import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
   import { tick, untrack, type Snippet } from 'svelte';
-  import RequestPreview from '$lib/demo/RequestPreview.svelte';
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
   import { contactPrefill, getPath } from './paths';
@@ -17,7 +16,6 @@
   let edited = $state(false);
   let completed = $state(false);
   let completionUrl: string | undefined;
-  let choice = $derived(getChoice(selected ?? null));
   let path = $derived(getPath(selected));
 
   type Exit = { title: string; action: string; run: () => void };
@@ -171,11 +169,11 @@
   });
 </script>
 
-<div hidden={completed || Boolean(choice)}>{@render intro()}</div>
+<div hidden={completed || Boolean(path)}>{@render intro()}</div>
 <div class="dr-wrap dr-page-body contact-experience">
   {#if completed}
     <Completion onnewrequest={startNewRequest} />
-  {:else if choice}
+  {:else if path}
     <div class="contact-flow">
       {#if pending}
         <section class="contact-panel contact-confirmation" aria-labelledby="contact-confirm">
@@ -193,25 +191,12 @@
           <span aria-hidden="true">←</span> Torna alle esigenze
         </button>
         {#key selected}
-          {#if path}
-            <section class="contact-panel" aria-labelledby="contact-path-title">
-              <Wizard {path} {answers} onanswer={(id, value) => {
-                answers = { ...answers, [id]: value };
-                edited = true;
-              }} onchoose={explore} oncomplete={finish} />
-            </section>
-          {:else if choice.legacy}
-            <RequestPreview kind={choice.legacy} headingId="contact-path-title" onedit={() => { edited = true; }} oncomplete={finish} />
-          {:else}
-            <section class="contact-panel" aria-labelledby="contact-path-title">
-              <h2 id="contact-path-title" tabindex="-1">{choice.title}</h2>
-              <p>{choice.description}</p>
-              <p>Questo percorso è in fase di preparazione. Puoi utilizzare il form di orientamento.</p>
-              <div class="dr-actions">
-                <a class="dr-button dr-button-primary" href={contactHref('orientamento')} data-sveltekit-replacestate>Vai a Orientamento</a>
-              </div>
-            </section>
-          {/if}
+          <section class="contact-panel" aria-labelledby="contact-path-title">
+            <Wizard {path} {answers} onanswer={(id, value) => {
+              answers = { ...answers, [id]: value };
+              edited = true;
+            }} onchoose={explore} oncomplete={finish} />
+          </section>
         {/key}
       </div>
     </div>

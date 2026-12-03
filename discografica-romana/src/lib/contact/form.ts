@@ -27,6 +27,7 @@ export function visibleOptions(options: readonly Option[], answers: Answers) {
 
 function activeValue(field: Field, answers: Answers) {
   const value = answers[field.id];
+  if (field.type === 'urls' && typeof value !== 'string') return value?.map((url) => url.trim()).filter(Boolean);
   if ('options' in field && field.options.some((option) => option.when)) {
     const options = visibleOptions(field.options, answers);
     if (typeof value !== 'string') return value?.filter((choice) => options.some(({ value }) => value === choice));
@@ -34,6 +35,12 @@ function activeValue(field: Field, answers: Answers) {
   }
   if ('allowUnknown' in field && value === unknownValue && !applies(field.allowUnknown, answers)) return;
   return value;
+}
+
+const invalidUrl = 'Inserisci un link valido, comprensivo di https:// o http://.';
+
+function isHttpUrl(value: string) {
+  return /^https?:\/\/[^\s/\\]/i.test(value) && !/[\s\\]/.test(value) && URL.canParse(value);
 }
 
 function isEmail(value: string) {
@@ -101,9 +108,7 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
       if (!isEmail(text)) return 'Inserisci un indirizzo email valido.';
       break;
     case 'url':
-      if (!/^https?:\/\/[^\s/\\]/i.test(text) || /[\s\\]/.test(text) || !URL.canParse(text)) {
-        return 'Inserisci un link valido, comprensivo di https:// o http://.';
-      }
+      if (!isHttpUrl(text)) return invalidUrl;
       break;
     case 'euro':
       if (!Number.isFinite(Number(text)) || Number(text) <= 0) return 'Inserisci un importo maggiore di zero.';
@@ -122,6 +127,13 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
 export function validate(items: readonly FieldItem[], answers: Answers, badInputs: ReadonlySet<string> = new Set()): Errors {
   const errors: Errors = {};
   for (const field of visibleFields(items, answers)) {
+    if (field.type === 'urls') {
+      const urls = answers[field.id];
+      if (typeof urls !== 'string') urls?.forEach((value, index) => {
+        if (value.trim() && !isHttpUrl(value.trim())) errors[field.id + '-' + index] = invalidUrl;
+      });
+      continue;
+    }
     const error = validationError(field, answers, badInputs.has(field.id));
     if (error) errors[field.id] = error;
   }
@@ -186,10 +198,12 @@ export function summarySections(path: Path, answers: Answers) {
           display = euro.format(Number(value));
         } else if (field.type === 'date' && typeof value === 'string') {
           display = value.split('-').reverse().join('/');
+        } else if (field.type === 'urls' && typeof value !== 'string') {
+          display = value?.join('\n') ?? '';
         } else {
           display = String(value).trim();
         }
-        return { id: field.id, label: fieldLabel(field, answers), display };
+        return { id: field.id, label: fieldLabel(field, answers), display, highlighted: field.highlight?.(answers) };
       })
   })).filter((section) => section.entries.length).map(({ entries, ...section }) => {
     const groups = new Map<string, { id: string; title?: string; entries: typeof entries }>();

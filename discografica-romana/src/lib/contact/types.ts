@@ -11,11 +11,13 @@ export type Field = {
   help?: string;
   placeholder?: string;
   summary: string;
+  highlight?: Condition;
 } & (
-  | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'euro' }
+  | { type: 'text' | 'textarea' | 'email' | 'tel' | 'url' | 'euro' | 'urls' }
   | { type: 'number'; numeric?: 'integer' | 'positive' | 'minutes' | 'seconds'; allowUnknown?: boolean | Condition; maximumFrom?: string }
   | { type: 'date'; from?: string; allowUnknown?: boolean }
-  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[]; visual?: 'disc' | 'quantity' | 'swatch' | 'ratio'; exclusive?: string }
+  | { type: 'radio' | 'checkbox' | 'select'; options: readonly Option[]; visual?: 'disc' | 'quantity' | 'swatch' | 'ratio'; exclusive?: string;
+      categories?: readonly { id: string; label: string; values: readonly string[] }[] }
 );
 
 export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean; title?: string; intro?: string; note?: string; summarize?: boolean };
