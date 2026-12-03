@@ -12,6 +12,7 @@
 
 <svelte:head>
   <link rel="icon" href={favicon} />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;700&display=swap" />
 </svelte:head>
 
 <Navbar />

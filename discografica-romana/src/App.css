@@ -1,6 +1,3 @@
-/* importa Barlow Condensed (testi) da Google Fonts - MUST be before other rules */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -58,7 +55,7 @@ body {
 /* webfont locale per i titoli */
 @font-face {
   font-family: 'AMTripoli';
-  src: url('/fonts/AMTripoli-Regular.woff') format('woff');
+  src: url('../static/fonts/AMTripoli-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

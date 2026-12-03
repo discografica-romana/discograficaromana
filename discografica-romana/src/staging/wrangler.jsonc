@@ -1,0 +1,13 @@
+{
+	"name": "discografica-romana-staging",
+	"main": ".svelte-kit/cloudflare-worker/_worker.js",
+	"compatibility_date": "2026-12-02",
+	"workers_dev": true,
+	"preview_urls": false,
+	"send_metrics": false,
+	"observability": { "enabled": false },
+	"assets": {
+		"directory": ".svelte-kit/cloudflare",
+		"binding": "ASSETS"
+	}
+}
