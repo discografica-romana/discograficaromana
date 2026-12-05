@@ -55,7 +55,7 @@ body {
 /* webfont locale per i titoli */
 @font-face {
   font-family: 'AMTripoli';
-  src: url('../static/fonts/AMTripoli-Regular.woff') format('woff');
+  src: url('/fonts/AMTripoli-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
