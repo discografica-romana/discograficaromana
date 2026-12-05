@@ -4,7 +4,7 @@
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
   import { host, vinylManufacturer } from '$lib/demo/places';
-  import { productions, requestIntro, type Production } from './catalog';
+  import { productions, type Production } from './catalog';
   import ProductionPhoto from './ProductionPhoto.svelte';
   import { musicStudios, residencySpaces } from './studios';
 
@@ -25,7 +25,7 @@
   }
 </script>
 
-<PageIntro title={production.title} intro={production.intro} context={production.label}
+<PageIntro title={production.label} intro={production.intro}
   back={{ href: '/services', label: 'Produzioni' }} />
 
 <div class="dr-wrap dr-page-body">
@@ -85,12 +85,13 @@
     </section>
   {/if}
 
-  <section class="request-section dr-section dr-section-line">
-    <h2>Come iniziare</h2>
-    <ContactExperience bind:this={experience} initial={production.id} embeddedIntro={requestIntro} />
-  </section>
+  <div class="dr-section dr-section-line">
+    <ContactExperience bind:this={experience} initial={production.id} embedded />
+  </div>
 
-  <RelatedLinks title="Altri ambiti da esplorare" links={related} />
+  <div class="dr-detail-links dr-section-line">
+    <RelatedLinks title="Altri ambiti da esplorare" links={related} />
+  </div>
 </div>
 
 <style>
@@ -102,5 +103,4 @@
   .studio-list li { display: flex; flex-direction: column; align-items: flex-start; }
   .studio-list button { margin-top: auto; }
   .studio-list p { margin-bottom: 1rem; }
-  .request-section > h2 { margin-bottom: 1.25rem; }
 </style>

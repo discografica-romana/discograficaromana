@@ -9,7 +9,6 @@ export type Production = {
   id: ProductionId;
   href: string;
   label: string;
-  title: string;
   intro: string;
   action: string;
   heroPhoto?: Photo;
@@ -22,15 +21,13 @@ export const productionsIntro: { text: string; photo?: Photo } = {
   text: "Spazi, strumenti e competenze per dare forma alla tua musica. Dallo sviluppo del progetto alle singole lavorazioni, costruiamo insieme il percorso di cui hai bisogno."
 };
 
-export const requestIntro = "Raccontaci il punto da cui parti, le attività che ti interessano e le eventuali esigenze di tempo. Queste informazioni ci aiutano a costruire un primo confronto sul progetto.";
-
 type ProductionArea = Production & { preview: NonNullable<Production['preview']> };
 
 export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   [Production, ProductionArea, ProductionArea, ProductionArea, ProductionArea, ...ProductionArea[]] = [
   {
     id: "progetto-musicale", href: "/services/project-development",
-    label: "Sviluppo del progetto musicale", title: "Sviluppa il tuo progetto musicale.",
+    label: "Sviluppo del progetto musicale",
     intro: "Ogni progetto ha un punto di partenza diverso. Raccontaci il tuo: possiamo costruire insieme un percorso che metta in relazione artisti, spazi, strumenti e competenze.",
     action: "Raccontaci il tuo progetto",
     sections: [
@@ -42,7 +39,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "produzione", href: "/services/produzione-musicale",
-    label: "Produzione musicale", title: "Dai forma al tuo suono.",
+    label: "Produzione musicale",
     intro: "Dalla prima idea all'ultima frequenza. Mettiamo in relazione spazi, strumenti e competenze per accompagnare la tua musica nelle diverse fasi della produzione.",
     action: "Raccontaci il tuo progetto",
     preview: {
@@ -59,7 +56,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "residenza", href: "/residencies",
-    label: "Residenze artistiche", title: "Dai tempo e spazio alla tua musica.",
+    label: "Residenze artistiche",
     intro: "Un periodo di lavoro immersivo per sviluppare le tue idee, sperimentare e confrontarti con altri professionisti. Raccontaci il tuo progetto e costruiamo insieme la tua esperienza a Muziki Factory.",
     action: "Organizza la tua residenza",
     preview: {
@@ -76,7 +73,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "vinile", href: "/services/vinile",
-    label: "Produzione vinile", title: "Dai una forma fisica alla tua musica.",
+    label: "Produzione vinile",
     intro: "Dal suono al supporto, ogni disco racconta una scelta artistica. Realizza il tuo vinile attraverso le competenze e le risorse della rete di Discografica Romana.",
     action: "Configura il tuo vinile",
     preview: {
@@ -93,7 +90,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "audiovisivo", href: "/services/foto-video-live-session",
-    label: "Foto, video e live session", title: "Dai un'immagine al tuo suono.",
+    label: "Foto, video e live session",
     intro: "Ogni progetto ha qualcosa da raccontare. Costruiamo immagini, contenuti e narrazioni visive attraverso l'incontro tra musica, fotografia e filmmaking.",
     action: "Raccontaci la tua idea",
     preview: {
@@ -110,7 +107,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "uscita", href: "/services/distribuzione-uscita",
-    label: "Distribuzione e pubblicazione", title: "Porta la tua musica fuori dallo studio.",
+    label: "Distribuzione e pubblicazione",
     intro: "Ogni uscita è l'inizio di un nuovo percorso. Dalla preparazione dei materiali alla pubblicazione, individuiamo insieme le risorse e le competenze necessarie per portare la tua musica al pubblico.",
     action: "Prepara la tua uscita",
     preview: {
@@ -127,7 +124,7 @@ export const [project, music, residencies, vinyl, audiovisual, ...otherAreas]:
   },
   {
     id: "evento", href: "/services/eventi-progetti-culturali",
-    label: "Eventi e progetti culturali", title: "Creiamo occasioni per incontrarci.",
+    label: "Eventi e progetti culturali",
     intro: "La musica prende vita attraverso gli incontri. Mettiamo in relazione artisti, professionisti, spazi e idee per sviluppare eventi e progetti culturali.",
     action: "Progettiamo il tuo evento",
     preview: {

@@ -106,25 +106,24 @@ I testi sono copy di questa proposta di staging; le voci descrivono ambiti da di
 Usare una struttura condivisa con contenuti specifici. Evitare sette pagine visivamente identiche composte soltanto da card.
 
 1. Breadcrumb con ritorno a Produzioni; per Residenze preservare anche la sua posizione nella navigazione principale.
-2. Etichetta dell'ambito, H1, introduzione e CTA verso `#richiesta`. Titoli e descrizioni nella tabella seguente.
+2. Un solo H1 con la denominazione dell’ambito, seguito dall’introduzione e dalla CTA verso `#richiesta`. Titoli e descrizioni nella tabella seguente.
 3. Fotografia principale, quando disponibile.
 4. **Su cosa possiamo lavorare**: tre sezioni editoriali brevi, con le voci e i testi di §5.
 5. **Chi può seguire il progetto**: realtà e alternative pertinenti, secondo §6. Per Residenze aggiungere **Gli spazi della residenza**.
-6. **Come iniziare**: testo comune — **Raccontaci il punto da cui parti, le attività che ti interessano e le eventuali esigenze di tempo. Queste informazioni ci aiutano a costruire un primo confronto sul progetto.**
-7. Form pertinente, incorporato e già aperto nel percorso corretto, secondo §7.
-8. Collegamenti a uno o due ambiti affini; articoli, artisti o lavori soltanto se esistono contenuti reali pertinenti.
+6. Form pertinente, incorporato e già aperto nel percorso corretto, secondo §7. Una separazione visiva distingue il form dal contenuto editoriale.
+7. Dopo il form, lasciare spazio prima di **Altri ambiti da esplorare**. Collegamenti a uno o due ambiti affini; articoli, artisti o lavori soltanto se esistono contenuti reali pertinenti.
 
 | Pagina | H1 | Introduzione | CTA verso il form |
 |---|---|---|---|
-| Sviluppo del progetto | Sviluppa il tuo progetto musicale. | Ogni progetto ha un punto di partenza diverso. Raccontaci il tuo: possiamo costruire insieme un percorso che metta in relazione artisti, spazi, strumenti e competenze. | Raccontaci il tuo progetto |
-| Produzione musicale | Dai forma al tuo suono. | Dalla prima idea all'ultima frequenza. Mettiamo in relazione spazi, strumenti e competenze per accompagnare la tua musica nelle diverse fasi della produzione. | Raccontaci il tuo progetto |
-| Residenze | Dai tempo e spazio alla tua musica. | Un periodo di lavoro immersivo per sviluppare le tue idee, sperimentare e confrontarti con altri professionisti. Raccontaci il tuo progetto e costruiamo insieme la tua esperienza a Muziki Factory. | Organizza la tua residenza |
-| Vinile | Dai una forma fisica alla tua musica. | Dal suono al supporto, ogni disco racconta una scelta artistica. Realizza il tuo vinile attraverso le competenze e le risorse della rete di Discografica Romana. | Configura il tuo vinile |
-| Audiovisivo | Dai un'immagine al tuo suono. | Ogni progetto ha qualcosa da raccontare. Costruiamo immagini, contenuti e narrazioni visive attraverso l'incontro tra musica, fotografia e filmmaking. | Raccontaci la tua idea |
-| Distribuzione | Porta la tua musica fuori dallo studio. | Ogni uscita è l'inizio di un nuovo percorso. Dalla preparazione dei materiali alla pubblicazione, individuiamo insieme le risorse e le competenze necessarie per portare la tua musica al pubblico. | Prepara la tua uscita |
-| Eventi e progetti culturali | Creiamo occasioni per incontrarci. | La musica prende vita attraverso gli incontri. Mettiamo in relazione artisti, professionisti, spazi e idee per sviluppare eventi e progetti culturali. | Progettiamo il tuo evento |
+| Sviluppo del progetto | Sviluppo del progetto musicale | Ogni progetto ha un punto di partenza diverso. Raccontaci il tuo: possiamo costruire insieme un percorso che metta in relazione artisti, spazi, strumenti e competenze. | Raccontaci il tuo progetto |
+| Produzione musicale | Produzione musicale | Dalla prima idea all'ultima frequenza. Mettiamo in relazione spazi, strumenti e competenze per accompagnare la tua musica nelle diverse fasi della produzione. | Raccontaci il tuo progetto |
+| Residenze | Residenze artistiche | Un periodo di lavoro immersivo per sviluppare le tue idee, sperimentare e confrontarti con altri professionisti. Raccontaci il tuo progetto e costruiamo insieme la tua esperienza a Muziki Factory. | Organizza la tua residenza |
+| Vinile | Produzione vinile | Dal suono al supporto, ogni disco racconta una scelta artistica. Realizza il tuo vinile attraverso le competenze e le risorse della rete di Discografica Romana. | Configura il tuo vinile |
+| Audiovisivo | Foto, video e live session | Ogni progetto ha qualcosa da raccontare. Costruiamo immagini, contenuti e narrazioni visive attraverso l'incontro tra musica, fotografia e filmmaking. | Raccontaci la tua idea |
+| Distribuzione | Distribuzione e pubblicazione | Ogni uscita è l'inizio di un nuovo percorso. Dalla preparazione dei materiali alla pubblicazione, individuiamo insieme le risorse e le competenze necessarie per portare la tua musica al pubblico. | Prepara la tua uscita |
+| Eventi e progetti culturali | Eventi e progetti culturali | La musica prende vita attraverso gli incontri. Mettiamo in relazione artisti, professionisti, spazi e idee per sviluppare eventi e progetti culturali. | Progettiamo il tuo evento |
 
-I titoli, le introduzioni e le CTA provengono dalle schede di `FORMS.md`; il form incorporato non deve ripetere una seconda hero identica.
+Per i dettagli usare gli H1 della tabella, senza sovratitolo duplicato. Le introduzioni editoriali e le CTA provengono dalle schede di `FORMS.md`. Il form incorporato mostra in H2 il titolo del percorso in Contatti, seguito dalla sua introduzione.
 
 ## 5. Contenuto delle sezioni di approfondimento
 
@@ -207,7 +206,7 @@ La differenza tra 5 giorni di accesso negli Studi 1/2 e 40 ore nello Studio 3 va
 - Sulla pagina indice, `Contattaci` continua ad aprire `/contact` con l'identificativo esistente del percorso. Preservare `richiesta`, `attivita`, `tipo` e gli eventuali altri identificativi validi: i codici F01–F10 sono riferimenti documentali.
 - Nelle pagine di dettaglio, il percorso è determinato dalla pagina e aperto al primo passaggio. Nessun selettore delle dieci esigenze. Le CTA superiori portano al form già montato, senza navigazione a Contatti e senza reset.
 - Nessun salto automatico al form al caricamento normale della pagina. Un accesso diretto con `#richiesta` può portare al titolo del form.
-- Usare un contenitore con ID `richiesta`, un H2 **Parliamo del tuo progetto** e una sola introduzione breve già pertinente al form. Evitare la duplicazione della hero. Conservare il titolo del passaggio e l'indicatore di avanzamento.
+- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Conservare il titolo del passaggio e l’indicatore di avanzamento.
 - Mantenerne il focus e lo scroll sotto l'header fisso con la soluzione già corretta nel progetto. Nessun ritorno allo scroll fluido globale per i controlli del wizard.
 
 ### 7.2 Navigazione nel contesto incorporato

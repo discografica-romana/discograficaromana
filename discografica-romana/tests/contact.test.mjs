@@ -1511,13 +1511,13 @@ test('F04 contextual entry, exclusive guidance, minimum completion and draft pro
 }, 390));
 
 const productionRoutes = [
-  ['progetto-musicale', '/services/project-development', 'Raccontaci il tuo progetto', 'profile'],
-  ['produzione', '/services/produzione-musicale', 'Raccontaci il tuo progetto', 'music-studio-preference'],
-  ['residenza', '/residencies', 'Organizza la tua residenza', 'residency-for'],
-  ['vinile', '/services/vinile', 'Configura il tuo vinile', 'vinyl-experience'],
-  ['audiovisivo', '/services/foto-video-live-session', 'Raccontaci la tua idea', 'visual-client'],
-  ['uscita', '/services/distribuzione-uscita', 'Prepara la tua uscita', 'release-history'],
-  ['evento', '/services/eventi-progetti-culturali', 'Progettiamo il tuo evento', 'event-role']
+  ['progetto-musicale', '/services/project-development', 'Raccontaci il tuo progetto', 'profile', 'Sviluppo del progetto musicale'],
+  ['produzione', '/services/produzione-musicale', 'Raccontaci il tuo progetto', 'music-studio-preference', 'Produzione musicale'],
+  ['residenza', '/residencies', 'Organizza la tua residenza', 'residency-for', 'Residenze artistiche'],
+  ['vinile', '/services/vinile', 'Configura il tuo vinile', 'vinyl-experience', 'Produzione vinile'],
+  ['audiovisivo', '/services/foto-video-live-session', 'Raccontaci la tua idea', 'visual-client', 'Foto, video e live session'],
+  ['uscita', '/services/distribuzione-uscita', 'Prepara la tua uscita', 'release-history', 'Distribuzione e pubblicazione'],
+  ['evento', '/services/eventi-progetti-culturali', 'Progettiamo il tuo evento', 'event-role', 'Eventi e progetti culturali']
 ];
 
 for (const width of [1440, 390]) {
@@ -1539,13 +1539,25 @@ for (const width of [1440, 390]) {
       assert.equal(await card.locator('a').filter({ hasText: 'Contattaci' }).getAttribute('href'), '/contact?richiesta=' + id);
     }
 
-    for (const [id, route, cta, firstStepField] of productionRoutes) {
+    for (const [id, route, cta, firstStepField, editorialTitle] of productionRoutes) {
+      await open(page, '/contact?richiesta=' + id);
+      const contactTitle = await page.locator('#contact-path-title').textContent();
+      const contactIntro = await page.locator('.contact-intro').textContent();
       await open(page, route);
       const formTitle = page.locator('#contact-path-title');
+      assert.deepEqual(await page.getByRole('heading', { level: 1 }).allTextContents(), [editorialTitle]);
+      await absent(page.getByRole('heading', { name: 'Come iniziare', exact: true }));
+      assert.equal(await formTitle.evaluate((element) => element.tagName), 'H2');
+      const relatedHeading = page.getByRole('heading', { level: 2, name: 'Altri ambiti da esplorare' });
+      assert.ok(await relatedHeading.evaluate((element) =>
+        element.getBoundingClientRect().top - document.getElementById('richiesta').getBoundingClientRect().bottom >= 24
+      ));
       assert.equal(await page.evaluate(() => window.scrollY), 0);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-      assert.equal(await page.locator('#richiesta h2').textContent(), 'Parliamo del tuo progetto');
+      assert.equal(await formTitle.textContent(), contactTitle, id);
+      assert.equal(await page.locator('#richiesta .contact-intro').textContent(), contactIntro, id);
       await field(page, firstStepField).waitFor();
+      await absent(page.locator('.contact-selector'));
       await absent(button(page, returnLabel));
       await page.getByRole('link', { name: cta, exact: true }).press('Enter');
       await focusIs(formTitle);
@@ -1622,7 +1634,7 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   assert.equal(await preferenceSummary.locator('dd').textContent(), 'Bimbo Records');
   await button(page, musicAction).press('Enter');
   await focusIs(page.getByRole('heading', { name: 'Richiesta inviata.' }));
-  await heading(page, 'Dai forma al tuo suono.');
+  await page.getByRole('heading', { level: 1, name: 'Produzione musicale', exact: true }).waitFor();
   await absent(formTitle);
   assert.equal(new URL(page.url()).pathname, route);
   await checkDraft();

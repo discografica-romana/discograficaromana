@@ -18,7 +18,7 @@
   <ProductionPhoto photo={productionsIntro.photo} hero />
 
   <section class="project dr-content-split" aria-labelledby="production-project" data-production={project.id}>
-    <h2 id="production-project">{project.title}</h2>
+    <h2 id="production-project">Sviluppa il tuo progetto musicale.</h2>
     <div>
       <p class="dr-prose">{project.intro}</p>
       {@render actions(project.href, contactHref(project.id))}

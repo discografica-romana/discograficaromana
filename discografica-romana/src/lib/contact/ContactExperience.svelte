@@ -12,11 +12,11 @@
   import type { Answers } from './types';
   import './contact.css';
 
-  let { initial, prefill = {}, intro, embeddedIntro }: {
+  let { initial, prefill = {}, intro, embedded = false }: {
     initial: ChoiceId | undefined;
     prefill?: Answers;
     intro?: Snippet;
-    embeddedIntro?: string;
+    embedded?: boolean;
   } = $props();
 
   let selected = $state(untrack(() => initial));
@@ -53,7 +53,7 @@
 
   function confirm(exit: Exit) {
     pendingFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    pendingScroll = embeddedIntro ? window.scrollY : undefined;
+    pendingScroll = embedded ? window.scrollY : undefined;
     pending = exit;
     void focus('contact-confirm');
   }
@@ -80,7 +80,7 @@
 
   function go(url: URL, replaceState: boolean) {
     approvedUrl = url.href;
-    void goto(url, { replaceState, noScroll: !embeddedIntro, keepFocus: !embeddedIntro }).finally(() => {
+    void goto(url, { replaceState, noScroll: !embedded, keepFocus: !embedded }).finally(() => {
       if (approvedUrl === url.href) approvedUrl = undefined;
     });
   }
@@ -108,7 +108,7 @@
     edited = false;
     selected = undefined;
     completed = true;
-    if (!embeddedIntro) {
+    if (!embedded) {
       const url = chooserUrl();
       completionUrl = url.href;
       go(url, true);
@@ -137,17 +137,17 @@
     }
     if (!selected || !edited) return;
 
-    if (!target || (navigation.willUnload && !embeddedIntro)) {
+    if (!target || (navigation.willUnload && !embedded)) {
       // SvelteKit delegates document exits to the browser's native confirmation.
       if (navigation.type === 'leave') navigation.cancel();
       return;
     }
 
-    if (embeddedIntro && !navigation.willUnload && target.url.pathname === navigation.from?.url.pathname) return;
+    if (embedded && !navigation.willUnload && target.url.pathname === navigation.from?.url.pathname) return;
 
     const selecting = target.route.id === '/contact';
     const destination = selecting ? choiceIn(target.url) : undefined;
-    if (!embeddedIntro && selecting && destination === selected) return;
+    if (!embedded && selecting && destination === selected) return;
 
     navigation.cancel();
     if (pending) return;
@@ -172,7 +172,7 @@
   });
 
   afterNavigate(({ from, to, type }) => {
-    if (embeddedIntro) {
+    if (embedded) {
       if (type === 'enter' && to?.url.hash === '#richiesta') {
         void focus(completed ? 'richiesta' : 'contact-path-title');
       }
@@ -201,10 +201,10 @@
 </script>
 
 {#if intro}<div hidden={completed || Boolean(path)}>{@render intro()}</div>{/if}
-<div id={embeddedIntro ? 'richiesta' : undefined} tabindex="-1"
-  class="contact-experience" class:dr-wrap={!embeddedIntro} class:dr-page-body={!embeddedIntro}>
+<div id={embedded ? 'richiesta' : undefined} tabindex="-1"
+  class="contact-experience" class:dr-wrap={!embedded} class:dr-page-body={!embedded}>
   {#if completed}
-    <Completion onnewrequest={embeddedIntro ? undefined : startNewRequest} />
+    <Completion onnewrequest={embedded ? undefined : startNewRequest} />
   {:else if path}
     <div class="contact-flow">
       {#if pending}
@@ -219,17 +219,17 @@
       {/if}
 
       <div hidden={Boolean(pending)}>
-        {#if !embeddedIntro}<button type="button" class="dr-text-link contact-link contact-return" onclick={() => returnToChoices()}>
+        {#if !embedded}<button type="button" class="dr-text-link contact-link contact-return" onclick={() => returnToChoices()}>
           <span aria-hidden="true">←</span> Torna alle esigenze
         </button>{/if}
         {#key selected}
           <section class="contact-panel" aria-labelledby="contact-path-title">
-            <Wizard {path} {answers} {embeddedIntro} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
+            <Wizard {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
           </section>
         {/key}
       </div>
     </div>
-  {:else if !embeddedIntro}
+  {:else if !embedded}
     <nav class="contact-selector" aria-labelledby="contact-selector-title">
       <h2 id="contact-selector-title" tabindex="-1">Che cosa vuoi realizzare?</h2>
       <ul class="contact-choices">

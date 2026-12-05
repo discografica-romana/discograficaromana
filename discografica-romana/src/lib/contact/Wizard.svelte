@@ -11,10 +11,10 @@
   import Summary from './Summary.svelte';
   import VinylSummary from './VinylSummary.svelte';
 
-  let { path, answers, embeddedIntro, onanswer, onchoose, oncomplete }: {
+  let { path, answers, embedded, onanswer, onchoose, oncomplete }: {
     path: Path;
     answers: Answers;
-    embeddedIntro?: string;
+    embedded?: boolean;
     onanswer: (id: string, value: string | readonly string[]) => void;
     onchoose: (id: ChoiceId) => void;
     oncomplete: () => void;
@@ -95,15 +95,10 @@
   }
 </script>
 
-{#if embeddedIntro}
-  <h2 id="contact-path-title" tabindex="-1">Parliamo del tuo progetto</h2>
-  <p class="contact-intro">{embeddedIntro}</p>
-{:else}
-  <p class="dr-kicker">{path.kicker}</p>
-  <h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
-  <p class="contact-intro">{path.intro}</p>
-{/if}
-{#if !embeddedIntro && path.tags}
+{#if !embedded}<p class="dr-kicker">{path.kicker}</p>{/if}
+<h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
+<p class="contact-intro">{path.intro}</p>
+{#if !embedded && path.tags}
   <ul class="contact-tags">
     {#each path.tags as tag (tag)}<li>{tag}</li>{/each}
   </ul>
