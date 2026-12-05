@@ -4,9 +4,15 @@ export const host = {
   href: 'https://www.muziki.it/'
 };
 
+export const vinylManufacturer = {
+  title: 'AFG Record Manufacturing',
+  summary: 'Realtà di Formello specializzata nella produzione di dischi in vinile.',
+  href: 'https://afgmediacompany.com/it/'
+};
+
 export const network: { title: string; summary: string; href?: string }[] = [
   { title: 'Quiet Chaos', summary: 'Una delle realtà della rete di Discografica Romana.' },
-  { title: 'AFG Record Manufacturing', summary: 'Realtà di Formello specializzata nella produzione di dischi in vinile.', href: 'https://afgmediacompany.com/it/' }
+  vinylManufacturer
 ];
 
 export const studios = [

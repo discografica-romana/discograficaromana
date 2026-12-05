@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { tick } from 'svelte';
   import { getChoice, type ChoiceId } from './choices';
+  import { focusContact as focus } from './focus';
+  import { musicStudioPreference, musicStudioPreferenceOptions } from './music-production';
   import { suggestedPath } from './paths';
   import { validate, type Errors } from './form';
   import type { Answers, Path } from './types';
@@ -10,9 +11,10 @@
   import Summary from './Summary.svelte';
   import VinylSummary from './VinylSummary.svelte';
 
-  let { path, answers, onanswer, onchoose, oncomplete }: {
+  let { path, answers, embeddedIntro, onanswer, onchoose, oncomplete }: {
     path: Path;
     answers: Answers;
+    embeddedIntro?: string;
     onanswer: (id: string, value: string | readonly string[]) => void;
     onchoose: (id: ChoiceId) => void;
     oncomplete: () => void;
@@ -27,12 +29,9 @@
   let suggestedId = $derived(path.id === 'orientamento' && index === 0 ? suggestedPath(answers) : undefined);
   let suggestion = $derived(suggestedId && dismissedSuggestion !== suggestedId ? getChoice(suggestedId) : undefined);
 
-  async function focus(targetId: string, block: ScrollLogicalPosition = 'start') {
-    await tick();
-    const target = document.getElementById(targetId);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block, behavior: 'instant' });
-  }
+  let studio = $derived(path.id === 'produzione'
+    ? musicStudioPreferenceOptions.find(({ value }) => value === answers[musicStudioPreference])
+    : undefined);
 
   function goTo(next: number, nextErrors: Errors = {}) {
     index = next;
@@ -96,13 +95,30 @@
   }
 </script>
 
-<p class="dr-kicker">{path.kicker}</p>
-<h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
-<p class="contact-intro">{path.intro}</p>
-{#if path.tags}
+{#if embeddedIntro}
+  <h2 id="contact-path-title" tabindex="-1">Parliamo del tuo progetto</h2>
+  <p class="contact-intro">{embeddedIntro}</p>
+{:else}
+  <p class="dr-kicker">{path.kicker}</p>
+  <h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
+  <p class="contact-intro">{path.intro}</p>
+{/if}
+{#if !embeddedIntro && path.tags}
   <ul class="contact-tags">
     {#each path.tags as tag (tag)}<li>{tag}</li>{/each}
   </ul>
+{/if}
+
+{#if studio}
+  <div class="contact-studio-preference">
+    <p>Preferenza sullo studio: <strong>{studio.label}</strong></p>
+    <button class="dr-text-link contact-link" type="button" aria-label="Modifica preferenza sullo studio"
+      onclick={() => {
+        editing = index === path.steps.length || editing;
+        if (index !== 0) goTo(0);
+        else void focus('contact-field-' + musicStudioPreference);
+      }}>Modifica</button>
+  </div>
 {/if}
 
 <Progress steps={path.steps} current={index} />

@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { services } from '$lib/demo/content';
+import { productions } from '$lib/productions/catalog';
 
 export const load: PageLoad = ({ params }) => {
-  const service = services.find((entry) => entry.slug === params.slug);
-  if (!service) error(404, 'Produzione non trovata');
+  const production = productions.find((entry) => entry.href === '/services/' + params.slug);
+  if (!production) error(404, 'Produzione non trovata');
 
-  return { service };
+  return { production };
 };

@@ -2,7 +2,7 @@
   import { Check } from 'lucide-svelte';
   import { onMount } from 'svelte';
 
-  let { onnewrequest }: { onnewrequest: () => void } = $props();
+  let { onnewrequest }: { onnewrequest?: () => void } = $props();
   const titleId = $props.id();
   let title = $state<HTMLHeadingElement>();
 
@@ -19,7 +19,11 @@
   <p class="completion-detail">Il nostro team valuterà la tua richiesta e ti ricontatterà per definire insieme i prossimi passi.</p>
   <div class="completion-actions">
     <a class="dr-button dr-button-primary" href="/" data-sveltekit-replacestate>Torna alla home</a>
-    <button class="dr-text-link completion-link" type="button" onclick={onnewrequest}>Invia un'altra richiesta</button>
+    {#if onnewrequest}
+      <button class="dr-text-link completion-link" type="button" onclick={onnewrequest}>Invia un'altra richiesta</button>
+    {:else}
+      <a class="dr-text-link completion-link" href="/contact" data-sveltekit-replacestate>Invia un'altra richiesta</a>
+    {/if}
   </div>
 </section>
 

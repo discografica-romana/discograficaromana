@@ -125,6 +125,14 @@ async function contact(page, name = 'Referente Demo') {
   await field(page, 'email').fill('referente@example.test');
 }
 
+async function contactFromProductions(page, id) {
+  await open(page, '/services');
+  const area = page.locator(`[data-production="${id}"]`);
+  const toggle = area.locator('summary');
+  if (await toggle.count()) await toggle.press('Enter');
+  await area.getByRole('link', { name: 'Contattaci', exact: true }).click();
+}
+
 test('one full-width list, immediate keyboard entry and clean return', () => scenario(async (page) => {
   await open(page);
   await selectorLayout(page);
@@ -513,15 +521,22 @@ test('browser history and intercepted internal links preserve an active draft un
 }));
 
 test('phase 04 contextual entry points and the retained collaboration alias', () => scenario(async (page) => {
-  for (const url of ['/', '/services']) {
-    await open(page, url);
-    await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).click();
-    await heading(page, 'Sviluppa il tuo progetto musicale.');
-    assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, project);
+  await open(page, '/');
+  await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).click();
+  await heading(page, 'Sviluppa il tuo progetto musicale.');
+  await page.waitForURL(new URL(project, base).href);
+
+  for (const [id, title] of [
+    ['progetto-musicale', 'Sviluppa il tuo progetto musicale.'],
+    ['uscita', 'Porta la tua musica fuori dallo studio.'],
+    ['evento', 'Creiamo occasioni per incontrarci.']
+  ]) {
+    await contactFromProductions(page, id);
+    await page.waitForURL(new URL('/contact?richiesta=' + id, base).href);
+    await heading(page, title);
+    await focusIs(page.locator('#contact-path-title'));
   }
   for (const [url, access, title, id] of [
-    ['/services/distribuzione-uscita', 'Prepara la tua uscita', 'Porta la tua musica fuori dallo studio.', 'uscita'],
-    ['/services/eventi-progetti-culturali', 'Progettiamo il tuo evento', 'Creiamo occasioni per incontrarci.', 'evento'],
     ['/events/ascolti-in-sala', 'Progettiamo il tuo evento', 'Creiamo occasioni per incontrarci.', 'evento'],
     ['/about', 'Presentati', 'Le idee crescono quando si incontrano.', 'collaborazione']
   ]) {
@@ -980,8 +995,7 @@ test('F10 suggests releases and events individually and transfers only compatibl
 }));
 
 test('residence minimum, keyboard focus, protected exit and clean reset on mobile', () => scenario(async (page) => {
-  await open(page, '/residencies');
-  await page.getByRole('link', { name: 'Organizza la tua residenza' }).click();
+  await contactFromProductions(page, 'residenza');
   await heading(page, 'Dai tempo e spazio alla tua musica.');
   await flowLayout(page);
   await focusIs(page.locator('#contact-path-title'));
@@ -1089,8 +1103,7 @@ test('residence logistics, conditional validation, review editing and leaving th
 }));
 
 test('vinyl minimum with undecided format and no inferred artist', () => scenario(async (page) => {
-  await open(page, '/services/vinile');
-  await page.getByRole('link', { name: 'Configura il tuo vinile' }).click();
+  await contactFromProductions(page, 'vinile');
   await heading(page, 'Dai una forma fisica alla tua musica.');
   await choose(page, 'Privato / Altro');
   await choose(page, 'No, è il mio primo vinile');
@@ -1460,9 +1473,7 @@ async function observeDraft(page, markers) {
 }
 
 test('F04 contextual entry, exclusive guidance, minimum completion and draft protection on mobile', () => scenario(async (page) => {
-  await open(page, '/services/produzione-musicale');
-  await absent(page.locator('.dr-request'));
-  await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).click();
+  await contactFromProductions(page, 'produzione');
   await heading(page, 'Dai forma al tuo suono.');
   await focusIs(page.locator('#contact-path-title'));
   await belowHeader(page.locator('#contact-path-title'));
@@ -1494,9 +1505,137 @@ test('F04 contextual entry, exclusive guidance, minimum completion and draft pro
   await button(page, musicAction).click();
   await completedRequest(page);
   await travel(page, 'back');
-  await page.waitForURL(new URL('/services/produzione-musicale', base).href);
+  await page.waitForURL(new URL('/services', base).href);
   await travel(page, 'forward');
   await selectorLayout(page);
+}, 390));
+
+const productionRoutes = [
+  ['progetto-musicale', '/services/project-development', 'Raccontaci il tuo progetto', 'profile'],
+  ['produzione', '/services/produzione-musicale', 'Raccontaci il tuo progetto', 'music-studio-preference'],
+  ['residenza', '/residencies', 'Organizza la tua residenza', 'residency-for'],
+  ['vinile', '/services/vinile', 'Configura il tuo vinile', 'vinyl-experience'],
+  ['audiovisivo', '/services/foto-video-live-session', 'Raccontaci la tua idea', 'visual-client'],
+  ['uscita', '/services/distribuzione-uscita', 'Prepara la tua uscita', 'release-history'],
+  ['evento', '/services/eventi-progetti-culturali', 'Progettiamo il tuo evento', 'event-role']
+];
+
+for (const width of [1440, 390]) {
+  test(`Produzioni accordion, link and embedded routes at ${width}px`, () => scenario(async (page) => {
+    await open(page, '/services');
+    const areas = page.locator('details[data-production]');
+    assert.deepEqual(await areas.evaluateAll((items) => items.map((item) => item.dataset.production)),
+      productionRoutes.slice(1).map(([id]) => id));
+    assert.equal(await page.locator('details[open]').count(), 0);
+    await areas.first().locator('summary').press('Enter');
+    await areas.nth(1).locator('summary').press('Space');
+    assert.equal(await page.locator('details[open]').count(), 2);
+    assert.equal(new URL(page.url()).pathname, '/services');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+    for (const [id, route] of productionRoutes) {
+      const card = page.locator(`[data-production="${id}"]`);
+      assert.equal(await card.locator('a').filter({ hasText: 'Scopri di più' }).getAttribute('href'), route);
+      assert.equal(await card.locator('a').filter({ hasText: 'Contattaci' }).getAttribute('href'), '/contact?richiesta=' + id);
+    }
+
+    for (const [id, route, cta, firstStepField] of productionRoutes) {
+      await open(page, route);
+      const formTitle = page.locator('#contact-path-title');
+      assert.equal(await page.evaluate(() => window.scrollY), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.equal(await page.locator('#richiesta h2').textContent(), 'Parliamo del tuo progetto');
+      await field(page, firstStepField).waitFor();
+      await absent(button(page, returnLabel));
+      await page.getByRole('link', { name: cta, exact: true }).press('Enter');
+      await focusIs(formTitle);
+      await belowHeader(formTitle);
+      assert.equal(new URL(page.url()).pathname, route, id);
+      await heading(page, 'Conosciamoci');
+    }
+    await open(page, '/residencies#richiesta');
+    await focusIs(page.locator('#contact-path-title'));
+    await belowHeader(page.locator('#contact-path-title'));
+    assert.equal((await page.request.get(new URL('/services/residencies', base).href)).status(), 404);
+  }, width));
+}
+
+test('F04 embedded studio choice preserves errors and draft, completes locally and resets', () => scenario(async (page) => {
+  const route = '/services/produzione-musicale';
+  await open(page, '/services');
+  const area = page.locator('[data-production="produzione"]');
+  await area.locator('summary').press('Enter');
+  await area.getByRole('link', { name: 'Scopri di più' }).press('Enter');
+  await page.waitForURL(new URL(route, base).href);
+  const checkDraft = await observeDraft(page, ['Descrizione musicale di prova', 'referente@example.test']);
+  const formTitle = page.locator('#contact-path-title');
+  const preference = page.locator('.contact-studio-preference');
+  await absent(preference);
+  await button(page, 'Preferisco questo studio: Quiet Chaos').press('Enter');
+  await focusIs(formTitle);
+  await belowHeader(formTitle);
+  assert.equal(await page.getByRole('radio', { name: 'Quiet Chaos' }).isChecked(), true);
+  await musicProject(page);
+  await next(page);
+  await next(page);
+  await focusIs(field(page, 'music-activities'));
+  const invalidMessage = page.locator('#contact-field-music-activities-error');
+  const errorCopy = await invalidMessage.textContent();
+  await button(page, 'Preferisco questo studio: Enisslab').press('Enter');
+  await focusIs(formTitle);
+  await heading(page, 'La produzione');
+  assert.equal(await invalidMessage.textContent(), errorCopy);
+  assert.match(await preference.textContent(), /Enisslab/);
+
+  await activity(page, 'Non so ancora di quali interventi ho bisogno');
+  const topCta = page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true });
+  await topCta.press('Enter');
+  await focusIs(formTitle);
+  await belowHeader(formTitle);
+  await travel(page, 'back');
+  assert.equal(new URL(page.url()).pathname, route);
+  await travel(page, 'back');
+  await focusIs(page.locator('#contact-confirm'));
+  await button(page, 'Continua la compilazione').press('Enter');
+  assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), true);
+  const related = page.getByRole('link', { name: 'Produzione vinile', exact: true });
+  await related.press('Enter');
+  await focusIs(page.locator('#contact-confirm'));
+  await button(page, 'Continua la compilazione').press('Enter');
+  await focusIs(related);
+  assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), true);
+  await preference.getByRole('button').press('Enter');
+  await heading(page, 'Conosciamoci');
+  assert.equal(await page.getByRole('radio', { name: 'Enisslab' }).isChecked(), true);
+  await choose(page, 'Vorrei valutare insieme le alternative');
+  await next(page);
+  assert.equal(await field(page, 'idea').inputValue(), 'Descrizione musicale di prova');
+  await next(page);
+  await next(page);
+  await contact(page);
+  await review(page);
+  const preferenceSummary = page.locator('.contact-summary').filter({ has: page.getByRole('heading', { name: 'Preferenza sullo studio', exact: true }) });
+  assert.equal(await preferenceSummary.locator('dd').textContent(), 'Vorrei valutare insieme le alternative');
+  await preferenceSummary.getByRole('button').press('Enter');
+  await choose(page, 'Bimbo Records');
+  await review(page);
+  assert.equal(await preferenceSummary.locator('dd').textContent(), 'Bimbo Records');
+  await button(page, musicAction).press('Enter');
+  await focusIs(page.getByRole('heading', { name: 'Richiesta inviata.' }));
+  await heading(page, 'Dai forma al tuo suono.');
+  await absent(formTitle);
+  assert.equal(new URL(page.url()).pathname, route);
+  await checkDraft();
+  const completion = page.getByRole('region', { name: 'Richiesta inviata.' });
+  assert.equal(await completion.getByRole('link', { name: 'Torna alla home' }).getAttribute('href'), '/');
+  await completion.getByRole('link', { name: "Invia un'altra richiesta" }).press('Enter');
+  await selectorLayout(page);
+  await choice(page, 'produzione').press('Enter');
+  await heading(page, 'Conosciamoci');
+  await absent(preference);
+  assert.equal(await firstChecked(page, 'music-studio-preference').count(), 0);
+  await choose(page, 'Quiet Chaos');
+  assert.match(await preference.textContent(), /Quiet Chaos/);
 }, 390));
 
 test('F04 standalone mix and mastering, partial counts with an unknown total and editable prefills', () => scenario(async (page) => {
@@ -1612,9 +1751,7 @@ test('F04 all interventions in order, dependent validation and review with desel
 }));
 
 test('F05 only shooting from its contextual CTA, external location and return to choices', () => scenario(async (page) => {
-  await open(page, '/services/foto-video-live-session');
-  await absent(page.locator('.dr-request'));
-  await page.getByRole('link', { name: 'Raccontaci la tua idea', exact: true }).click();
+  await contactFromProductions(page, 'audiovisivo');
   await heading(page, "Dai un'immagine al tuo suono.");
   await visualProfile(page);
   await activity(page, 'Shooting fotografico');

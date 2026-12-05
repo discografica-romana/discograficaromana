@@ -3,13 +3,21 @@
   import { tick, untrack, type Snippet } from 'svelte';
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
+  import { focusContact as focus } from './focus';
+  import { musicStudioPreference } from './music-production';
   import { contactPrefill, getPath } from './paths';
+  import type { MusicStudioId } from '$lib/productions/studios';
   import Completion from './Completion.svelte';
   import Wizard from './Wizard.svelte';
   import type { Answers } from './types';
   import './contact.css';
 
-  let { initial, prefill, intro }: { initial: ChoiceId | undefined; prefill: Answers; intro: Snippet } = $props();
+  let { initial, prefill = {}, intro, embeddedIntro }: {
+    initial: ChoiceId | undefined;
+    prefill?: Answers;
+    intro?: Snippet;
+    embeddedIntro?: string;
+  } = $props();
 
   let selected = $state(untrack(() => initial));
   let answers: Answers = $state(untrack(() => prefill));
@@ -25,21 +33,27 @@
   };
   let pending = $state.raw<Exit>();
   let pendingFrom: HTMLElement | null = null;
+  let pendingScroll: number | undefined;
   let approvedUrl: string | undefined;
 
   function choiceIn(url: URL) {
     return getChoice(url.searchParams.get('richiesta'))?.id;
   }
 
-  async function focus(id: string) {
-    await tick();
-    const target = document.getElementById(id);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  export function preferStudio(studio: MusicStudioId) {
+    if (selected !== 'produzione' || pending) return;
+    setAnswer(musicStudioPreference, studio);
+    void focus('contact-path-title');
+  }
+
+  function setAnswer(id: string, value: string | readonly string[]) {
+    answers = { ...answers, [id]: value };
+    edited = true;
   }
 
   function confirm(exit: Exit) {
     pendingFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    pendingScroll = embeddedIntro ? window.scrollY : undefined;
     pending = exit;
     void focus('contact-confirm');
   }
@@ -47,22 +61,26 @@
   async function cancelExit() {
     pending = undefined;
     const target = pendingFrom;
+    const scroll = pendingScroll;
     pendingFrom = null;
+    pendingScroll = undefined;
     await tick();
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (scroll !== undefined) window.scrollTo({ top: scroll, behavior: 'instant' });
+    else target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   function acceptExit() {
     const exit = pending;
     pending = undefined;
     pendingFrom = null;
+    pendingScroll = undefined;
     exit?.run();
   }
 
   function go(url: URL, replaceState: boolean) {
     approvedUrl = url.href;
-    void goto(url, { replaceState, noScroll: true, keepFocus: true }).finally(() => {
+    void goto(url, { replaceState, noScroll: !embeddedIntro, keepFocus: !embeddedIntro }).finally(() => {
       if (approvedUrl === url.href) approvedUrl = undefined;
     });
   }
@@ -86,13 +104,15 @@
 
   function finish() {
     // Staging only. In production, run this transition after a successful send.
-    const url = chooserUrl();
     answers = {};
     edited = false;
     selected = undefined;
-    completionUrl = url.href;
     completed = true;
-    go(url, true);
+    if (!embeddedIntro) {
+      const url = chooserUrl();
+      completionUrl = url.href;
+      go(url, true);
+    }
   }
 
   function startNewRequest() {
@@ -117,15 +137,17 @@
     }
     if (!selected || !edited) return;
 
-    if (navigation.willUnload || !target) {
+    if (!target || (navigation.willUnload && !embeddedIntro)) {
       // SvelteKit delegates document exits to the browser's native confirmation.
       if (navigation.type === 'leave') navigation.cancel();
       return;
     }
 
+    if (embeddedIntro && !navigation.willUnload && target.url.pathname === navigation.from?.url.pathname) return;
+
     const selecting = target.route.id === '/contact';
     const destination = selecting ? choiceIn(target.url) : undefined;
-    if (selecting && destination === selected) return;
+    if (!embeddedIntro && selecting && destination === selected) return;
 
     navigation.cancel();
     if (pending) return;
@@ -136,7 +158,10 @@
     confirm({
       ...copy,
       run: () => {
-        if (navigation.type === 'popstate') {
+        if (navigation.willUnload) {
+          edited = false;
+          location.assign(target.url);
+        } else if (navigation.type === 'popstate') {
           approvedUrl = target.url.href;
           history.go(navigation.delta);
         } else {
@@ -147,6 +172,12 @@
   });
 
   afterNavigate(({ from, to, type }) => {
+    if (embeddedIntro) {
+      if (type === 'enter' && to?.url.hash === '#richiesta') {
+        void focus(completed ? 'richiesta' : 'contact-path-title');
+      }
+      return;
+    }
     const id = to ? choiceIn(to.url) : undefined;
     if (type === 'goto' && to?.url.href === completionUrl && completionUrl) {
       completionUrl = undefined;
@@ -169,10 +200,11 @@
   });
 </script>
 
-<div hidden={completed || Boolean(path)}>{@render intro()}</div>
-<div class="dr-wrap dr-page-body contact-experience">
+{#if intro}<div hidden={completed || Boolean(path)}>{@render intro()}</div>{/if}
+<div id={embeddedIntro ? 'richiesta' : undefined} tabindex="-1"
+  class="contact-experience" class:dr-wrap={!embeddedIntro} class:dr-page-body={!embeddedIntro}>
   {#if completed}
-    <Completion onnewrequest={startNewRequest} />
+    <Completion onnewrequest={embeddedIntro ? undefined : startNewRequest} />
   {:else if path}
     <div class="contact-flow">
       {#if pending}
@@ -187,20 +219,17 @@
       {/if}
 
       <div hidden={Boolean(pending)}>
-        <button type="button" class="dr-text-link contact-link contact-return" onclick={() => returnToChoices()}>
+        {#if !embeddedIntro}<button type="button" class="dr-text-link contact-link contact-return" onclick={() => returnToChoices()}>
           <span aria-hidden="true">←</span> Torna alle esigenze
-        </button>
+        </button>{/if}
         {#key selected}
           <section class="contact-panel" aria-labelledby="contact-path-title">
-            <Wizard {path} {answers} onanswer={(id, value) => {
-              answers = { ...answers, [id]: value };
-              edited = true;
-            }} onchoose={explore} oncomplete={finish} />
+            <Wizard {path} {answers} {embeddedIntro} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
           </section>
         {/key}
       </div>
     </div>
-  {:else}
+  {:else if !embeddedIntro}
     <nav class="contact-selector" aria-labelledby="contact-selector-title">
       <h2 id="contact-selector-title" tabindex="-1">Che cosa vuoi realizzare?</h2>
       <ul class="contact-choices">

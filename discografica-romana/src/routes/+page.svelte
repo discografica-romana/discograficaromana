@@ -3,14 +3,15 @@
   import ContentCard from '$lib/demo/ContentCard.svelte';
   import NetworkCards from '$lib/demo/NetworkCards.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
-  import { articles, artists, events, services } from '$lib/demo/content';
+  import { articles, artists, events } from '$lib/demo/content';
+  import { audiovisual, music, vinyl } from '$lib/productions/catalog';
   import { contactHref } from '$lib/contact/choices';
   import { projectPath } from '$lib/contact/paths';
 
   const residents = artists.filter((item) => item.relationship === 'Resident');
   const guests = artists.filter((item) => item.relationship !== 'Resident');
   const highlights = articles.filter((item) => ['Dentro DR', 'Gear', 'Uscite'].includes(item.category));
-  const featuredServices = services.slice(0, 3);
+  const featuredServices = [music, vinyl, audiovisual];
 </script>
 
 <svelte:head>
@@ -34,8 +35,8 @@
     <SectionHeading title="Dall’idea all’uscita" intro="Tempo di lavoro, strumenti e competenze per sviluppare un progetto." link={{ href: '/services', label: 'Tutte le produzioni' }} />
     <div class="dr-grid dr-grid-four">
       <ContentCard title="Residenze" summary="Un periodo di lavoro condiviso, con un obiettivo da mettere a fuoco." href="/residencies" />
-      {#each featuredServices as service (service.slug)}
-        <ContentCard title={service.title} summary={service.summary} href={'/services/' + service.slug} />
+      {#each featuredServices as service (service.id)}
+        <ContentCard title={service.label} summary={service.preview.summary} href={service.href} />
       {/each}
     </div>
   </div>

@@ -57,54 +57,6 @@ export const relationships: Record<Artist['relationship'], string> = {
   Collaborazione: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'
 };
 
-export type Service = {
-  slug: string;
-  title: string;
-  summary: string;
-  audience: string;
-  activities: string[];
-  example: string;
-  request: 'produzione' | 'vinile' | 'audiovisivo' | 'uscita' | 'evento';
-};
-
-export const services: Service[] = [
-  {
-    slug: 'produzione-musicale', title: 'Produzione musicale', summary: 'Dalla scrittura al master, con un percorso costruito sul progetto.',
-    audience: 'Artisti indipendenti, band e producer con un’idea, una demo o brani da finalizzare.',
-    activities: ['Ascolto e preproduzione', 'Arrangiamento e registrazione', 'Mix, revisioni e preparazione del master'],
-    example: 'Due sessioni per scegliere l’arrangiamento di una demo voce e chitarra e registrarla in presa diretta.',
-    request: 'produzione'
-  },
-  {
-    slug: 'vinile', title: 'Vinile', summary: 'Dalla preparazione dell’audio alle scelte di formato e confezione.',
-    audience: 'Artisti, etichette e collettivi che vogliono preparare un’edizione fisica.',
-    activities: ['Verifica di master e grafiche', 'Scelta di formato e tiratura', 'Pianificazione di ascolto e consegna'],
-    example: 'Una piccola etichetta prepara la prima edizione di un EP, confrontando durata dei lati, copertina e tempi.',
-    request: 'vinile'
-  },
-  {
-    slug: 'foto-video-live-session', title: 'Foto, video e live session', summary: 'Immagini e riprese che raccontano come suona un progetto.',
-    audience: 'Artisti e realtà culturali che cercano materiale visivo per documentare o presentare un lavoro.',
-    activities: ['Sviluppo del soggetto', 'Riprese e registrazione dal vivo', 'Montaggio e consegna'],
-    example: 'Un trio registra due brani in studio. Audio multitraccia e riprese seguono la stessa esecuzione.',
-    request: 'audiovisivo'
-  },
-  {
-    slug: 'distribuzione-uscita', title: 'Distribuzione e preparazione dell’uscita', summary: 'Metadati, crediti e materiali per organizzare una pubblicazione.',
-    audience: 'Progetti con brani pronti o quasi pronti e una pubblicazione da pianificare.',
-    activities: ['Revisione di crediti e metadati', 'Preparazione di audio e copertina', 'Calendario di consegna e pubblicazione'],
-    example: 'Per un singolo vengono raccolti master, crediti e copertina. Il calendario distingue consegna, annuncio e pubblicazione.',
-    request: 'uscita'
-  },
-  {
-    slug: 'eventi-progetti-culturali', title: 'Eventi e progetti culturali', summary: 'Dagli ascolti collettivi ai progetti che mettono in relazione musica e territorio.',
-    audience: 'Artisti, associazioni e spazi con un progetto aperto al pubblico.',
-    activities: ['Definizione del formato e del pubblico', 'Coordinamento tecnico e artistico', 'Documentazione audio e video'],
-    example: 'Un ascolto guidato in studio alterna brani in lavorazione e una conversazione tra artisti e pubblico.',
-    request: 'evento'
-  }
-];
-
 export const categories = ['Dentro DR', 'Residenze', 'Artisti', 'Gear', 'Uscite', 'Scena ed eventi'] as const;
 export type Category = (typeof categories)[number];
 

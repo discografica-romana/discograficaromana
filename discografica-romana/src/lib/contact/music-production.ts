@@ -1,6 +1,13 @@
 import { isAnswered, unknownValue } from './form';
 import { budgetFields, contactFields, options, profileFields, whenIncludes, whenSelected } from './groups';
 import type { Field, FieldGroup, Path } from './types';
+import { musicStudios } from '$lib/productions/studios';
+
+export const musicStudioPreference = 'music-studio-preference';
+export const musicStudioPreferenceOptions = [
+  ...musicStudios.map(({ id, title }) => ({ value: id, label: title })),
+  { value: 'discuss', label: 'Vorrei valutare insieme le alternative' }
+];
 
 export const musicActivities = [
   { value: 'writing', label: 'Scrittura e preproduzione', description: 'Sviluppo delle idee, arrangiamenti e preparazione delle sessioni.' },
@@ -124,6 +131,9 @@ export const musicProductionPath = {
   steps: [
     { id: 'profile', title: 'Conosciamoci', short: 'Profilo', items: [
       profileFields(true, 'profile'),
+      { id: musicStudioPreference, label: 'Hai una preferenza sullo studio?', type: 'radio',
+        help: 'La preferenza ci aiuta a orientare il confronto. Lo studio e le modalità di lavoro saranno concordati insieme.',
+        options: musicStudioPreferenceOptions, summary: 'studio-preference' },
       { id: 'music-client', label: 'Per quale progetto stai richiedendo una produzione?', type: 'radio', required: true, summary: 'profile',
         options: options(['artist', 'Per un mio progetto artistico'], ['band', 'Per la mia band o il mio collettivo'],
           ['represented', 'Per un artista che rappresento'], ['commission', 'Per una produzione su commissione'],
@@ -164,6 +174,7 @@ export const musicProductionPath = {
     note: 'Le attività, le tempistiche e i costi saranno definiti attraverso un confronto con il nostro team.',
     sections: [
       { id: 'profile', title: 'Profilo', step: 'profile' },
+      { id: 'studio-preference', title: 'Preferenza sullo studio', step: 'profile' },
       { id: 'project', title: 'Progetto', step: 'project' },
       { id: 'activities', title: 'Interventi richiesti', step: 'production' },
       { id: 'resources', title: 'Figure professionali e risorse', step: 'production' },

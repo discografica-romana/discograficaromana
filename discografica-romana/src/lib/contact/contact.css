@@ -9,6 +9,13 @@ html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
 }
 
 .contact-experience { font-size: 1.05rem; }
+.contact-studio-preference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  margin-block: 1rem;
+}
 .contact-selector h2 { margin-bottom: 1rem; }
 .contact-choices { display: flex; flex-direction: column; gap: .625rem; padding: 0; list-style: none; }
 .contact-choice {
