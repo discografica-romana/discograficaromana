@@ -2,7 +2,7 @@ import { ctrlZ, mzk, vinylManufacturer } from './places';
 import { bimboRecords, quietChaos } from '$lib/productions/studios';
 import type { CollectiveProfile } from './profiles';
 
-export const collectiveMembers: readonly CollectiveProfile[] = [
+const members: readonly Omit<CollectiveProfile, 'kind' | 'legalName'>[] = [
   {
     slug: 'cristian-buccioli', title: 'Cristian Buccioli', alias: 'Bimbo', roles: [],
     organizations: [{ organization: bimboRecords, role: 'founder' }],
@@ -58,3 +58,9 @@ export const collectiveMembers: readonly CollectiveProfile[] = [
     links: [{ label: 'Instagram', href: 'https://www.instagram.com/grd_lcu/' }]
   }
 ];
+
+export const collectiveMembers: readonly CollectiveProfile[] = members.map((member) => ({
+  ...member,
+  kind: 'person',
+  legalName: member.title
+}));

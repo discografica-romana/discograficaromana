@@ -75,9 +75,23 @@ I progetti artistici sono separati dalle persone e dalle etichette. I quattro re
 | `a-marco-russo` | Marco Russo | Resident | MZK | Non indicata in questo registro | https://www.marcorussomusic.it/ |
 | `a-neel` | Neel | Artista; relazione artistica specifica da precisare | Non indicata; pubblicazioni e cofondazione di etichette sono relazioni distinte | `p-giuseppe-tillieci` | https://it.ra.co/dj/neel/biography |
 
-Fonte: U; per i dettagli biografici aggiuntivi di Neel, R. L'affiliazione discografica indicata non stabilisce termini contrattuali, diritti, durata, rappresentanza o esclusività. Per le band raccogliere successivamente i componenti e i loro eventuali ruoli nel collettivo; per Yuman e Marco Russo il nome pubblico è già sufficiente per il profilo artistico, senza creare anagrafiche personali non confermate.
+Fonte: U; per i dettagli biografici aggiuntivi di Neel, R. L'affiliazione discografica indicata non stabilisce termini contrattuali, diritti, durata, rappresentanza o esclusività. Per le band raccogliere i componenti e i loro eventuali ruoli nel collettivo. Le identità personali confermate sono riportate di seguito.
 
 **Testo editoriale di riferimento:** gli artisti resident sono progetti che sviluppano una relazione continuativa con gli spazi e le attività di Discografica Romana, nel rispetto della loro autonomia e delle relazioni professionali e discografiche già esistenti. La partecipazione non sostituisce le etichette con cui lavorano.
+
+### Presentazione pubblica delle identità
+
+Il nome pubblico è il titolo e la chiave dell'ordinamento alfabetico italiano. Nella directory e in Artisti, il nome anagrafico confermato compare sotto il titolo quando differisce dal nome pubblico. Per i professionisti l'alias compare su una riga separata. La Home mantiene la versione sintetica. Il badge **ARTIST** compare sulla foto o sul relativo ingombro dei cinque progetti artistici nella sola directory.
+
+| Nome pubblico | Identità confermata | Fonte |
+|---|---|---|
+| Marco Russo | Marco Russo | [Tuttorock](https://www.tuttorock.com/marco-russo-intervista-allartista-catanzarese/) |
+| Neel | Giuseppe Tillieci | [Resident Advisor](https://ra.co/dj/neel) |
+| Nùma e i Numeri a Caso | Lorenzo Pompili, in arte Nùma, accompagnato dalla band I Numeri a Caso | [MZK Lab](https://www.mzklab.com/numaeinumeriacaso), [Musicultura](https://www.musicultura.it/artisti/numa/) |
+| Quattordici | Aurelia Parisse, progetto individuale sviluppato attraverso collaborazioni musicali e produttive | [Culture Roma](https://culture.roma.it/appuntamento/appuntamenti-del-8-novembre/) |
+| Yuman | Yuri Santos Tavares Carloia | [All Music Italia](https://www.allmusicitalia.it/news/yuman-space.html) |
+
+Restano da confermare i nomi dei singoli componenti di I Numeri a Caso e gli eventuali alias di Claudio Giordano, Andrea Ferrari, Jacopo Mancini, Micol Salomone e Luca Giordano.
 
 ### 4.1 Profili social e piattaforme musicali degli artisti
 

@@ -52,7 +52,7 @@
             </ul>
             <ul class="people">
               {#each studio.people as person (person.slug)}
-                <li><a class="dr-text-link" href={'/about#' + person.slug}>{person.slug === 'neel' ? profileTitle({ title: person.alias ?? person.title, alias: person.title }) : profileTitle(person)}</a></li>
+                <li><a class="dr-text-link" href={'/about#' + person.slug}>{person.slug === 'neel' ? profileTitle({ title: person.legalName ?? person.title, alias: person.alias }) : profileTitle(person)}</a></li>
               {/each}
             </ul>
           </div>

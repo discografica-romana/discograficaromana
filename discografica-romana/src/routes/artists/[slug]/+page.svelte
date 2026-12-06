@@ -5,18 +5,18 @@
   import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
   import { relationships } from '$lib/demo/content';
-  import { profileTitle, relationshipNames } from '$lib/demo/profiles';
+  import { profileSecondaryNames, relationshipNames } from '$lib/demo/profiles';
 
   let { data } = $props();
   let artist = $derived(data.artist);
   const relationship = $derived(artist.relationship ? relationshipNames[artist.relationship] : undefined);
 </script>
 
-<PageIntro title={profileTitle(artist)} intro={artist.summary} context={artist.demo ? relationship + ' · Profilo dimostrativo' : relationship} back={{ href: '/artists', label: 'Tutti gli artisti' }} />
+<PageIntro title={artist.title} intro={artist.summary} introDetails={profileSecondaryNames(artist)} context={artist.demo ? relationship + ' · Profilo dimostrativo' : relationship} back={{ href: '/artists', label: 'Tutti gli artisti' }} />
 
 <div class="dr-wrap dr-page-body">
   {#if artist.roles?.length}
-    <ProfileFacts profile={artist} />
+    <ProfileFacts profile={artist} showNames={false} />
   {/if}
   {#if artist.art || artist.bio || artist.demo}
     <div class="dr-detail-grid">

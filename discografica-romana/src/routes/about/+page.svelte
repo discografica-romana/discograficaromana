@@ -5,7 +5,7 @@
   import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { host } from '$lib/demo/places';
-  import { collectiveProfiles, profileTitle } from '$lib/demo/profiles';
+  import { collectiveProfiles } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { memoriter } from '$lib/home/previews';
 
@@ -72,8 +72,11 @@
     <div class="dr-grid profiles">
       {#each collectiveProfiles as profile (profile.slug)}
         <article id={profile.slug}>
-          <HomeMedia image={profile.photo} ratio="3/4" />
-          <h3>{profileTitle(profile)}</h3>
+          <div class="profile-photo">
+            <HomeMedia image={profile.photo} ratio="3/4" />
+            {#if profile.kind === 'artist-project'}<span class="artist-badge">ARTIST</span>{/if}
+          </div>
+          <h3>{profile.title}</h3>
           <ProfileFacts {profile} showRelationship />
           {#if 'artistLinks' in profile}
             <a class="dr-text-link" href={'/artists/' + profile.slug} aria-label={'Profilo di ' + profile.title}>Profilo</a>
@@ -145,6 +148,17 @@
 </div>
 
 <style>
+  .profile-photo { position: relative; }
+  .artist-badge {
+    position: absolute;
+    inset: .5rem auto auto .5rem;
+    padding: .2rem .45rem;
+    background: var(--accent);
+    color: #000;
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1;
+  }
   .profiles {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     row-gap: 2rem;

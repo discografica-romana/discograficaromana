@@ -1,21 +1,38 @@
 <script lang="ts">
-  import { affiliationText, collectiveProfiles, organizationText, relationshipNames, roleNames, type CollectiveProfile } from './profiles';
+  import { affiliationText, collectiveProfiles, organizationText, profileSecondaryNames, relationshipNames, roleNames, type CollectiveProfile } from './profiles';
 
-  let { profile, showRelationship = false, compact = false }: {
+  let { profile, showRelationship = false, compact = false, showNames = true }: {
     profile: Partial<CollectiveProfile>;
     showRelationship?: boolean;
     compact?: boolean;
+    showNames?: boolean;
   } = $props();
   const projects = $derived(collectiveProfiles.filter(({ slug, roles }) =>
     profile.projectSlugs?.includes(slug) && roles.includes('artistic-project')));
+  const members = $derived(collectiveProfiles.filter(({ slug, kind }) =>
+    kind === 'person' && profile.memberSlugs?.includes(slug)));
   const organizations = $derived(profile.organizations?.filter((entry) => !compact || entry.role === 'co-founder'));
 </script>
+
+{#if showNames && profile.title}
+  {#each profileSecondaryNames({ ...profile, title: profile.title }) as name (name)}
+    <p>{name}</p>
+  {/each}
+{/if}
 
 {#if !compact && profile.roles?.length}
   <p>{profile.roles.map((role) => roleNames[role]).join(', ')}</p>
 {/if}
 
 <dl>
+  {#if members.length}
+    <div>
+      <dt>Componenti</dt>
+      {#each members as member (member.slug)}
+        <dd>{member.title}</dd>
+      {/each}
+    </div>
+  {/if}
   {#if showRelationship && profile.relationship}
     <div><dt>Relazione con DR</dt><dd>{relationshipNames[profile.relationship]}</dd></div>
   {/if}

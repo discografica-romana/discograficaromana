@@ -11,7 +11,7 @@ const residents = {
   'numa-e-i-numeri-a-caso': 'MZK',
   'marco-russo': 'MZK'
 };
-const neel = 'Neel — Giuseppe Tillieci';
+const neel = 'Neel';
 const artistSlugs = ['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman'];
 const coFounder = 'Cofondatore · Spazio Disponibile';
 const yumanInstagram = 'https://www.instagram.com/yumanmusic/';
@@ -50,6 +50,7 @@ for (const width of [1440, 390]) {
       if (screenshotDir) {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: join(screenshotDir, `about-${width}.png`), fullPage: true });
+        await page.locator('#chi-fa-parte-di-dr').screenshot({ path: join(screenshotDir, `directory-${width}.png`) });
       }
 
       const links = await main.getByRole('link').evaluateAll((nodes) =>
@@ -125,6 +126,9 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     await open(page, '/about');
     const directory = page.getByRole('main').locator('.profiles');
     assert.equal(await directory.getByRole('article').count(), 14);
+    assert.deepEqual(await directory.locator('article').filter({ has: page.getByText('ARTIST', { exact: true }) }).locator('h3').allTextContents(),
+      ['Marco Russo', 'Neel', 'Nùma e i Numeri a Caso', 'Quattordici', 'Yuman']);
+    assert.equal(await directory.getByText('ARTIST', { exact: true }).count(), 5);
     const names = await directory.getByRole('heading', { level: 3 }).allTextContents();
     assert.deepEqual(names, [...names].sort(new Intl.Collator('it').compare));
     assert.equal(await directory.getByRole('heading', { name: neel, exact: true }).count(), 1);
@@ -135,7 +139,8 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
       const card = page.getByRole('article').filter({ has: page.locator(`a[href="/artists/${slug}"]`) });
       assert.deepEqual(await card.locator('dd').allTextContents(), ['Resident', label]);
     }
-    const neelCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: neel }) });
+    const neelCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: neel, exact: true }) });
+    await neelCard.getByText('Giuseppe Tillieci', { exact: true }).waitFor();
     assert.match(await neelCard.locator('dl').innerText(), /Artista del collettivo/);
     assert.doesNotMatch(await neelCard.locator('dl').innerText(), /Resident|Etichetta/);
     await neelCard.getByText(coFounder, { exact: true }).waitFor();
@@ -143,6 +148,10 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     await open(page, '/artists');
     const features = page.getByRole('main').locator('.artist-feature');
     assert.equal(await features.count(), 5);
+    assert.equal(await features.getByText('ARTIST', { exact: true }).count(), 0);
+    for (const [index, name] of ['Marco Russo', 'Giuseppe Tillieci', 'Lorenzo Pompili', 'Aurelia Parisse', 'Yuri Santos Tavares Carloia'].entries()) {
+      assert.equal(await features.nth(index).getByText(name, { exact: true }).count(), 1);
+    }
     assert.deepEqual(await features.getByRole('heading', { level: 2 }).allTextContents(),
       ['Marco Russo', 'Neel', 'Nùma e i Numeri a Caso', 'Quattordici', 'Yuman']);
     await features.nth(1).getByText(coFounder, { exact: true }).waitFor();
@@ -176,6 +185,8 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
 
     await open(page, '/');
     const homeArtists = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Artisti', exact: true, level: 2 }) });
+    assert.equal(await homeArtists.getByText('ARTIST', { exact: true }).count(), 0);
+    assert.equal(await homeArtists.getByText('Giuseppe Tillieci', { exact: true }).count(), 0);
     assert.equal(await homeArtists.getByText('Resident', { exact: true }).count(), 4);
     assert.equal(await homeArtists.getByText('Artista del collettivo', { exact: true }).count(), 1);
     await homeArtists.getByText(coFounder, { exact: true }).waitFor();

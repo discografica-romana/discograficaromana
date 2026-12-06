@@ -98,7 +98,7 @@
       <article>
         <HomeMedia image={artist.photo} ratio="3/4" />
         <h3 class="artist-name">{artist.title}</h3>
-        <ProfileFacts profile={artist} showRelationship compact />
+        <ProfileFacts profile={artist} showRelationship compact showNames={false} />
         <a class="dr-text-link" href={'/artists/' + artist.slug} aria-label={'Profilo di ' + artist.title}>Profilo</a>
         <a class="dr-text-link" href={artist.artistLinks.instagram} aria-label={'Instagram — ' + artist.title}>Instagram</a>
       </article>
