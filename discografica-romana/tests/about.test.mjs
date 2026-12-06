@@ -56,7 +56,7 @@ for (const width of [1440, 390]) {
         nodes.map((node) => node.getAttribute('href')).filter((href) => href.startsWith('/')));
       const expected = [
         '/services', ...artistSlugs.map((slug) => '/artists/' + slug),
-        '/studios', '/artists', '/magazine', '/events', ...entrances.map(([href]) => href)
+        '/studios#muziki-factory', '/artists', '/magazine', '/events', ...entrances.map(([href]) => href)
       ];
       assert.deepEqual(links, expected);
       for (const href of links.filter((value) => !value.startsWith('/contact'))) {

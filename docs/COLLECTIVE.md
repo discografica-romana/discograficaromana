@@ -14,6 +14,7 @@ Questo registro raccoglie le informazioni sulle persone, sui progetti artistici 
 - MZK è un'etichetta discografica che opera all'interno di DR, non un sinonimo di DR. Leave Music è l'etichetta indicata per Yuman, non una realtà interna a DR.
 - Non dedurre la partecipazione operativa di tutti i componenti di una band dalla presenza del progetto artistico nel registro. Non attribuire a DR pubblicazioni o crediti non confermati.
 - Gli studi sono realtà operative distinte dagli ambienti fisici numerati nel configuratore delle residenze. Non dedurre una corrispondenza uno a uno.
+- Muziki Factory è il luogo ospitante a Formello. AFG si trova direttamente accanto alla Factory e si occupa di produzione del vinile. La prossimità non stabilisce rapporti di proprietà o controllo. Le denominazioni e l'articolazione di AFG restano da confermare.
 - La directory pubblica «Chi fa parte di DR» può presentare persone e progetti artistici insieme, con pari rilevanza visiva. I dati sottostanti rimangono distinti, per non duplicare le identità né confondere le relazioni.
 
 ## 2. Provenienza e stato delle informazioni
@@ -382,7 +383,7 @@ Le relazioni sono molti-a-molti: una persona può appartenere a più realtà; un
 | La discografica | Directory non gerarchica delle persone e dei progetti artistici, ruoli e affiliazioni pertinenti |
 | Home | Cinque progetti artistici, di cui quattro resident, studi, realtà operative e iniziative secondo la gerarchia già approvata |
 | Artisti | Progetti artistici e specifica relazione con DR; etichette come informazione separata |
-| Studi | Organizzazioni operative, persone, ambienti e dotazioni effettivamente confermate |
+| Spazi (`/studios`) | Luogo ospitante, realtà produttive, persone, ambienti fisici e categorie di strumentazione |
 | Produzioni | Competenze e realtà coinvolgibili, senza esclusività; crediti dei lavori quando verificati |
 | Magazine | Iniziative, articoli, episodi e interviste con collegamenti alle entità pertinenti |
 
@@ -411,7 +412,7 @@ Il futuro database dovrebbe distinguere informazioni interne, informazioni valid
 ## 9. Istruzioni operative per gli agenti
 
 - Seguire `AGENTS.md`, incluso il punto 11. Questo documento non modifica le priorità già approvate della Home, l'architettura delle pagine o la direzione grafica.
-- Usare il registro come riferimento per consolidare i dati locali condivisi. Non duplicare i profili tra Home, La discografica, Artisti, Studi e Produzioni.
+- Usare il registro come riferimento per consolidare i dati locali condivisi. Non duplicare i profili tra Home, La discografica, Artisti, Spazi e Produzioni.
 - Non interpretare le proposte di modello dati come autorizzazione a introdurre un database, migrazioni, autenticazione, backoffice, nuovi rapporti commerciali o modifiche ai form.
 - Non sostituire i quattro resident confermati nella Home. Non aggiungere persone o progetti a categorie non confermate. Non creare organigrammi gerarchici.
 - Le informazioni mancanti o da verificare vanno omesse dalle affermazioni pubbliche, mantenendole nel registro interno. I link e le foto sono sostituibili; non inventare asset, biografie o crediti.

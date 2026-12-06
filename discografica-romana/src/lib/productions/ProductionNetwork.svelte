@@ -51,7 +51,7 @@
         </li>
       {/each}
     </ul>
-    <div class="dr-actions"><a class="dr-text-link" href="/studios">Esplora gli studi</a></div>
+    <div class="dr-actions"><a class="dr-text-link" href="/studios#studi-di-produzione">Esplora gli studi</a></div>
   {:else}
     <div class="dr-prose dr-spaced network">
       {#if area === 'residenza'}
@@ -67,10 +67,11 @@
               — {affiliation ? organizationText(affiliation) : 'Visual design e grafica'}.
             </li>
           {/each}
-          <li><a class="dr-text-link" href="/studios">Studi del collettivo</a> — eventuali lavorazioni audio.</li>
+          <li><a class="dr-text-link" href="/studios#studi-di-produzione">Studi del collettivo</a> — eventuali lavorazioni audio.</li>
           <li><a class="dr-text-link" href="/about#rete">{spaceCadets.title}</a> — distribuzione fisica.</li>
           <li>Fornitori della rete — cartotecnica, tipografia e confezione.</li>
         </ul>
+        <p><a class="dr-text-link" href="/studios#afg">Conosci AFG</a></p>
       {:else if area === 'audiovisivo'}
         <h3><a class="dr-text-link" href="/about#rete">{replayFilmmaker.title}</a></h3>
         <p>Fotografia e filmmaking, live session e videoclip.</p>

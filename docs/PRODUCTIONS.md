@@ -37,7 +37,19 @@ La pagina indice resta `/services`, con etichetta **Produzioni**. Presenta per p
 | Distribuzione e pubblicazione | F06 | `/services/distribuzione-uscita` |
 | Eventi e progetti culturali | F07 | `/services/eventi-progetti-culturali` |
 
-`/studios` raccoglie le risorse degli studi. `/about#chi-fa-parte-di-dr` porta alla directory, con ancore basate sugli slug condivisi. `/about#rete` porta alle realtà della rete. `/events` è la pagina degli appuntamenti e dell'archivio.
+`/studios` è la route di **Spazi**, pagina autonoma nel menu desktop e mobile dopo Produzioni e prima di Magazine, presente anche nel footer. `/about#chi-fa-parte-di-dr` porta alla directory, con ancore basate sugli slug condivisi. `/about#rete` porta alle realtà della rete. `/events` è la pagina degli appuntamenti e dell'archivio.
+
+| Origine | Collegamento | Destinazione |
+|---|---|---|
+| Home | Esplora gli spazi | `/studios#muziki-factory` |
+| La discografica | Conosci gli spazi | `/studios#muziki-factory` |
+| Produzione musicale | Esplora gli studi | `/studios#studi-di-produzione` |
+| Residenze | Scopri gli ambienti | `/studios#ambienti-di-lavoro` |
+| Produzione vinile | Conosci AFG | `/studios#afg` |
+
+Spazi presenta Muziki Factory come luogo ospitante a Formello, Bimbo Records, Enisslab e Quiet Chaos come realtà produttive, e Studio 1, Studio 2 e Studio 3 come ambienti fisici già descritti in Residenze. Accanto a Muziki Factory si trova AFG, realtà dedicata alla produzione del vinile. La vicinanza fisica non stabilisce rapporti di proprietà o controllo.
+
+Gli studi rimandano alla Produzione musicale e ai profili della directory, AFG alla Produzione vinile e gli ambienti alle Residenze. `#oltre-la-factory` rimanda a `/about#rete`. `#strumenti-e-tecnologie` presenta categorie di strumentazione, `#lavora-con-noi` raccoglie i collegamenti alle tre produzioni pertinenti e `#vieni-a-conoscerci` offre i due accessi F08. Restano da confermare l'eventuale corrispondenza tra ambienti e realtà produttive, le dotazioni effettive e le condizioni di accesso.
 
 ## 3. Indice Produzioni
 
@@ -77,7 +89,7 @@ Sei accordion in una colonna, chiusi all'ingresso e apribili indipendentemente. 
 ### Dopo gli accordion
 
 - **Un progetto, molte possibilità.** Le attività possono essere richieste singolarmente oppure combinate all'interno di un percorso produttivo più ampio. Partiamo dalle esigenze del progetto, individuando insieme le competenze e le risorse necessarie. CTA `Sviluppa il tuo progetto musicale` al dettaglio F01.
-- **Gli spazi e le persone** mantiene il testo già approvato. Link `Esplora gli studi` e `Chi fa parte di DR` verso Studi e la directory.
+- **Gli spazi e le persone** mantiene il testo già approvato. Link `Esplora gli studi` verso `/studios#studi-di-produzione` e `Chi fa parte di DR` verso la directory.
 - **Progetti realizzati** predispone due ingombri per la revisione interna.
 - **Non sai da dove iniziare?** conserva testo e CTA `Iniziamo a parlarne` verso Orientamento. I form completi si trovano nei dettagli e in Contatti.
 
@@ -89,8 +101,8 @@ Ritorno a Produzioni, H1 dell'ambito, introduzione e CTA verso `#richiesta`, fot
 |---|---|---|
 | Sviluppo del progetto musicale | Tre esempi illustrativi di combinazioni: idee da sviluppare con residenza, arrangiamento e produzione; disco registrato con mix, mastering, vinile e distribuzione; uscita in preparazione con identità visiva, video e presentazione live. Link alle attività pertinenti. | Raccontaci il tuo progetto |
 | Produzione musicale | Scrittura e arrangiamento, preproduzione, produzione e sound design, registrazione, editing, mix, mastering. Tre studi con pari rilevanza, schede e preferenza F04. | Raccontaci il tuo progetto |
-| Residenze artistiche | Apertura «Una residenza è un tempo dedicato alla musica.» Spazio per sviluppare idee, sperimentare, confrontarsi, registrare e preparare il live. Modalità «Lavorare in autonomia» e «Lavorare insieme». Studio 1 senza booth, Studio 2 con booth, entrambi con backline a scelta. Studio 3 con regia SSL, registrazione e risorse analogiche. Periodo, strumentazione, supporto tecnico e artistico, alloggio e sopralluogo si discutono in funzione del progetto. Link a Studi, Muziki Factory e Produzione musicale. | Organizza la tua residenza |
-| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link ad AFG, Studi, Produzione musicale e Distribuzione e pubblicazione. | Configura il tuo vinile |
+| Residenze artistiche | Apertura «Una residenza è un tempo dedicato alla musica.» Spazio per sviluppare idee, sperimentare, confrontarsi, registrare e preparare il live. Modalità «Lavorare in autonomia» e «Lavorare insieme». Studio 1 senza booth, Studio 2 con booth, entrambi con backline a scelta. Studio 3 con regia SSL, registrazione e risorse analogiche. Periodo, strumentazione, supporto tecnico e artistico, alloggio e sopralluogo si discutono in funzione del progetto. Link agli ambienti in Spazi, a Muziki Factory e a Produzione musicale. | Organizza la tua residenza |
+| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link al sito di AFG, alle sezioni AFG e studi di produzione in Spazi, a Produzione musicale e a Distribuzione e pubblicazione. | Configura il tuo vinile |
 | Foto, video e live session | Fotografia, videoclip, live session e contenuti editoriali. Portfolio predisposto per video e showreel. | Raccontaci la tua idea |
 | Distribuzione e pubblicazione | Materiali e metadati, distribuzione fisica e digitale, eventuali collaborazioni discografiche, contenuti e presentazione. | Prepara la tua uscita |
 | Eventi e progetti culturali | Progettazione, programmazione artistica, produzione tecnica, scenografia, documentazione e partecipazione. Link `Scopri gli eventi` verso `/events`. | Progettiamo il tuo evento |
@@ -132,7 +144,7 @@ Per le residenze, il collettivo può contribuire secondo obiettivi e modalità c
 
 - `Torna alle esigenze` resta invariato in Contatti e non compare nel form incorporato. È una differenza del contenitore, non un nuovo percorso.
 - `Indietro`, `Continua`, modifica dal riepilogo e conferme di abbandono mantengono il comportamento comune. Scorrere la pagina o aprire una sezione informativa non abbandona né resetta la bozza.
-- Navigare verso altre pagine, comprese Studi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
+- Navigare verso altre pagine, comprese Spazi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
 - Al completamento simulato, la sola area del form mostra la conclusione condivisa. Il resto della pagina rimane consultabile; non spostare l'utente su una route diversa automaticamente.
 - Conservare i testi finali approvati: `Richiesta inviata.`, ringraziamento e prossimi passi; `Torna alla home` va a `/`; `Invia un'altra richiesta` va a `/contact` senza preselezione. Entrambe le azioni azzerano la richiesta conclusa. Non creare una nuova semantica del secondo pulsante per il contesto incorporato.
 - Nessun invio, persistenza, upload, email o analytics. Nessuna notice dimostrativa nell'interfaccia. Restano valide le condizioni dello staging privato stabilite in `AGENTS.md`.
@@ -227,7 +239,7 @@ Non aggiungere ora una CTA inattiva `Configurazione avanzata`, un iframe, una co
 
 - Verificare indice e sette route canoniche a 1440 e 390 px, anche da tastiera, con screenshot a pagina intera. Controllare aperture indipendenti, collegamenti, focus, scroll, overflow e preselezioni.
 - Eseguire `npm run check`, `npm run build`, `git diff --check` e la suite Contatti del sito completo. Verificare i form incorporati, le bozze, le protezioni di navigazione, la preferenza F04, il completamento, il reset e l'assenza di trasmissione o persistenza dei dati compilati.
-- Restano rimandati il configuratore avanzato, i prezzi, le disponibilità, le prenotazioni, l'integrazione reale dei form, la revisione di Studi e le pagine dedicate a singole lavorazioni, persone, gear o portfolio.
+- Restano rimandati il configuratore avanzato, i prezzi, le disponibilità, le prenotazioni, l'integrazione reale dei form e le pagine dedicate a singole lavorazioni, persone, gear o portfolio.
 
 ## 12. Informazioni da validare con il team
 

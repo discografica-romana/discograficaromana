@@ -68,7 +68,7 @@
       <h2>Gli spazi e le persone</h2>
       <p>Ogni progetto può coinvolgere studi e competenze differenti. Conosci gli ambienti di Muziki Factory e le realtà con cui costruire il tuo percorso.</p>
       <div class="dr-actions">
-        <a class="dr-text-link" href="/studios">Esplora gli studi</a>
+        <a class="dr-text-link" href="/studios#studi-di-produzione">Esplora gli studi</a>
         <a class="dr-text-link" href="/about#chi-fa-parte-di-dr">Chi fa parte di DR</a>
       </div>
     </div>

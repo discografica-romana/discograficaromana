@@ -95,7 +95,7 @@
     </div>
     <div class="dr-spaced"><HomeMedia image={host.photo} ratio="21/9" /></div>
     <div class="dr-spaced"><NetworkCards /></div>
-    <div class="dr-actions"><a class="dr-button dr-button-outline" href="/studios">Esplora gli studi</a></div>
+    <div class="dr-actions"><a class="dr-button dr-button-outline" href="/studios#muziki-factory">Conosci gli spazi</a></div>
   </section>
 
   <section class="dr-section dr-section-line">

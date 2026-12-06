@@ -18,7 +18,6 @@
     </nav>
     <div class="dr-footer-place">
       <a href={contactLink.href}>{contactLink.label}</a>
-      <a href="/studios">Studi</a>
       <a href={host.href}>{host.title} · Formello</a>
     </div>
   </div>

@@ -46,9 +46,3 @@ export const collectiveNetwork: readonly NetworkEntry[] = [
   })),
   ...productionNetwork.map((entry) => entry.id === 'suppliers' ? { ...entry, summary: 'Risorse complementari.' } : entry)
 ];
-
-export const studios = [
-  { title: 'Studio di registrazione e mix', summary: 'Per riprese, sovraincisioni e ascolto dei materiali.' },
-  { title: 'Sale di preproduzione', summary: 'Per scrittura, arrangiamento e prove prima della registrazione.' },
-  { title: 'Spazi per riprese e live', summary: 'Per realizzare sessioni video e presentare un lavoro dal vivo.' }
-];

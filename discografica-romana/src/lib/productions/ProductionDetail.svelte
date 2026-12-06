@@ -81,7 +81,7 @@
         <h3>Organizzare il periodo di lavoro</h3>
         <p>Periodo e durata dipendono dagli obiettivi del progetto. Strumentazione e supporto tecnico o artistico si valutano in base al lavoro da svolgere.</p>
         <p>Nel primo confronto puoi indicare eventuali esigenze di alloggio o chiedere di fare un sopralluogo.</p>
-        <a class="dr-text-link" href="/studios">Scopri gli studi</a>
+        <a class="dr-text-link" href="/studios#ambienti-di-lavoro">Scopri gli ambienti</a>
       </div>
     </section>
   {/if}

@@ -3,6 +3,7 @@ export const navigation = [
   { href: '/artists', label: 'Artisti' },
   { href: '/residencies', label: 'Residenze' },
   { href: '/services', label: 'Produzioni' },
+  { href: '/studios', label: 'Spazi' },
   { href: '/magazine', label: 'Magazine' },
   { href: '/events', label: 'Eventi' }
 ];

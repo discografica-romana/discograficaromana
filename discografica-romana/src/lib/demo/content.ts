@@ -68,7 +68,7 @@ export const articles: Article[] = [
       { title: 'Microfono e posizione', text: 'La scheda dimostrativa confronta due distanze dal microfono. La scelta dipende dal fraseggio, dal rumore dell’ambiente e da quanta stanza si vuole conservare.' },
       { title: 'Livello e ascolto', text: 'Si registrano due prove a livelli comparabili e si riascoltano in cuffia e sui monitor. Una piccola variazione di posizione può contare più di un nuovo passaggio nella catena.' }
     ],
-    related: [{ label: 'Produzione musicale', href: '/services/produzione-musicale' }, { label: 'Studi', href: '/studios' }]
+    related: [{ label: 'Produzione musicale', href: '/services/produzione-musicale' }, { label: 'Spazi', href: '/studios#studi-di-produzione' }]
   },
   {
     slug: 'mappe-di-ascolto', title: 'Mappe di ascolto', summary: 'Un EP immaginario che parte da passi, voci lontane e rumore di fondo.',

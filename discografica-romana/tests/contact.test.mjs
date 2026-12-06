@@ -1214,7 +1214,7 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
 
 test('studio booking preferences, validation and branch changes from review', () => scenario(async (page) => {
   await open(page, '/studios');
-  await page.getByRole('link', { name: 'Richiedi uno studio' }).click();
+  await page.getByRole('link', { name: 'Richiedi uno spazio' }).click();
   await heading(page, 'Uno spazio per le tue idee.');
   assert.equal(await firstChecked(page, 'studio-purpose').inputValue(), 'use');
   await button(page, returnLabel).click();
@@ -1582,11 +1582,11 @@ for (const width of [1440, 390]) {
 
 test('Produzioni link to existing collective profiles, artist pages and editorial routes', () => scenario(async (page) => {
   const expectedLinks = [
-    ['/services', ['/about#chi-fa-parte-di-dr', '/studios']],
+    ['/services', ['/about#chi-fa-parte-di-dr', '/studios#studi-di-produzione']],
     ['/services/project-development', ['/residencies', '/services/produzione-musicale', '/services/vinile', '/services/distribuzione-uscita', '/services/foto-video-live-session', '/services/eventi-progetti-culturali']],
-    ['/services/produzione-musicale', ['/studios', '/about#cristian-buccioli', '/about#neel', '/artists/neel', '/about#nicholas-rutigliano', '/about#claudio-giordano', '/about#michael-tonanzi']],
-    ['/residencies', ['/studios', '/services/produzione-musicale']],
-    ['/services/vinile', ['/about#andrea-ferrari', '/about#micol-salomone', '/about#rete']],
+    ['/services/produzione-musicale', ['/studios#studi-di-produzione', '/about#cristian-buccioli', '/about#neel', '/artists/neel', '/about#nicholas-rutigliano', '/about#claudio-giordano', '/about#michael-tonanzi']],
+    ['/residencies', ['/studios#ambienti-di-lavoro', '/services/produzione-musicale']],
+    ['/services/vinile', ['/studios#afg', '/studios#studi-di-produzione', '/about#andrea-ferrari', '/about#micol-salomone', '/about#rete']],
     ['/services/foto-video-live-session', ['/about#jacopo-mancini', '/about#nicholas-rutigliano', '/about#rete']],
     ['/services/distribuzione-uscita', ['/about#rete', '/artists/quattordici', '/artists/numa-e-i-numeri-a-caso', '/artists/marco-russo']],
     ['/services/eventi-progetti-culturali', ['/events', '/about#michael-tonanzi', '/about#luca-giordano']]
@@ -1657,7 +1657,7 @@ for (const width of [1440, 390]) {
       await button(page, 'Chiudi').click();
     }
 
-    for (const href of ['/studios', '/artists/neel', '/services/vinile']) {
+    for (const href of ['/studios#studi-di-produzione', '/artists/neel', '/services/vinile']) {
       const link = page.locator('main a[href="' + href + '"]');
       await link.press('Enter');
       await modal.waitFor();

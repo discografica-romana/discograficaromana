@@ -73,7 +73,7 @@
       {/each}
     </div>
   </div>
-  <div class="dr-actions"><a class="dr-button dr-button-outline" href="/studios">Esplora gli studi</a></div>
+  <div class="dr-actions"><a class="dr-button dr-button-outline" href="/studios#muziki-factory">Esplora gli spazi</a></div>
 </section>
 
 <section class="dr-band">

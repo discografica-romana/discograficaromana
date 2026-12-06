@@ -1,25 +1,143 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
-  import SectionHeading from '$lib/demo/SectionHeading.svelte';
-  import { host, studios } from '$lib/demo/places';
+  import { host, vinylManufacturer } from '$lib/demo/places';
+  import { profileTitle } from '$lib/demo/profiles';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { studioPhotos } from '$lib/home/media';
+  import { music, residencies, vinyl } from '$lib/productions/catalog';
+  import { residencySpaces } from '$lib/productions/studios';
+  import { afgFounders, equipment, productionStudios, spacesPhotos } from '$lib/spaces/content';
   import { contactHref } from '$lib/contact/choices';
   import { studiosPath } from '$lib/contact/studios';
 </script>
 
-<PageIntro title="Studi" intro="Gli spazi di Muziki Factory, a Formello, ospitano il lavoro del collettivo." back={{ href: '/residencies', label: 'Residenze' }} />
+<PageIntro title="Spazi" intro="Luoghi, strumenti e infrastrutture in cui le idee musicali prendono forma."
+  introDetails={['Discografica Romana mette in relazione ambienti di lavoro, studi e realtà produttive differenti, creando le condizioni per sperimentare, produrre e realizzare progetti musicali.']} />
 
 <div class="dr-wrap dr-page-body">
-  <section>
-    <SectionHeading title="Spazi di lavoro" intro="Una panoramica degli ambienti che possono entrare in un percorso di residenza." />
-    <div class="dr-grid dr-grid-three">
-      {#each studios as studio (studio.title)}
-        <article class="dr-panel"><h3>{studio.title}</h3><p>{studio.summary}</p></article>
+  <HomeMedia image={spacesPhotos.panorama} ratio="21/9" />
+
+  <section id="muziki-factory" class="dr-section dr-section-line">
+    <div class="dr-content-split">
+      <h2>{host.title}</h2>
+      <div class="dr-prose">
+        <p>Il luogo che ospita il lavoro quotidiano del collettivo, a Formello. Un insieme di ambienti dedicati alla musica, alla ricerca e alla produzione.</p>
+        <ul class="dr-bullets">
+          <li>Sale prova</li>
+          <li>Ambienti di registrazione e produzione</li>
+          <li>Spazi per residenze artistiche</li>
+          <li>Ambienti condivisi</li>
+        </ul>
+        <p><a class="dr-text-link" href={host.href}>Sito di {host.title}</a></p>
+      </div>
+    </div>
+    <div class="dr-grid dr-grid-two dr-spaced">
+      <HomeMedia image={spacesPhotos['factory-interiors']} ratio="4/3" />
+      <HomeMedia image={spacesPhotos['factory-life']} ratio="4/3" />
+    </div>
+  </section>
+
+  <section id="studi-di-produzione" class="dr-section dr-section-line">
+    <h2>Gli studi di produzione</h2>
+    <div class="dr-grid dr-grid-three dr-spaced">
+      {#each productionStudios as studio (studio.id)}
+        <article>
+          <HomeMedia image={studioPhotos[studio.id]} ratio="4/3" />
+          <div class="dr-prose media-copy">
+            <h3>{studio.title}</h3>
+            <ul class="dr-bullets">
+              {#each studio.activities as activity (activity)}
+                <li>{activity}</li>
+              {/each}
+            </ul>
+            <ul class="people">
+              {#each studio.people as person (person.slug)}
+                <li><a class="dr-text-link" href={'/about#' + person.slug}>{person.slug === 'neel' ? profileTitle({ title: person.alias ?? person.title, alias: person.title }) : profileTitle(person)}</a></li>
+              {/each}
+            </ul>
+          </div>
+        </article>
       {/each}
     </div>
-    <p class="dr-spaced"><a class="dr-text-link" href={host.href}>Scopri gli spazi sul sito di Muziki Factory</a></p>
+    <div class="dr-actions"><a class="dr-button dr-button-outline" href={music.href}>{music.label}</a></div>
+  </section>
+
+  <section id="afg" class="dr-section dr-section-line">
+    <div class="dr-content-split">
+      <h2>AFG</h2>
+      <div class="dr-prose">
+        <p>Accanto a Muziki Factory, AFG rappresenta la dimensione industriale della produzione discografica, mettendo in relazione il lavoro musicale con la realizzazione del supporto fisico.</p>
+        <ul class="dr-bullets">
+          <li>Produzione del vinile</li>
+          <li>Lavorazione del supporto fisico</li>
+          <li>Relazione con la rete produttiva di Discografica Romana</li>
+        </ul>
+        {#each afgFounders as person (person.slug)}
+          <p><a class="dr-text-link" href={'/about#' + person.slug}>{profileTitle(person)}</a> · Fondatore di AFG</p>
+        {/each}
+        <div class="dr-actions">
+          <a class="dr-button dr-button-outline" href={vinyl.href}>{vinyl.label}</a>
+          <a class="dr-text-link" href={vinylManufacturer.href}>Sito di AFG</a>
+        </div>
+      </div>
+    </div>
+    <div class="dr-spaced"><HomeMedia image={spacesPhotos.afg} ratio="16/9" /></div>
+  </section>
+
+  <section id="ambienti-di-lavoro" class="dr-section dr-section-line">
+    <h2>Gli ambienti di lavoro</h2>
+    <div class="dr-grid dr-grid-three dr-spaced">
+      {#each residencySpaces as space (space.id)}
+        <article>
+          <HomeMedia image={space.photo} ratio="4/3" />
+          <div class="dr-prose media-copy"><h3>{space.title}</h3><p>{space.text}</p></div>
+        </article>
+      {/each}
+    </div>
+    <div class="dr-actions"><a class="dr-button dr-button-outline" href={residencies.href}>{residencies.label}</a></div>
+  </section>
+
+  <section id="strumenti-e-tecnologie" class="dr-section dr-section-line">
+    <h2>Strumenti e tecnologie</h2>
+    <ul class="dr-grid dr-grid-three equipment dr-spaced">
+      {#each equipment as category (category.id)}
+        <li><HomeMedia image={category.photo} ratio="4/3" /><h3 class="media-copy">{category.label}</h3></li>
+      {/each}
+    </ul>
+  </section>
+
+  <section id="oltre-la-factory" class="dr-section dr-section-line dr-content-split">
+    <h2>Oltre la Factory</h2>
+    <div class="dr-prose">
+      <p>Altri ambienti, studi indipendenti e luoghi culturali possono entrare a far parte dei percorsi produttivi attraverso la rete del collettivo.</p>
+      <p><a class="dr-text-link" href="/about#rete">Il luogo e la rete</a></p>
+    </div>
+  </section>
+
+  <section id="lavora-con-noi" class="dr-section dr-section-line dr-content-split">
+    <h2>Lavora con noi</h2>
+    <ul class="dr-link-list">
+      {#each [music, residencies, vinyl] as production (production.id)}
+        <li><a href={production.href}>{production.label}</a></li>
+      {/each}
+    </ul>
+  </section>
+
+  <section id="vieni-a-conoscerci" class="dr-section dr-section-line">
+    <h2>Vieni a conoscerci</h2>
     <div class="dr-actions">
-      <a class="dr-button dr-button-primary" href={contactHref(studiosPath.id, 'use')}>{studiosPath.access}</a>
+      <a class="dr-button dr-button-primary" href={contactHref(studiosPath.id, 'use')}>Richiedi uno spazio</a>
       <a class="dr-button dr-button-outline" href={contactHref(studiosPath.id, 'visit')}>Organizza una visita</a>
     </div>
   </section>
 </div>
+
+<style>
+  .media-copy { margin-top: .75rem; }
+  .media-copy h3 + :is(p, ul), .dr-prose p + ul, .dr-prose ul + p { margin-top: .5rem; }
+  .people, .equipment { padding: 0; list-style: none; }
+  .people { display: grid; gap: .35rem; margin-top: .8rem; }
+  @media (max-width: 42rem) {
+    .equipment { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
