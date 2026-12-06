@@ -1,9 +1,9 @@
-import { collectiveProfiles, isArtistProfile, type CollectiveProfile, type Link, type Relationship } from './profiles';
+import { artistProfiles, type ArtistProfile, type Link, type Relationship } from './profiles';
 
 export type { Link } from './profiles';
 export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 
-export type Artist = Pick<CollectiveProfile, 'slug' | 'title'> & Partial<CollectiveProfile> & {
+export type Artist = Pick<ArtistProfile, 'slug' | 'title'> & Partial<ArtistProfile> & {
   summary?: string;
   bio?: string;
   art?: Artwork;
@@ -12,7 +12,7 @@ export type Artist = Pick<CollectiveProfile, 'slug' | 'title'> & Partial<Collect
 };
 
 export const artists: Artist[] = [
-  ...collectiveProfiles.filter(isArtistProfile),
+  ...artistProfiles,
   {
     slug: 'ospite-a', title: 'Ospite A', summary: 'Una residenza breve per trasformare appunti in demo.',
     bio: 'Un ospite immaginario arriva con bozze da riascoltare insieme e un obiettivo per la sessione.',
@@ -27,7 +27,7 @@ export const artists: Artist[] = [
   }
 ];
 
-export const relationships: Record<Relationship, string> = {
+export const relationships: Record<Exclude<Relationship, 'collective-artist'>, string> = {
   resident: 'Esempio di un percorso continuativo di ricerca e produzione con il collettivo.',
   'residency-guest': 'Esempio di un periodo di lavoro negli spazi di DR, con tempi e obiettivi concordati.',
   collaboration: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'

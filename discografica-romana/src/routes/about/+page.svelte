@@ -5,7 +5,7 @@
   import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { host } from '$lib/demo/places';
-  import { collectiveProfiles, isArtistProfile } from '$lib/demo/profiles';
+  import { collectiveProfiles, profileTitle } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { memoriter } from '$lib/home/previews';
 
@@ -73,12 +73,13 @@
       {#each collectiveProfiles as profile (profile.slug)}
         <article>
           <HomeMedia image={profile.photo} ratio="3/4" />
-          <h3>{profile.title}</h3>
+          <h3>{profileTitle(profile)}</h3>
           <ProfileFacts {profile} showRelationship />
-          {#if isArtistProfile(profile)}
+          {#if 'artistLinks' in profile}
             <a class="dr-text-link" href={'/artists/' + profile.slug} aria-label={'Profilo di ' + profile.title}>Profilo</a>
+            <a class="dr-text-link" href={profile.artistLinks.instagram} aria-label={'Instagram — ' + profile.title}>Instagram</a>
           {/if}
-          {#each [...(profile.links ?? []), ...(profile.references ?? [])] as link (link.href)}
+          {#each profile.links ?? [] as link (link.href)}
             <a class="dr-text-link" href={link.href} aria-label={link.label + ' — ' + profile.title}>{link.label}</a>
           {/each}
         </article>

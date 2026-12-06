@@ -2,7 +2,8 @@
   import Hero from '$lib/Hero.svelte';
   import ContentCard from '$lib/demo/ContentCard.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
-  import { artists } from '$lib/demo/content';
+  import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
+  import { artistProfiles } from '$lib/demo/profiles';
   import { host, productionNetwork } from '$lib/demo/places';
   import EditorialPreviews from '$lib/home/EditorialPreviews.svelte';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
@@ -12,7 +13,6 @@
   import { contactHref } from '$lib/contact/choices';
   import { projectPath } from '$lib/contact/paths';
 
-  const residents = artists.filter((item) => item.relationship === 'resident');
   const featuredProductions = [music, residencies, vinyl];
   const otherProductions = productionAreas.filter((production) => !featuredProductions.includes(production));
 </script>
@@ -92,12 +92,16 @@
 </section>
 
 <section class="dr-wrap dr-section">
-  <SectionHeading title="Artisti resident" link={{ href: '/artists', label: 'Tutti gli artisti' }} />
-  <div class="dr-grid dr-grid-four">
-    {#each residents as artist (artist.slug)}
-      <ContentCard title={artist.title} href={'/artists/' + artist.slug}>
-        {#snippet media()}<HomeMedia image={artist.photo} ratio="3/4" />{/snippet}
-      </ContentCard>
+  <SectionHeading title="Artisti" link={{ href: '/artists', label: 'Tutti gli artisti' }} />
+  <div class="dr-grid artist-grid">
+    {#each artistProfiles as artist (artist.slug)}
+      <article>
+        <HomeMedia image={artist.photo} ratio="3/4" />
+        <h3 class="artist-name">{artist.title}</h3>
+        <ProfileFacts profile={artist} showRelationship compact />
+        <a class="dr-text-link" href={'/artists/' + artist.slug} aria-label={'Profilo di ' + artist.title}>Profilo</a>
+        <a class="dr-text-link" href={artist.artistLinks.instagram} aria-label={'Instagram — ' + artist.title}>Instagram</a>
+      </article>
     {/each}
   </div>
 </section>
@@ -115,6 +119,15 @@
 </section>
 
 <style>
+  .artist-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .artist-name { margin-top: .75rem; }
+  .artist-grid a { display: block; width: fit-content; margin-top: .4rem; }
+  @media (max-width: 42rem) {
+    .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 22rem) {
+    .artist-grid { grid-template-columns: minmax(0, 1fr); }
+  }
   .studio-copy { margin-top: 1rem; }
   .network-logo {
     display: block;

@@ -9,7 +9,7 @@
 </script>
 
 <section class="dr-wrap dr-section dr-section-line">
-  <SectionHeading title="Progetti, ospiti e collaborazioni" link={{ href: '/artists#ospiti', label: 'Ospiti e collaborazioni' }} />
+  <SectionHeading title="Progetti, ospiti e collaborazioni" link={{ href: '/artists', label: 'Scopri gli artisti' }} />
   <div class="dr-grid dr-grid-two">
     {#each projectPreviews as preview}
       <ContentCard title={preview?.title ?? 'Titolo del progetto'} href={preview?.href}

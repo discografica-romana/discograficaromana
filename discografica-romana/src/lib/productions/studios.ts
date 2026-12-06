@@ -15,7 +15,7 @@ export const enisslab = {
   overview: 'Produzione, post-produzione, mix e mastering.'
 } as const satisfies MusicStudio;
 
-const [quietChaos, bimboRecords] = [
+export const [quietChaos, bimboRecords] = [
   { id: 'quiet-chaos', title: 'Quiet Chaos', text: 'Mix e mastering.', overview: 'Arrangiamento, sound design e sperimentazione musicale.' },
   { id: 'bimbo-records', title: 'Bimbo Records', text: 'Mix e mastering. In studio: banco analogico.', overview: 'Studio con banco analogico, pianoforte, Hammond, conversione su nastro e Dolby Atmos.' }
 ] as const satisfies readonly MusicStudio[];

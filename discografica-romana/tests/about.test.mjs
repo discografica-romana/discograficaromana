@@ -12,6 +12,9 @@ const residents = {
   'marco-russo': 'MZK'
 };
 const neel = 'Neel — Giuseppe Tillieci';
+const artistSlugs = ['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman'];
+const coFounder = 'Cofondatore · Spazio Disponibile';
+const yumanInstagram = 'https://www.instagram.com/yumanmusic/';
 const entrances = [
   ['/contact?richiesta=progetto-musicale', 'Sviluppa il tuo progetto musicale.'],
   ['/contact?richiesta=collaborazione', 'Le idee crescono quando si incontrano.']
@@ -42,7 +45,7 @@ for (const width of [1440, 390]) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.deepEqual(await main.locator('.placeholder').evaluateAll((nodes) =>
         nodes.map((node) => getComputedStyle(node).aspectRatio)), [
-        '21 / 9', '16 / 9', ...Array(5).fill('3 / 4'), '21 / 9', '4 / 3', '4 / 3'
+        '21 / 9', '16 / 9', ...Array(14).fill('3 / 4'), '21 / 9', '4 / 3', '4 / 3'
       ]);
       if (screenshotDir) {
         await page.evaluate(() => document.fonts.ready);
@@ -52,8 +55,8 @@ for (const width of [1440, 390]) {
       const links = await main.getByRole('link').evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute('href')).filter((href) => href.startsWith('/')));
       const expected = [
-        '/services', ...Object.keys(residents).map((slug) => '/artists/' + slug),
-        '/artists/neel', '/studios', '/artists', '/magazine', '/events', ...entrances.map(([href]) => href)
+        '/services', ...artistSlugs.map((slug) => '/artists/' + slug),
+        '/studios', '/artists', '/magazine', '/events', ...entrances.map(([href]) => href)
       ];
       assert.deepEqual(links, expected);
       for (const href of links.filter((value) => !value.startsWith('/contact'))) {
@@ -87,6 +90,28 @@ for (const width of [1440, 390]) {
         await page.waitForURL(new URL(href, base).href);
         await page.getByRole('heading', { name: title, exact: true }).waitFor();
       }
+
+      for (const [path, name] of [['/', 'home'], ['/artists', 'artists']]) {
+        await open(page, path);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        if (screenshotDir) {
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({ path: join(screenshotDir, `${name}-${width}.png`), fullPage: true });
+        }
+        assert.equal(await main.locator('a a, a button, button a, button button').count(), 0);
+      }
+
+      const features = main.locator('.artist-feature');
+      assert.equal(await features.count(), 5);
+      for (const feature of await features.all()) {
+        const [photo, heading] = await Promise.all([
+          feature.locator('.placeholder').boundingBox(),
+          feature.getByRole('heading', { level: 2 }).boundingBox()
+        ]);
+        assert.ok(Math.abs(photo.width / photo.height - 3 / 4) < .01);
+        assert.equal(heading.x > photo.x, width === 1440);
+        assert.equal(heading.y > photo.y + photo.height, width === 390);
+      }
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
@@ -98,28 +123,66 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
   const page = await browser.newPage();
   try {
     await open(page, '/about');
+    const directory = page.getByRole('main').locator('.profiles');
+    assert.equal(await directory.getByRole('article').count(), 14);
+    const names = await directory.getByRole('heading', { level: 3 }).allTextContents();
+    assert.deepEqual(names, [...names].sort(new Intl.Collator('it').compare));
+    assert.equal(await directory.getByRole('heading', { name: neel, exact: true }).count(), 1);
+    assert.equal(await directory.locator(`a[href="${yumanInstagram}"]`).count(), 1);
+    assert.equal(await directory.locator('a[href^="https://"]:not([href*="instagram.com/"]):not([href*="linkedin.com/"])').count(), 0);
+    assert.equal(await directory.locator('a a, a button, button a, button button').count(), 0);
     for (const [slug, label] of Object.entries(residents)) {
       const card = page.getByRole('article').filter({ has: page.locator(`a[href="/artists/${slug}"]`) });
       assert.deepEqual(await card.locator('dd').allTextContents(), ['Resident', label]);
     }
     const neelCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: neel }) });
-    assert.doesNotMatch(await neelCard.locator('dl').innerText(), /Resident|esclusiv/i);
-    assert.match(await neelCard.innerText(), /Cofondatore · Spazio Disponibile/);
+    assert.match(await neelCard.locator('dl').innerText(), /Artista del collettivo/);
+    assert.doesNotMatch(await neelCard.locator('dl').innerText(), /Resident|Etichetta/);
+    await neelCard.getByText(coFounder, { exact: true }).waitFor();
 
     await open(page, '/artists');
-    await page.getByRole('link', { name: neel, exact: true }).click();
+    const features = page.getByRole('main').locator('.artist-feature');
+    assert.equal(await features.count(), 5);
+    assert.deepEqual(await features.getByRole('heading', { level: 2 }).allTextContents(),
+      ['Marco Russo', 'Neel', 'Nùma e i Numeri a Caso', 'Quattordici', 'Yuman']);
+    await features.nth(1).getByText(coFounder, { exact: true }).waitFor();
+    const allowedLinkCounts = [9, 10, 8, 6, 6];
+    for (const [index, feature] of (await features.all()).entries()) {
+      assert.equal(await feature.locator('a[href^="https://"]').count(), allowedLinkCounts[index]);
+      assert.equal(await feature.locator(`a[href="/artists/${artistSlugs[index]}"]`).count(), 1);
+    }
+    assert.equal(await features.locator(`a[href="${yumanInstagram}"]`).count(), 1);
+    assert.equal(await features.locator('a[href*="yumanofficial"], a[href*="tiktok.com"], a[href*="facebook.com/quattordicialettere"], a[href*="yumanmusicofficial"], a[href*="/156716146"], a[href*="/4913053"], a[href*="music.apple.com/us/artist/neel"]').count(), 0);
+    await features.getByRole('link', { name: /YouTube — Nùma Topic/ }).waitFor();
+    await features.getByRole('link', { name: /Mosche — videoclip su MZK Lab/ }).waitFor();
+    const yumanLink = features.getByRole('link', { name: 'Instagram — Yuman', exact: true });
+    const totalLinks = await page.getByRole('link').count();
+    for (let tab = 0; tab < totalLinks + 5; tab++) {
+      await page.keyboard.press('Tab');
+      if (await yumanLink.evaluate((node) => node === document.activeElement)) break;
+    }
+    assert.equal(await yumanLink.evaluate((node) => node.matches(':focus-visible')), true);
+    await page.getByRole('link', { name: 'Profilo artista — Neel', exact: true }).click();
     await page.getByRole('heading', { level: 1, name: neel }).waitFor();
-    assert.match(await page.getByRole('main').locator('dl').innerText(), /Cofondatore · Spazio Disponibile/);
+    assert.match(await page.getByRole('main').locator('dl').innerText(), /Enisslab/);
+    await page.getByRole('main').getByText(coFounder, { exact: true }).waitFor();
     assert.doesNotMatch(await page.getByRole('main').locator('dl').innerText(), /Resident/);
     for (const [slug, label] of Object.entries(residents)) {
       await open(page, '/artists/' + slug);
       assert.equal(await page.getByRole('main').locator('dd').innerText(), label);
     }
+    await open(page, '/artists/yuman');
+    assert.equal(await page.getByRole('main').locator(`a[href="${yumanInstagram}"]`).count(), 1);
 
     await open(page, '/');
-    const homeResidents = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Artisti resident', exact: true }) });
-    assert.deepEqual(await homeResidents.locator('a[href^="/artists/"]').evaluateAll((links) =>
-      links.map((link) => link.getAttribute('href'))), Object.keys(residents).map((slug) => '/artists/' + slug));
+    const homeArtists = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Artisti', exact: true, level: 2 }) });
+    assert.equal(await homeArtists.getByText('Resident', { exact: true }).count(), 4);
+    assert.equal(await homeArtists.getByText('Artista del collettivo', { exact: true }).count(), 1);
+    await homeArtists.getByText(coFounder, { exact: true }).waitFor();
+    assert.deepEqual(await homeArtists.locator('a[href^="/artists/"]').evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href'))), artistSlugs.map((slug) => '/artists/' + slug));
+    assert.equal(await homeArtists.locator(`a[href="${yumanInstagram}"]`).count(), 1);
+    assert.equal(await homeArtists.locator('a[href^="https://"]:not([href*="instagram.com/"])').count(), 0);
     await page.getByRole('heading', { name: 'MZK', exact: true }).waitFor();
   } finally {
     await page.close();
