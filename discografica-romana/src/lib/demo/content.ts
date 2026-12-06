@@ -1,3 +1,5 @@
+import type { HomeImage } from '$lib/home/media';
+
 export type Link = { label: string; href: string };
 export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 
@@ -8,6 +10,7 @@ export type Artist = {
   bio?: string;
   relationship: 'Resident' | 'Ospite in residenza' | 'Collaborazione';
   art?: Artwork;
+  photo?: HomeImage;
   project?: { title: string; text: string };
   demo?: true;
   links?: Link[];

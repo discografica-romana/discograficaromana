@@ -1,4 +1,6 @@
-export const host = {
+import type { HomeImage } from '$lib/home/media';
+
+export const host: { title: string; summary: string; href: string; photo?: HomeImage } = {
   title: 'Muziki Factory',
   summary: 'Gli studi e gli spazi di Muziki Factory, a Formello, ospitano il lavoro del collettivo.',
   href: 'https://www.muziki.it/'
@@ -10,7 +12,7 @@ export const vinylManufacturer = {
   href: 'https://afgmediacompany.com/it/'
 };
 
-export const productionNetwork: { title: string; summary: string; href?: string }[] = [
+export const productionNetwork: { title: string; summary: string; href?: string; logo?: string }[] = [
   { title: vinylManufacturer.title, summary: 'Produzione del vinile.', href: vinylManufacturer.href },
   { title: 'Space Cadets', summary: 'Distribuzione fisica.' },
   { title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' },

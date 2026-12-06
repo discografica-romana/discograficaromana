@@ -4,6 +4,9 @@
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { artists } from '$lib/demo/content';
   import { host, productionNetwork } from '$lib/demo/places';
+  import EditorialPreviews from '$lib/home/EditorialPreviews.svelte';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { productionPhotos, studioPhotos } from '$lib/home/media';
   import { music, productionAreas, project, residencies, vinyl } from '$lib/productions/catalog';
   import { homeStudios } from '$lib/productions/studios';
   import { contactHref } from '$lib/contact/choices';
@@ -25,16 +28,24 @@
   <div class="dr-wrap dr-section">
     <SectionHeading title="Dall'idea all'uscita." intro="Un unico interlocutore, diverse competenze. Individuiamo insieme le risorse necessarie per dare forma al tuo progetto musicale." />
     <div class="dr-grid">
-      <ContentCard title={project.label} summary="Dalla definizione degli obiettivi artistici al coordinamento delle diverse fasi della produzione e della pubblicazione." href={project.href} />
+      <ContentCard title={project.label} summary="Dalla definizione degli obiettivi artistici al coordinamento delle diverse fasi della produzione e della pubblicazione." href={project.href} action="Scopri di più">
+        {#snippet media()}<HomeMedia image={productionPhotos[project.id] ?? project.heroPhoto} ratio="16/9" />{/snippet}
+      </ContentCard>
       <div class="dr-grid dr-grid-three">
         {#each featuredProductions as production (production.id)}
-          <ContentCard title={production.label} summary={production.preview.summary} href={production.href} />
+          <ContentCard title={production.label} summary={production.preview.summary} href={production.href} action="Scopri di più">
+            {#snippet media()}<HomeMedia image={productionPhotos[production.id] ?? production.preview.photo} ratio="4/3" />{/snippet}
+          </ContentCard>
         {/each}
       </div>
     </div>
     <ul class="dr-resource-list dr-grid dr-grid-three">
       {#each otherProductions as production (production.id)}
-        <li><a href={production.href}>{production.label}</a><p>{production.preview.summary}</p></li>
+        <li>
+          <strong>{production.label}</strong>
+          <p>{production.preview.summary}</p>
+          <a href={production.href} aria-label={'Scopri di più — ' + production.label}>Scopri di più</a>
+        </li>
       {/each}
     </ul>
     <div class="dr-actions"><a class="dr-button dr-button-outline" href="/services">Tutte le produzioni</a></div>
@@ -45,14 +56,20 @@
   <SectionHeading title="Gli spazi. Le competenze." intro="Ambienti, strumenti e approcci produttivi differenti, da mettere in relazione con le esigenze della tua musica." />
   <div class="dr-grid">
     <article class="dr-panel dr-panel-feature">
-      <p class="dr-kicker">Luogo ospitante</p>
-      <h3>{host.title}</h3>
-      <p>A Formello, gli spazi che ospitano il lavoro di Discografica Romana: sale prova, residenze e registrazione.</p>
-      <a class="dr-text-link" href={host.href}>Sito di {host.title}</a>
+      <HomeMedia image={host.photo} ratio="21/9" />
+      <div class="studio-copy">
+        <p class="dr-kicker">Luogo ospitante</p>
+        <h3>{host.title}</h3>
+        <p>A Formello, gli spazi che ospitano il lavoro di Discografica Romana: sale prova, residenze e registrazione.</p>
+        <a class="dr-text-link" href={host.href}>Sito di {host.title}</a>
+      </div>
     </article>
     <div class="dr-grid dr-grid-three">
       {#each homeStudios as studio (studio.id)}
-        <article class="dr-panel"><h3>{studio.title}</h3><p>{studio.overview}</p></article>
+        <article class="dr-panel">
+          <HomeMedia image={studioPhotos[studio.id]} ratio="4/3" />
+          <div class="studio-copy"><h3>{studio.title}</h3><p>{studio.overview}</p></div>
+        </article>
       {/each}
     </div>
   </div>
@@ -65,6 +82,7 @@
     <ul class="dr-resource-list dr-grid dr-grid-three">
       {#each productionNetwork as member (member.title)}
         <li>
+          {#if member.logo}<img class="network-logo" src={member.logo} alt="" loading="lazy" />{/if}
           <h3>{#if member.href}<a href={member.href}>{member.title}</a>{:else}{member.title}{/if}</h3>
           <p>{member.summary}</p>
         </li>
@@ -77,22 +95,14 @@
   <SectionHeading title="Artisti resident" link={{ href: '/artists', label: 'Tutti gli artisti' }} />
   <div class="dr-grid dr-grid-four">
     {#each residents as artist (artist.slug)}
-      <ContentCard title={artist.title} href={'/artists/' + artist.slug} art={artist.art} />
+      <ContentCard title={artist.title} href={'/artists/' + artist.slug}>
+        {#snippet media()}<HomeMedia image={artist.photo} ratio="3/4" />{/snippet}
+      </ContentCard>
     {/each}
   </div>
 </section>
 
-<section class="dr-wrap dr-section dr-section-line">
-  <SectionHeading title="Progetti, ospiti e collaborazioni" link={{ href: '/artists#ospiti', label: 'Ospiti e collaborazioni' }} />
-</section>
-
-<section class="dr-wrap dr-section dr-section-line">
-  <SectionHeading title="Dal Magazine" link={{ href: '/magazine', label: 'Vai al Magazine' }} />
-</section>
-
-<section class="dr-wrap dr-section dr-section-line">
-  <SectionHeading title="Eventi" link={{ href: '/events', label: 'Tutti gli eventi' }} />
-</section>
+<EditorialPreviews />
 
 <section class="dr-wrap dr-section dr-section-line">
   <div class="dr-callout">
@@ -103,3 +113,14 @@
     <a class="dr-button dr-button-primary" href={contactHref(projectPath.id)}>{projectPath.access}</a>
   </div>
 </section>
+
+<style>
+  .studio-copy { margin-top: 1rem; }
+  .network-logo {
+    display: block;
+    max-width: min(100%, 10rem);
+    max-height: 3rem;
+    object-fit: contain;
+    margin-bottom: .75rem;
+  }
+</style>
