@@ -12,7 +12,7 @@
   import { contactHref } from '$lib/contact/choices';
   import { projectPath } from '$lib/contact/paths';
 
-  const residents = artists.filter((item) => item.relationship === 'Resident');
+  const residents = artists.filter((item) => item.relationship === 'resident');
   const featuredProductions = [music, residencies, vinyl];
   const otherProductions = productionAreas.filter((production) => !featuredProductions.includes(production));
 </script>
@@ -80,7 +80,7 @@
   <div class="dr-wrap dr-section">
     <SectionHeading title="Le competenze in rete." intro="Una rete di realtà indipendenti che mette in relazione la produzione musicale con il mondo dell'immagine, della pubblicazione, della distribuzione e degli eventi." />
     <ul class="dr-resource-list dr-grid dr-grid-three">
-      {#each productionNetwork as member (member.title)}
+      {#each productionNetwork as member (member.id)}
         <li>
           {#if member.logo}<img class="network-logo" src={member.logo} alt="" loading="lazy" />{/if}
           <h3>{#if member.href}<a href={member.href}>{member.title}</a>{:else}{member.title}{/if}</h3>

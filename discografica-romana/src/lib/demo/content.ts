@@ -1,56 +1,36 @@
-import type { HomeImage } from '$lib/home/media';
+import { collectiveProfiles, isArtistProfile, type CollectiveProfile, type Link, type Relationship } from './profiles';
 
-export type Link = { label: string; href: string };
+export type { Link } from './profiles';
 export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 
-export type Artist = {
-  slug: string;
-  title: string;
+export type Artist = Pick<CollectiveProfile, 'slug' | 'title'> & Partial<CollectiveProfile> & {
   summary?: string;
   bio?: string;
-  relationship: 'Resident' | 'Ospite in residenza' | 'Collaborazione';
   art?: Artwork;
-  photo?: HomeImage;
   project?: { title: string; text: string };
   demo?: true;
-  links?: Link[];
 };
 
 export const artists: Artist[] = [
-  {
-    slug: 'quattordici', title: 'Quattordici', relationship: 'Resident',
-    links: [{ label: 'Sito ufficiale', href: 'https://quattordici.wtf/' }]
-  },
-  {
-    slug: 'yuman', title: 'Yuman', relationship: 'Resident',
-    links: [{ label: 'Sito ufficiale', href: 'https://yumanmusic.com/it' }]
-  },
-  {
-    slug: 'numa-e-i-numeri-a-caso', title: 'Nùma e i Numeri a Caso', relationship: 'Resident',
-    links: [{ label: 'Sito ufficiale', href: 'https://www.numeriacaso.it/' }]
-  },
-  {
-    slug: 'marco-russo', title: 'Marco Russo', relationship: 'Resident',
-    links: [{ label: 'Sito ufficiale', href: 'https://www.marcorussomusic.it/' }]
-  },
+  ...collectiveProfiles.filter(isArtistProfile),
   {
     slug: 'ospite-a', title: 'Ospite A', summary: 'Una residenza breve per trasformare appunti in demo.',
     bio: 'Un ospite immaginario arriva con bozze da riascoltare insieme e un obiettivo per la sessione.',
-    relationship: 'Ospite in residenza', art: 'rings', demo: true,
+    relationship: 'residency-guest', art: 'rings', demo: true,
     project: { title: 'Tre giorni in studio', text: 'Una residenza dimostrativa dedicata a due brani e alla documentazione del processo.' }
   },
   {
     slug: 'collaborazione-a', title: 'Collaborazione A', summary: 'Un incontro tra un progetto musicale e uno sguardo visivo.',
     bio: 'Un esempio di collaborazione puntuale tra un ensemble e un team video intorno a una ripresa dal vivo.',
-    relationship: 'Collaborazione', art: 'signal', demo: true,
+    relationship: 'collaboration', art: 'signal', demo: true,
     project: { title: 'Una take, due camere', text: 'Un progetto immaginario pensato per raccontare un brano in presa diretta.' }
   }
 ];
 
-export const relationships: Record<Artist['relationship'], string> = {
-  Resident: 'Esempio di un percorso continuativo di ricerca e produzione con il collettivo.',
-  'Ospite in residenza': 'Esempio di un periodo di lavoro negli spazi di DR, con tempi e obiettivi concordati.',
-  Collaborazione: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'
+export const relationships: Record<Relationship, string> = {
+  resident: 'Esempio di un percorso continuativo di ricerca e produzione con il collettivo.',
+  'residency-guest': 'Esempio di un periodo di lavoro negli spazi di DR, con tempi e obiettivi concordati.',
+  collaboration: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'
 };
 
 export const categories = ['Dentro DR', 'Residenze', 'Artisti', 'Gear', 'Uscite', 'Scena ed eventi'] as const;

@@ -7,11 +7,16 @@ type MusicStudio = {
   overview: string;
   photo?: Photo;
   href?: string;
+  logo?: string;
 };
 
-const [quietChaos, enisslab, bimboRecords] = [
+export const enisslab = {
+  id: 'enisslab', title: 'Enisslab', text: 'Mix e mastering. Lavoro con sintetizzatori.',
+  overview: 'Produzione, post-produzione, mix e mastering.'
+} as const satisfies MusicStudio;
+
+const [quietChaos, bimboRecords] = [
   { id: 'quiet-chaos', title: 'Quiet Chaos', text: 'Mix e mastering.', overview: 'Arrangiamento, sound design e sperimentazione musicale.' },
-  { id: 'enisslab', title: 'Enisslab', text: 'Mix e mastering. Lavoro con sintetizzatori.', overview: 'Produzione, post-produzione, mix e mastering.' },
   { id: 'bimbo-records', title: 'Bimbo Records', text: 'Mix e mastering. In studio: banco analogico.', overview: 'Studio con banco analogico, pianoforte, Hammond, conversione su nastro e Dolby Atmos.' }
 ] as const satisfies readonly MusicStudio[];
 

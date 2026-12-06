@@ -1,29 +1,47 @@
 import type { HomeImage } from '$lib/home/media';
+import { homeStudios } from '$lib/productions/studios';
 
-export const host: { title: string; summary: string; href: string; photo?: HomeImage } = {
+type NetworkEntry = {
+  id: string;
+  title: string;
+  summary: string;
+  href?: string;
+  logo?: string;
+};
+
+export const host: NetworkEntry & { href: string; photo?: HomeImage } = {
+  id: 'muziki-factory',
   title: 'Muziki Factory',
   summary: 'Gli studi e gli spazi di Muziki Factory, a Formello, ospitano il lavoro del collettivo.',
   href: 'https://www.muziki.it/'
 };
 
 export const vinylManufacturer = {
+  id: 'afg',
   title: 'AFG Record Manufacturing',
   summary: 'Realtà di Formello specializzata nella produzione di dischi in vinile.',
   href: 'https://afgmediacompany.com/it/'
 };
 
-export const productionNetwork: { title: string; summary: string; href?: string; logo?: string }[] = [
-  { title: vinylManufacturer.title, summary: 'Produzione del vinile.', href: vinylManufacturer.href },
-  { title: 'Space Cadets', summary: 'Distribuzione fisica.' },
-  { title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' },
-  { title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' },
-  { title: 'Micol Salomone', summary: 'Web design, accessibilità e grafica.' },
-  { title: 'Rete di fornitori', summary: 'Home studio, cartotecniche, tipografie e spazi culturali.' }
+export const mzk = { id: 'mzk', title: 'MZK', summary: 'Etichetta discografica.' } as const;
+
+export const productionNetwork: readonly NetworkEntry[] = [
+  mzk,
+  { ...vinylManufacturer, summary: 'Produzione del vinile.' },
+  { id: 'space-cadets', title: 'Space Cadets', summary: 'Distribuzione fisica.' },
+  { id: 'replay-filmmaker', title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' },
+  { id: 'ctrl-z', title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' },
+  { id: 'micol-salomone', title: 'Micol Salomone', summary: 'Web design, accessibilità e grafica.' },
+  { id: 'suppliers', title: 'Rete di fornitori', summary: 'Home studio, cartotecniche, tipografie e spazi culturali.' }
 ];
 
-export const network: { title: string; summary: string; href?: string }[] = [
-  { title: 'Quiet Chaos', summary: 'Una delle realtà della rete di Discografica Romana.' },
-  vinylManufacturer
+export const collectiveNetwork: readonly NetworkEntry[] = [
+  { ...host, summary: 'Luogo ospitante.' },
+  ...homeStudios.map((studio) => ({
+    ...studio,
+    summary: studio.id === 'bimbo-records' ? 'Studio e risorse analogiche.' : studio.overview
+  })),
+  ...productionNetwork.map((entry) => entry.id === 'suppliers' ? { ...entry, summary: 'Risorse complementari.' } : entry)
 ];
 
 export const studios = [

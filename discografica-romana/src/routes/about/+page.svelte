@@ -1,36 +1,163 @@
 <script lang="ts">
-  import NetworkCards from '$lib/demo/NetworkCards.svelte';
-  import PageIntro from '$lib/demo/PageIntro.svelte';
-  import SectionHeading from '$lib/demo/SectionHeading.svelte';
+  import { aboutPhotos } from '$lib/about/media';
   import { contactHref } from '$lib/contact/choices';
-  import { collaborationPath } from '$lib/contact/collaboration';
+  import NetworkCards from '$lib/demo/NetworkCards.svelte';
+  import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
+  import SectionHeading from '$lib/demo/SectionHeading.svelte';
+  import { host } from '$lib/demo/places';
+  import { collectiveProfiles, isArtistProfile } from '$lib/demo/profiles';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { memoriter } from '$lib/home/previews';
+
+  const introduction = 'Discografica Romana è un collettivo musicale indipendente che mette in relazione artisti, studi e professionisti.';
 </script>
 
-<PageIntro title="La discografica" intro="Discografica Romana è un collettivo musicale. Mettiamo in relazione artisti, spazi, strumenti e competenze per sperimentare, produrre e pubblicare." />
+<svelte:head>
+  <title>La discografica · Discografica Romana</title>
+  <meta name="description" content={introduction} />
+</svelte:head>
 
 <div class="dr-wrap dr-page-body">
-  <section class="dr-content-split">
-    <h2>Come lavoriamo</h2>
-    <div class="dr-prose">
-      <p>Ascoltiamo il progetto prima di decidere quali risorse servono. Il percorso può partire da un’idea da mettere a fuoco, da una sessione di registrazione o da musica già pronta per uscire.</p>
-      <p>Obiettivi, responsabilità e passaggi vengono condivisi con chi partecipa, così ogni scelta resta comprensibile lungo il lavoro.</p>
+  <section aria-labelledby="about-title">
+    <header class="dr-intro">
+      <h1 id="about-title">La discografica</h1>
+      <h2>Prima il collettivo, poi il nome.</h2>
+      <div class="dr-prose">
+        <p>{introduction}</p>
+        <p>Nasce dall'esigenza di condividere spazi, strumenti, esperienze e competenze, creando le condizioni per sperimentare, sviluppare e realizzare progetti musicali.</p>
+      </div>
+    </header>
+    <HomeMedia image={aboutPhotos.collective} ratio="21/9" />
+  </section>
+
+  <section class="dr-section dr-section-line dr-content-split">
+    <h2>Perché esistiamo</h2>
+    <div class="dr-grid">
+      <div class="dr-prose">
+        <h3>Missione</h3>
+        <p>Aprire agli artisti spazi, strumenti e competenze per sperimentare, produrre e pubblicare attraverso un processo trasparente.</p>
+      </div>
+      <div class="dr-prose">
+        <h3>Visione</h3>
+        <p>Contribuire a fare di Roma un centro di sperimentazione sonora in cui la produzione musicale indipendente sia sostenibile e condivisa.</p>
+      </div>
     </div>
   </section>
 
   <section class="dr-section dr-section-line">
-    <SectionHeading title="Persone e competenze" intro="Ambiti di lavoro esemplificativi. I profili delle persone saranno inseriti quando confermati." />
-    <div class="dr-grid dr-grid-three">
-      <article class="dr-panel"><h3>Direzione artistica</h3><p>Ascolto dei progetti, confronto sulla scrittura e accompagnamento nelle scelte.</p></article>
-      <article class="dr-panel"><h3>Suono e produzione</h3><p>Preproduzione, ripresa, mix e dialogo tra studio e artisti.</p></article>
-      <article class="dr-panel"><h3>Documentazione e rete</h3><p>Racconto dei processi, cura editoriale e raccordo con le realtà coinvolte.</p></article>
+    <div class="dr-content-split">
+      <h2>Indipendenti, insieme</h2>
+      <div class="dr-prose">
+        <p>Discografica Romana è uno spazio di incontro tra identità artistiche e professionali differenti.</p>
+        <p>Le persone e le realtà che ne fanno parte mantengono la propria autonomia, condividendo competenze, risorse, esperienze e decisioni.</p>
+        <p>Gli artisti attraversano questo spazio portando con sé la propria storia, le proprie collaborazioni e i propri percorsi discografici. La relazione con Discografica Romana non sostituisce le realtà con cui già lavorano, ma apre ulteriori possibilità di ricerca, sperimentazione e produzione.</p>
+        <p>Crediamo che l'indipendenza non significhi necessariamente lavorare da soli, ma poter scegliere con chi e come costruire il proprio percorso.</p>
+      </div>
+    </div>
+    <div class="dr-spaced"><HomeMedia image={aboutPhotos['creative-work']} ratio="16/9" /></div>
+  </section>
+
+  <section class="dr-section dr-section-line">
+    <SectionHeading title="Come lavoriamo" />
+    <ul class="dr-resource-list dr-grid dr-grid-three">
+      <li><h3>Ascoltiamo</h3><p>Partiamo dall'identità artistica, dallo stato del progetto e dalle esigenze di chi ci contatta.</p></li>
+      <li><h3>Definiamo</h3><p>Individuiamo insieme gli obiettivi, le attività, le risorse e i professionisti da coinvolgere.</p></li>
+      <li><h3>Realizziamo</h3><p>Costruiamo il percorso condividendo responsabilità, passaggi e scelte produttive.</p></li>
+    </ul>
+    <div class="dr-actions"><a class="dr-button dr-button-outline" href="/services">Esplora le produzioni</a></div>
+  </section>
+
+  <section class="dr-section dr-section-line">
+    <SectionHeading title="Chi fa parte di DR" intro="Discografica Romana prende forma attraverso le persone e i progetti artistici che ne fanno parte. Musicisti, produttori, tecnici e professionisti condividono esperienze e competenze, mantenendo ciascuno la propria identità e autonomia." />
+    <div class="dr-grid profiles">
+      {#each collectiveProfiles as profile (profile.slug)}
+        <article>
+          <HomeMedia image={profile.photo} ratio="3/4" />
+          <h3>{profile.title}</h3>
+          <ProfileFacts {profile} showRelationship />
+          {#if isArtistProfile(profile)}
+            <a class="dr-text-link" href={'/artists/' + profile.slug} aria-label={'Profilo di ' + profile.title}>Profilo</a>
+          {/if}
+          {#each [...(profile.links ?? []), ...(profile.references ?? [])] as link (link.href)}
+            <a class="dr-text-link" href={link.href} aria-label={link.label + ' — ' + profile.title}>{link.label}</a>
+          {/each}
+        </article>
+      {/each}
     </div>
   </section>
 
   <section id="rete" class="dr-section dr-section-line">
-    <SectionHeading title="Il luogo e la rete" intro="DR lavora negli spazi di Muziki Factory e si mette in relazione con realtà indipendenti." />
-    <NetworkCards />
+    <SectionHeading title="Il luogo e la rete" />
+    <div class="dr-prose">
+      <h3>Da Formello a Roma.</h3>
+      <p>Gli spazi di Muziki Factory ospitano il lavoro del collettivo. Da qui si sviluppa una rete di studi, professionisti e realtà indipendenti che mette in relazione la musica con l'immagine, la produzione discografica e il mondo degli eventi.</p>
+    </div>
+    <div class="dr-spaced"><HomeMedia image={host.photo} ratio="21/9" /></div>
+    <div class="dr-spaced"><NetworkCards /></div>
+    <div class="dr-actions"><a class="dr-button dr-button-outline" href="/studios">Esplora gli studi</a></div>
+  </section>
+
+  <section class="dr-section dr-section-line">
+    <SectionHeading title="Oltre la produzione" />
+    <div class="dr-prose">
+      <p>La musica è anche un'occasione di incontro, confronto e conoscenza.</p>
+      <p>Attraverso i percorsi degli artisti, le collaborazioni, gli eventi e progetti editoriali come Memoriter, vogliamo raccontare ciò che accade dentro e intorno al processo creativo.</p>
+    </div>
+    <div class="dr-spaced dr-grid dr-grid-two">
+      <div>
+        <HomeMedia image={memoriter.image} ratio="4/3" />
+        <h3 class="media-title">{memoriter.title}</h3>
+        <p>{memoriter.format} di {memoriter.byline}</p>
+        <ul class="platforms">
+          {#each memoriter.platforms as platform (platform.href)}
+            <li><a class="dr-text-link" href={platform.href} aria-label={memoriter.title + ' su ' + platform.label}>{platform.label}</a></li>
+          {/each}
+        </ul>
+      </div>
+      <div>
+        <HomeMedia image={aboutPhotos.events} ratio="4/3" />
+        <h3 class="media-title">Incontri ed eventi</h3>
+      </div>
+    </div>
     <div class="dr-actions">
-      <a class="dr-button dr-button-primary" href={contactHref(collaborationPath.id)}>{collaborationPath.access}</a>
+      <a class="dr-button dr-button-outline" href="/artists">Conosci gli artisti</a>
+      <a class="dr-button dr-button-outline" href="/magazine">Esplora il Magazine</a>
+      <a class="dr-button dr-button-outline" href="/events">Scopri gli eventi</a>
+    </div>
+  </section>
+
+  <section class="dr-section dr-section-line">
+    <SectionHeading title="Costruiamo qualcosa insieme" />
+    <div class="dr-grid dr-grid-two">
+      <article class="dr-panel">
+        <h3>Hai un progetto musicale?</h3>
+        <p>Raccontaci la tua idea e scopriamo come svilupparla.</p>
+        <div class="dr-actions"><a class="dr-button dr-button-primary" href={contactHref('progetto-musicale')}>Raccontaci il tuo progetto</a></div>
+      </article>
+      <article class="dr-panel">
+        <h3>Vuoi collaborare con noi?</h3>
+        <p>Presentaci il tuo lavoro e le tue competenze.</p>
+        <div class="dr-actions"><a class="dr-button dr-button-primary" href={contactHref('collaborazione')}>Presentati</a></div>
+      </article>
     </div>
   </section>
 </div>
+
+<style>
+  .profiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    row-gap: 2rem;
+  }
+  .profiles h3, .media-title { margin-top: .75rem; }
+  .profiles a { display: block; width: fit-content; margin-top: .4rem; }
+  .platforms { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; list-style: none; }
+  .dr-panel .dr-actions { margin-top: .75rem; }
+  .dr-panel .dr-actions a { display: inline-flex; margin-top: 0; }
+
+  @media (max-width: 42rem) {
+    .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 22rem) {
+    .profiles { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

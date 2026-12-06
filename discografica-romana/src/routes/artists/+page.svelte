@@ -4,10 +4,11 @@
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { artists } from '$lib/demo/content';
 
-  const residents = artists.filter((artist) => artist.relationship === 'Resident');
+  const residents = artists.filter((artist) => artist.relationship === 'resident');
+  const otherArtists = artists.filter((artist) => !artist.relationship);
   const guestGroups = [
-    { title: 'Ospiti in residenza', artists: artists.filter((artist) => artist.relationship === 'Ospite in residenza') },
-    { title: 'Altre collaborazioni', artists: artists.filter((artist) => artist.relationship === 'Collaborazione') }
+    { title: 'Ospiti in residenza', artists: artists.filter((artist) => artist.relationship === 'residency-guest') },
+    { title: 'Altre collaborazioni', artists: artists.filter((artist) => artist.relationship === 'collaboration') }
   ];
 </script>
 
@@ -22,6 +23,17 @@
       {/each}
     </div>
   </section>
+
+  {#if otherArtists.length}
+    <section class="dr-section dr-section-line">
+      <SectionHeading title="Altri profili" />
+      <ul class="dr-resource-list">
+        {#each otherArtists as artist (artist.slug)}
+          <li><a href={'/artists/' + artist.slug}>{artist.title}</a></li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   <section id="ospiti" class="dr-section dr-section-line">
     <SectionHeading title="Ospiti e collaborazioni" />
