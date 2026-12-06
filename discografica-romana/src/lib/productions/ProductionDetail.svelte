@@ -3,16 +3,17 @@
   import { focusContact } from '$lib/contact/focus';
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
-  import { host, vinylManufacturer } from '$lib/demo/places';
-  import { productions, type Production } from './catalog';
-  import ProductionPhoto from './ProductionPhoto.svelte';
-  import { musicStudios, residencySpaces } from './studios';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { productionById, type Production } from './catalog';
+  import ProductionNetwork from './ProductionNetwork.svelte';
+  import ProductionPortfolio from './ProductionPortfolio.svelte';
+  import { residencySpaces } from './studios';
 
   let { production }: { production: Production } = $props();
   let experience: ContactExperience;
-  const related = $derived(production.related.flatMap((id) => {
-    const area = productions.find((entry) => entry.id === id);
-    return area ? [{ href: area.href, label: area.label }] : [];
+  const related = $derived(production.related.map((id) => {
+    const area = productionById[id];
+    return { href: area.href, label: area.label };
   }));
 
   function focusRequest(event: MouseEvent) {
@@ -25,65 +26,67 @@
   }
 </script>
 
-<PageIntro title={production.label} intro={production.intro}
+<PageIntro title={production.label} intro={production.intro} introDetails={production.introDetails}
   back={{ href: '/services', label: 'Produzioni' }} />
 
 <div class="dr-wrap dr-page-body">
   <a class="dr-button dr-button-primary" href="#richiesta" onclick={focusRequest}>{production.action}</a>
-  {#if production.heroPhoto}
-    <div class="hero-photo"><ProductionPhoto photo={production.heroPhoto} hero /></div>
-  {/if}
+  <div class="hero-photo"><HomeMedia image={production.heroPhoto} ratio="16/9" /></div>
 
-  <section class="dr-section dr-section-line dr-content-split">
+  <section class="dr-section dr-section-line"
+    class:dr-content-split={!production.sectionPhotoRatio && production.id !== 'progetto-musicale'}>
     <h2>Su cosa possiamo lavorare</h2>
-    <div class="editorial dr-prose">
+    {#if production.id === 'progetto-musicale'}
+      <p class="dr-prose dr-spaced">Esempi di come puoi combinare le attività in base al punto di partenza e agli obiettivi del progetto.</p>
+    {/if}
+    <div class="dr-grid editorial" class:dr-grid-two={Boolean(production.sectionPhotoRatio)}
+      class:dr-grid-three={production.id === 'progetto-musicale'}
+      class:dr-spaced={Boolean(production.sectionPhotoRatio) || production.id === 'progetto-musicale'}>
+      {#if production.id === 'residenza'}<h3>Le modalità di residenza</h3>{/if}
       {#each production.sections as section (section.title)}
-        <div><h3>{section.title}</h3><p>{section.text}</p></div>
+        <div class="dr-prose">
+          {#if production.sectionPhotoRatio}<HomeMedia image={section.photo} ratio={production.sectionPhotoRatio} />{/if}
+          {#if production.id === 'residenza'}
+            <h4>{section.title}</h4>
+          {:else}
+            <h3 class:with-photo={Boolean(production.sectionPhotoRatio)}>{section.title}</h3>
+          {/if}
+          <p>{section.text}</p>
+          {#if section.activities}
+            <ul class="dr-bullets">
+              {#each section.activities as activity (activity.area)}
+                <li><a class="dr-text-link" href={productionById[activity.area].href}>{activity.label}</a></li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
       {/each}
     </div>
   </section>
 
-  <section class="dr-section dr-section-line">
-    <h2>Chi può seguire il progetto</h2>
-    {#if production.id === 'produzione'}
-      <p class="dr-prose section-intro">Più studi possono intervenire sullo stesso progetto con competenze, strumenti e modalità di lavoro differenti. Puoi indicare una preferenza oppure valutare insieme a noi le alternative.</p>
-      <ul class="studio-list dr-grid dr-grid-three">
-        {#each musicStudios as studio (studio.id)}
-          <li class="dr-panel">
-            <ProductionPhoto photo={studio.photo} />
-            <h3>{studio.title}</h3>
-            <p>{studio.text}</p>
-            {#if studio.href}<a class="dr-text-link" href={studio.href}>{studio.title}</a>{/if}
-            <button type="button" class="dr-button dr-button-outline" onclick={() => experience.preferStudio(studio.id)}
-              aria-label={'Preferisco questo studio: ' + studio.title}>Preferisco questo studio</button>
-          </li>
-        {/each}
-      </ul>
-    {:else if production.id === 'vinile' || production.id === 'residenza'}
-      {@const partner = production.id === 'vinile' ? vinylManufacturer : host}
-      <div class="dr-prose section-intro">
-        <h3><a class="dr-text-link" href={partner.href}>{partner.title}</a></h3>
-        <p>{partner.summary}</p>
-      </div>
-    {:else}
-      <p class="dr-prose section-intro">Il team di Discografica Romana individua con te le competenze da coinvolgere in base al progetto.</p>
-    {/if}
-  </section>
+  <ProductionNetwork area={production.id} preferStudio={(id) => experience.preferStudio(id)} />
 
   {#if production.id === 'residenza'}
-    <section class="dr-section dr-section-line dr-content-split">
+    <section class="dr-section dr-section-line">
       <h2>Gli spazi della residenza</h2>
-      <div class="editorial dr-prose">
+      <div class="dr-grid dr-grid-three dr-spaced">
         {#each residencySpaces as space (space.id)}
-          <div>
-            <ProductionPhoto photo={space.photo} />
-            <h3>{space.title}</h3><p>{space.text}</p>
+          <div class="dr-prose">
+            <HomeMedia image={space.photo} ratio="4/3" />
+            <h3 class="with-photo">{space.title}</h3><p>{space.text}</p>
           </div>
         {/each}
+      </div>
+      <div class="dr-prose dr-spaced">
+        <h3>Organizzare il periodo di lavoro</h3>
+        <p>Periodo e durata dipendono dagli obiettivi del progetto. Strumentazione e supporto tecnico o artistico si valutano in base al lavoro da svolgere.</p>
+        <p>Nel primo confronto puoi indicare eventuali esigenze di alloggio o chiedere di fare un sopralluogo.</p>
         <a class="dr-text-link" href="/studios">Scopri gli studi</a>
       </div>
     </section>
   {/if}
+
+  <ProductionPortfolio area={production.id} />
 
   <div class="dr-section dr-section-line">
     <ContactExperience bind:this={experience} initial={production.id} embedded />
@@ -96,11 +99,7 @@
 
 <style>
   .hero-photo { margin-top: 1.5rem; }
-  .editorial { display: grid; gap: 1.4rem; }
+  .editorial { gap: 1.4rem; }
   .editorial h3 + p { margin-top: .25rem; }
-  .section-intro { margin-top: .75rem; }
-  .studio-list { list-style: none; padding: 0; margin-top: 1.25rem; }
-  .studio-list li { display: flex; flex-direction: column; align-items: flex-start; }
-  .studio-list button { margin-top: auto; }
-  .studio-list p { margin-bottom: 1rem; }
+  .with-photo { margin-top: .75rem; }
 </style>

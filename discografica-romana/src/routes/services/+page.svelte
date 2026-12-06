@@ -1,8 +1,9 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import { contactHref } from '$lib/contact/choices';
-  import { productionAreas, productionsIntro, project } from '$lib/productions/catalog';
-  import ProductionPhoto from '$lib/productions/ProductionPhoto.svelte';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { productionAreas, productionSpaces, productionsIntro, project, projectPreview } from '$lib/productions/catalog';
+  import ProductionPortfolio from '$lib/productions/ProductionPortfolio.svelte';
 </script>
 
 {#snippet actions(href: string, contact: string)}
@@ -12,17 +13,18 @@
   </div>
 {/snippet}
 
-<PageIntro title="Produzioni" intro={productionsIntro.text} />
+<PageIntro title="Produzioni" intro={productionsIntro.lead} introDetails={productionsIntro.details} />
 
 <div class="dr-wrap dr-page-body">
-  <ProductionPhoto photo={productionsIntro.photo} hero />
+  <HomeMedia image={productionsIntro.photo} ratio="21/9" />
 
   <section class="project dr-content-split" aria-labelledby="production-project" data-production={project.id}>
-    <h2 id="production-project">Sviluppa il tuo progetto musicale.</h2>
-    <div>
-      <p class="dr-prose">{project.intro}</p>
+    <div class="dr-prose">
+      <h2 id="production-project">Sviluppa il tuo progetto musicale.</h2>
+      {#each projectPreview.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
       {@render actions(project.href, contactHref(project.id))}
     </div>
+    <HomeMedia image={projectPreview.photo} ratio="16/9" />
   </section>
 
   <section class="dr-section" aria-labelledby="production-areas">
@@ -37,15 +39,16 @@
             </span>
             <span class="area-toggle" aria-hidden="true"></span>
           </summary>
-          <div class="area-body" class:with-photo={Boolean(preview.photo)}>
+          <div class="area-body">
             <div>
               <p>{preview.description}</p>
               <ul class="dr-bullets">
                 {#each preview.topics as topic (topic)}<li>{topic}</li>{/each}
               </ul>
+              <p><strong>Realtà coinvolgibili</strong><br />{preview.network}</p>
               {@render actions(href, contactHref(id))}
             </div>
-            <ProductionPhoto photo={preview.photo} />
+            <HomeMedia image={preview.photo} ratio="4/3" />
           </div>
         </details>
       {/each}
@@ -53,12 +56,26 @@
   </section>
 
   <section class="dr-section dr-section-line dr-content-split">
-    <h2>Gli spazi e le persone</h2>
+    <h2>Un progetto, molte possibilità.</h2>
     <div class="dr-prose">
-      <p>Ogni progetto può coinvolgere studi e competenze differenti. Conosci gli ambienti di Muziki Factory e le realtà con cui costruire il tuo percorso.</p>
-      <a class="dr-text-link" href="/studios">Scopri gli studi</a>
+      <p>Le attività possono essere richieste singolarmente oppure combinate all'interno di un percorso produttivo più ampio. Partiamo dalle esigenze del progetto, individuando insieme le competenze e le risorse necessarie.</p>
+      <a class="dr-text-link" href={project.href}>Sviluppa il tuo progetto musicale</a>
     </div>
   </section>
+
+  <section class="dr-section dr-section-line dr-content-split">
+    <div class="dr-prose">
+      <h2>Gli spazi e le persone</h2>
+      <p>Ogni progetto può coinvolgere studi e competenze differenti. Conosci gli ambienti di Muziki Factory e le realtà con cui costruire il tuo percorso.</p>
+      <div class="dr-actions">
+        <a class="dr-text-link" href="/studios">Esplora gli studi</a>
+        <a class="dr-text-link" href="/about#chi-fa-parte-di-dr">Chi fa parte di DR</a>
+      </div>
+    </div>
+    <HomeMedia image={productionSpaces.photo} ratio="4/3" />
+  </section>
+
+  <ProductionPortfolio />
 
   <section class="dr-section dr-section-line dr-content-split">
     <h2>Non sai da dove iniziare?</h2>
@@ -71,11 +88,11 @@
 
 <style>
   .project {
+    margin-top: 2rem;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     background: var(--dr-raised);
     border-inline-start: 2px solid var(--accent);
   }
-  :global(figure) + .project { margin-top: 2rem; }
   .areas { margin-top: 1.25rem; border-top: 1px solid var(--dr-line); }
   details { border-bottom: 1px solid var(--dr-line); }
   summary {
@@ -106,12 +123,12 @@
   }
   .area-toggle::after { transform: rotate(90deg); }
   details[open] .area-toggle::after { display: none; }
-  .area-body { padding: .2rem .5rem 1.65rem; }
-  .area-body p { max-width: 62ch; }
-  .with-photo {
+  .area-body {
+    padding: .2rem .5rem 1.65rem;
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 1.5rem 3rem;
   }
-  @media (max-width: 720px) { .with-photo { grid-template-columns: minmax(0, 1fr); } }
+  .area-body p { max-width: 62ch; }
+  @media (max-width: 720px) { .area-body { grid-template-columns: minmax(0, 1fr); } }
 </style>

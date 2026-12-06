@@ -1,11 +1,11 @@
-import type { Photo } from './catalog';
+import type { HomeImage } from '$lib/home/media';
 
 type MusicStudio = {
   id: string;
   title: string;
   text: string;
   overview: string;
-  photo?: Photo;
+  photo?: HomeImage;
   href?: string;
   logo?: string;
 };
@@ -24,8 +24,8 @@ export type MusicStudioId = (typeof quietChaos | typeof enisslab | typeof bimboR
 export const musicStudios: readonly (MusicStudio & { id: MusicStudioId })[] = [quietChaos, enisslab, bimboRecords];
 export const homeStudios = [enisslab, bimboRecords, quietChaos];
 
-export const residencySpaces: readonly { id: string; title: string; text: string; photo?: Photo }[] = [
+export const residencySpaces: readonly { id: string; title: string; text: string; photo?: HomeImage }[] = [
   { id: 'studio-1', title: 'Studio 1', text: 'Residenza autonoma, senza booth, con backline a scelta.' },
   { id: 'studio-2', title: 'Studio 2', text: 'Residenza autonoma, con booth e backline a scelta.' },
-  { id: 'studio-3', title: 'Studio 3', text: 'Regia SSL, registrazione e lavorazioni con risorse analogiche; il catalogo comprende pianoforte, Hammond, synth e outboard.' }
+  { id: 'studio-3', title: 'Studio 3', text: 'Regia SSL, registrazione e risorse analogiche.' }
 ];

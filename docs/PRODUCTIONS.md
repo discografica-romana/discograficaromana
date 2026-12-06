@@ -1,10 +1,10 @@
 # PRODUCTIONS.md — Discografica Romana
 
-**Versione:** 1.0 — 5 dicembre 2026.
+**Versione:** 1.1 — 6 dicembre 2026.
 
 **Destinazione:** `docs/PRODUCTIONS.md` nella radice della repository.
 
-**Stato:** specifica operativa proposta per la revisione con il team e Xonex. Riunisce le scelte espresse dalla referente e le convenzioni di layout e interazione definite in questa fase. L'inoltro a Codex del prompt di implementazione autorizza il perimetro indicato; non costituisce approvazione definitiva del catalogo commerciale.
+**Stato:** specifica operativa per la revisione interna con il team e Xonex. Consolida i contenuti editoriali, le associazioni e gli ingombri approvati per questa fase. Il catalogo commerciale resta da validare.
 
 ## 1. Obiettivo e perimetro
 
@@ -19,184 +19,103 @@ Decisioni espresse dalla referente:
 - Presentazione delle realtà che possono occuparsi del lavoro, anche quando più studi offrono lo stesso intervento.
 - Integrazione successiva del configuratore di Marco come configurazione avanzata delle residenze.
 
-Applicare `AGENTS.md` e le sezioni pertinenti di `docs/FORMS.md`. Questa specifica autorizza la revisione delle pagine Produzioni e Residenze, degli accessi contestuali e del contesto incorporato dei form. Il solo ampliamento del brief previsto è la preferenza facoltativa dello studio in F04 (§7).
+Applicare `AGENTS.md` e le sezioni pertinenti di `docs/FORMS.md`. Questa specifica autorizza la revisione delle pagine Produzioni e Residenze, degli accessi contestuali e del contesto incorporato dei form. La revisione editoriale 1.1 conserva il funzionamento dei brief e la preferenza facoltativa dello studio già implementata in F04 (§7).
 
 Lavorare su `main`, dopo aver verificato branch e modifiche locali. Il branch `staging` e il Worker dei form pubblicato per il team restano il riferimento del collaudo corrente. Non eseguire commit, push, merge o deploy. Non modificare la landing pubblica, GitHub Pages, autenticazione, backoffice, Supabase, dipendenze o infrastruttura.
 
-## 2. Gerarchia degli ambiti e pagine necessarie
+## 2. Gerarchia e route canoniche
 
-La pagina indice resta `/services`, con etichetta di navigazione **Produzioni**. Presentare prima il percorso trasversale, poi sei ambiti nell'ordine seguente.
+La pagina indice resta `/services`, con etichetta **Produzioni**. Presenta per primo il percorso trasversale e poi i sei accordion nell'ordine indicato. Gli accessi diretti e le preselezioni di Contatti riutilizzano gli identificativi esistenti.
 
-| Posizione | Titolo pubblico | Form | Pagina |
-|---|---|---|---|
-| Introduzione dedicata | Sviluppo del progetto musicale | F01 | Dettaglio del percorso trasversale |
-| 1 | Produzione musicale | F04 | Dettaglio audio e produzione |
-| 2 | Residenze artistiche | F02 | Pagina canonica `/residencies` |
-| 3 | Produzione vinile | F03 | Dettaglio vinile |
-| 4 | Foto, video e live session | F05 | Dettaglio audiovisivo |
-| 5 | Distribuzione e pubblicazione | F06 | Dettaglio uscita discografica |
-| 6 | Eventi e progetti culturali | F07 | Dettaglio servizi per committenti |
-
-Studi e gear sono risorse trasversali, con accesso alla pagina `/studios`. Collaborazioni e Orientamento mantengono i loro percorsi in Contatti. Il calendario pubblico `/events` mantiene la propria funzione.
-
-### Regola sugli URL
-
-Prima di intervenire, individuare route, slug e CTA già esistenti dei sette ambiti. Riutilizzare le destinazioni già associate all'ambito corretto. Non rinominare URL per uniformare l'estetica e non creare due pagine identiche per Residenze.
-
-Solo dove manca una destinazione, usare questi percorsi di riserva:
-
-| Ambito | Nuovo percorso, solo se manca quello esistente |
-|---|---|
-| Sviluppo del progetto | `/services/project-development` |
-| Produzione musicale | `/services/music-production` |
-| Residenze | `/residencies` |
-| Vinile | `/services/vinyl` |
-| Audiovisivo | `/services/audiovisual-production` |
-| Distribuzione e pubblicazione | `/services/distribution` |
-| Eventi e progetti culturali | `/services/events-cultural-projects` |
-
-Riportare nel report le destinazioni effettive. Preservare i vecchi accessi all'ambito corretto, eventualmente con il meccanismo di alias già presente. Non mantenere collegamenti a contenuti fittizi eliminati.
-
-## 3. Pagina Produzioni: layout e testi
-
-### 3.1 Apertura
-
-- H1: **Produzioni**.
-- Testo: **Spazi, strumenti e competenze per dare forma alla tua musica. Dallo sviluppo del progetto alle singole lavorazioni, costruiamo insieme il percorso di cui hai bisogno.**
-- Ampio spazio fotografico, secondo §8. Nessun carosello o video automatico.
-
-### 3.2 Percorso trasversale
-
-Blocco editoriale riconoscibile, sopra gli accordion. Titolo: **Sviluppa il tuo progetto musicale.**
-
-Testo: **Ogni progetto ha un punto di partenza diverso. Raccontaci il tuo: possiamo costruire insieme un percorso che metta in relazione artisti, spazi, strumenti e competenze.**
-
-Azioni: `Scopri di più` verso il dettaglio F01; `Contattaci` verso Contatti con F01 selezionato. Nessuna promessa di contratto discografico, finanziamento o ingresso nel collettivo.
-
-### 3.3 Accordion degli ambiti
-
-H2: **Su cosa vuoi lavorare?**
-
-- Una colonna a tutta larghezza; titolo, sintesi e simbolo di apertura visibili anche da chiuso.
-- Tutti chiusi all'ingresso. Aperture indipendenti: si possono confrontare due ambiti senza chiusure automatiche.
-- Da aperto: descrizione estesa, tre voci di approfondimento, eventuale fotografia e le due CTA.
-- `Scopri di più` è la CTA primaria, `Contattaci` la secondaria. Le CTA sono link separati dal controllo di apertura; non annidare link dentro pulsanti.
-- Su mobile la fotografia segue il testo. Nessuno scorrimento orizzontale o selettore laterale.
-- L'apertura non cambia URL, non seleziona un form e non avvia raccolta dati.
-
-| Ambito | Sintesi visibile da chiuso | Testo da aperto | Tre voci |
-|---|---|---|---|
-| Produzione musicale | Dalla scrittura al master, individua le lavorazioni di cui hai bisogno. | Puoi partire da un'idea, da una demo o da registrazioni già realizzate. Il percorso può comprendere scrittura e arrangiamento, produzione, registrazione, editing, mix e mastering. | Scrittura e produzione; Registrazione ed editing; Mix e mastering |
-| Residenze artistiche | Un periodo di lavoro dedicato alla tua musica, negli spazi di Muziki Factory. | Obiettivi artistici, durata, spazi e supporto professionale definiscono la tua residenza. Il primo passo è raccontare il progetto e le risorse che ti servono. | Progetto e obiettivi; Spazi e strumentazione; Periodo e logistica |
-| Produzione vinile | Dai forma a un'edizione fisica del tuo progetto. | Audio, formato, tiratura, grafiche e confezione contribuiscono alla realizzazione del disco. Raccogliamo le tue esigenze per valutare insieme le possibilità produttive. | Audio per il vinile; Formato e tiratura; Grafiche e confezione |
-| Foto, video e live session | Immagini e riprese per raccontare la tua musica. | Videoclip, fotografia, live session e altri contenuti possono nascere da un'idea definita o da un concept da costruire insieme. La richiesta aiuta a mettere a fuoco obiettivi, formati e produzione. | Fotografia e videoclip; Live session; Contenuti e racconto |
-| Distribuzione e pubblicazione | Prepara i materiali e il percorso della tua uscita. | Partiamo dallo stato del progetto, dai materiali disponibili e dalle attività richieste per valutare distribuzione, preparazione dell'uscita e coordinamento delle competenze. | Materiali e metadati; Distribuzione; Preparazione dell'uscita |
-| Eventi e progetti culturali | Sviluppa un'iniziativa musicale o culturale con le competenze della rete. | Raccontaci formato, obiettivi, pubblico e stato di avanzamento. Valuteremo il contributo di Discografica Romana alla progettazione, alla produzione o a specifiche attività. | Progettazione; Programma e contenuti; Organizzazione e produzione |
-
-I testi sono copy di questa proposta di staging; le voci descrivono ambiti da discutere tramite i brief. Non trasformarle in pacchetti, prestazioni garantite o condizioni commerciali.
-
-### 3.4 Chiusura
-
-- Blocco **Gli spazi e le persone**, testo: **Ogni progetto può coinvolgere studi e competenze differenti. Conosci gli ambienti di Muziki Factory e le realtà con cui costruire il tuo percorso.** Link `Scopri gli studi` a `/studios`.
-- Blocco breve **Non sai da dove iniziare?**, testo: **Raccontaci la tua idea: possiamo aiutarti a individuare il percorso più adatto.** Link `Iniziamo a parlarne` a Contatti/F10.
-- Nessun form completo nella pagina indice: i form sono nei dettagli e in Contatti.
-
-## 4. Struttura delle pagine di dettaglio
-
-Usare una struttura condivisa con contenuti specifici. Evitare sette pagine visivamente identiche composte soltanto da card.
-
-1. Breadcrumb con ritorno a Produzioni; per Residenze preservare anche la sua posizione nella navigazione principale.
-2. Un solo H1 con la denominazione dell’ambito, seguito dall’introduzione e dalla CTA verso `#richiesta`. Titoli e descrizioni nella tabella seguente.
-3. Fotografia principale, quando disponibile.
-4. **Su cosa possiamo lavorare**: tre sezioni editoriali brevi, con le voci e i testi di §5.
-5. **Chi può seguire il progetto**: realtà e alternative pertinenti, secondo §6. Per Residenze aggiungere **Gli spazi della residenza**.
-6. Form pertinente, incorporato e già aperto nel percorso corretto, secondo §7. Una separazione visiva distingue il form dal contenuto editoriale.
-7. Dopo il form, lasciare spazio prima di **Altri ambiti da esplorare**. Collegamenti a uno o due ambiti affini; articoli, artisti o lavori soltanto se esistono contenuti reali pertinenti.
-
-| Pagina | H1 | Introduzione | CTA verso il form |
-|---|---|---|---|
-| Sviluppo del progetto | Sviluppo del progetto musicale | Ogni progetto ha un punto di partenza diverso. Raccontaci il tuo: possiamo costruire insieme un percorso che metta in relazione artisti, spazi, strumenti e competenze. | Raccontaci il tuo progetto |
-| Produzione musicale | Produzione musicale | Dalla prima idea all'ultima frequenza. Mettiamo in relazione spazi, strumenti e competenze per accompagnare la tua musica nelle diverse fasi della produzione. | Raccontaci il tuo progetto |
-| Residenze | Residenze artistiche | Un periodo di lavoro immersivo per sviluppare le tue idee, sperimentare e confrontarti con altri professionisti. Raccontaci il tuo progetto e costruiamo insieme la tua esperienza a Muziki Factory. | Organizza la tua residenza |
-| Vinile | Produzione vinile | Dal suono al supporto, ogni disco racconta una scelta artistica. Realizza il tuo vinile attraverso le competenze e le risorse della rete di Discografica Romana. | Configura il tuo vinile |
-| Audiovisivo | Foto, video e live session | Ogni progetto ha qualcosa da raccontare. Costruiamo immagini, contenuti e narrazioni visive attraverso l'incontro tra musica, fotografia e filmmaking. | Raccontaci la tua idea |
-| Distribuzione | Distribuzione e pubblicazione | Ogni uscita è l'inizio di un nuovo percorso. Dalla preparazione dei materiali alla pubblicazione, individuiamo insieme le risorse e le competenze necessarie per portare la tua musica al pubblico. | Prepara la tua uscita |
-| Eventi e progetti culturali | Eventi e progetti culturali | La musica prende vita attraverso gli incontri. Mettiamo in relazione artisti, professionisti, spazi e idee per sviluppare eventi e progetti culturali. | Progettiamo il tuo evento |
-
-Per i dettagli usare gli H1 della tabella, senza sovratitolo duplicato. Le introduzioni editoriali e le CTA provengono dalle schede di `FORMS.md`. Il form incorporato mostra in H2 il titolo del percorso in Contatti, seguito dalla sua introduzione.
-
-## 5. Contenuto delle sezioni di approfondimento
-
-Usare questi testi brevi senza ampliarli autonomamente con FAQ, promesse o esempi di lavori inventati.
-
-| Ambito | Sezione | Testo |
+| Ambito | Form | Route canonica |
 |---|---|---|
-| Sviluppo | Il punto di partenza | Un'idea, una demo, un insieme di registrazioni o un'uscita da preparare: partiamo dallo stato reale del progetto. |
-| Sviluppo | Le competenze da coinvolgere | Produzione, contenuti visivi, supporti fisici, pubblicazione e live possono entrare nello stesso percorso in funzione degli obiettivi. |
-| Sviluppo | Il primo confronto | Raccontaci cosa vuoi ottenere e quali aspetti vuoi sviluppare insieme. Il confronto serve a individuare attività e interlocutori. |
-| Musica | Scrittura, arrangiamento e produzione | Mettere a fuoco i brani, gli arrangiamenti e le scelte sonore, partendo dalle idee e dai materiali disponibili. |
-| Musica | Registrazione ed editing | Individuare gli spazi, le risorse e le lavorazioni utili alla registrazione o alla preparazione delle tracce già realizzate. |
-| Musica | Mix e mastering | Definire le lavorazioni di finalizzazione in base allo stato delle tracce e alle destinazioni previste per la musica. |
-| Residenze | Un periodo dedicato al progetto | La residenza può concentrarsi su scrittura, preproduzione, registrazione, sperimentazione o preparazione del live. |
-| Residenze | Spazi e risorse | Ambiente, strumentazione e supporto professionale si valutano in relazione agli obiettivi e alle persone coinvolte. |
-| Residenze | Durata e organizzazione | Periodo, durata, eventuali necessità di alloggio e sopralluogo fanno parte del brief iniziale. |
-| Vinile | Preparare l'audio | Lo stato dei master e le durate dei brani aiutano a valutare le esigenze tecniche dell'edizione. |
-| Vinile | Definire l'edizione | Formato, numero di dischi, tiratura e finitura descrivono il supporto che vorresti realizzare. |
-| Vinile | Grafiche e confezione | Materiali già pronti o da sviluppare, copertina e confezione completano il progetto del disco. |
-| Audiovisivo | Concept e obiettivi | Partiamo da un'idea già definita oppure dagli obiettivi da tradurre in un racconto visivo. |
-| Audiovisivo | Produzione e riprese | Tipologia di contenuto, location, partecipanti e risorse aiutano a definire il lavoro necessario. |
-| Audiovisivo | Formati e destinazioni | Le modalità di utilizzo dei contenuti orientano formati, versioni e materiali da preparare. |
-| Distribuzione | Materiali e stato del progetto | Audio, grafiche, metadati e situazione della pubblicazione costituiscono il punto di partenza. |
-| Distribuzione | Distribuzione e catalogo | Raccontaci se si tratta di una nuova uscita, una riedizione o un catalogo e quale supporto stai cercando. |
-| Distribuzione | Preparazione dell'uscita | Calendario, contenuti e competenze da coinvolgere si valutano insieme agli obiettivi della pubblicazione. |
-| Eventi | Obiettivi, formato e pubblico | Definiamo il contesto dell'iniziativa: a chi si rivolge, cosa vuole proporre e a che punto si trova. |
-| Eventi | Programma e risorse | Contenuti, artisti, spazi ed esigenze tecniche aiutano a individuare il contributo richiesto alla rete. |
-| Eventi | Organizzazione e produzione | Date, luogo, responsabilità già assegnate e budget disponibile orientano il confronto sul progetto. |
+| Sviluppo del progetto musicale | F01 | `/services/project-development` |
+| Produzione musicale | F04 | `/services/produzione-musicale` |
+| Residenze artistiche | F02 | `/residencies` |
+| Produzione vinile | F03 | `/services/vinile` |
+| Foto, video e live session | F05 | `/services/foto-video-live-session` |
+| Distribuzione e pubblicazione | F06 | `/services/distribuzione-uscita` |
+| Eventi e progetti culturali | F07 | `/services/eventi-progetti-culturali` |
 
-Mix e mastering restano sottosezioni di Produzione musicale in questa fase. Non creare automaticamente pagine per ogni lavorazione o per ogni elemento del gear. Reamp, Dolby Atmos, mastering su nastro, vinyl cut e merchandising rilevati nel sito Residenze entrano nel registro delle informazioni (§10); non diventano automaticamente nuove offerte nel sito principale.
+`/studios` raccoglie le risorse degli studi. `/about#chi-fa-parte-di-dr` porta alla directory, con ancore basate sugli slug condivisi. `/about#rete` porta alle realtà della rete. `/events` è la pagina degli appuntamenti e dell'archivio.
 
-## 6. Realtà, studi e alternative
+## 3. Indice Produzioni
 
-### 6.1 Modello dei contenuti
+### Apertura e percorso trasversale
 
-Distinguere quattro elementi: ambito del progetto, attività richiesta, realtà/professionista, spazio fisico. Il gear è associato a uno spazio o a una disponibilità documentata. Una realtà può partecipare a più attività; un'attività può coinvolgere più realtà.
+**Produzioni**
 
-Mantenere dati e associazioni in un catalogo locale tipizzato condiviso. Riutilizzare i modelli già presenti, senza un nuovo backend o un sistema astratto di gestione del catalogo. Non unificare automaticamente una realtà nominata con uno studio numerato.
+Spazi, strumenti e competenze per dare forma ai progetti musicali.
 
-### 6.2 Informazioni utilizzabili per il prototipo di Produzione musicale
+Discografica Romana mette in relazione artisti, studi e professionisti per sviluppare percorsi produttivi e realizzare singole lavorazioni.
 
-La referente ha indicato queste realtà come alternative per mix/mastering e ha fornito le differenze sotto riportate. La fonte è la conversazione di progetto; il team ne valuterà descrizione e presentazione nello staging.
+Ci rivolgiamo ad artisti, etichette, management e realtà culturali, costruendo collaborazioni a partire dalle esigenze di ciascun progetto.
 
-| Realtà | Testo della scheda | Fonte e limiti |
+**Sviluppa il tuo progetto musicale.**
+
+Ogni progetto ha un punto di partenza diverso.
+
+Che tu abbia un'idea da sviluppare, dei brani da registrare o un disco da pubblicare, possiamo individuare insieme le attività, gli spazi e le competenze necessari per realizzarlo.
+
+Un percorso costruito intorno alle tue esigenze, nel rispetto della tua identità artistica e delle collaborazioni che hai già avviato.
+
+`Scopri di più` apre il dettaglio F01. `Contattaci` apre `/contact?richiesta=progetto-musicale`.
+
+### Su cosa vuoi lavorare?
+
+Sei accordion in una colonna, chiusi all'ingresso e apribili indipendentemente. Da chiusi mostrano titolo e sintesi. Da aperti conservano le descrizioni estese già approvate, mostrano le possibilità produttive e le realtà coinvolgibili, e aggiungono foto, `Scopri di più` e `Contattaci`. Su mobile la foto segue il testo.
+
+| Ambito | Sintesi | Possibilità produttive | Realtà coinvolgibili |
+|---|---|---|---|
+| Produzione musicale | Dalla scrittura alla finalizzazione del suono. | Scrittura e arrangiamento. Produzione e sound design. Registrazione ed editing. Mix e mastering. | Enisslab, Bimbo Records, Quiet Chaos. |
+| Residenze artistiche | Tempo, spazio e risorse da dedicare al proprio progetto. | Scrittura e sperimentazione. Preproduzione e registrazione. Preparazione del live. Spazi e supporto professionale. | Muziki Factory e professionalità del collettivo. |
+| Produzione vinile | Dalla preparazione dell'audio alla realizzazione del disco. | Preparazione dei master. Formato e tiratura. Produzione fisica. Grafiche e confezione. | AFG Record Manufacturing e competenze complementari della rete. |
+| Foto, video e live session | Tradurre l'identità musicale in un racconto visivo. | Concept e regia. Fotografia e videoclip. Live session. Montaggio e post-produzione. | Replay Filmmaker e competenze audiovisive del collettivo. |
+| Distribuzione e pubblicazione | Preparare e accompagnare l'uscita di un progetto musicale. | Materiali e metadati. Distribuzione fisica e digitale. Pianificazione dell'uscita. Contenuti e comunicazione. | Space Cadets per la distribuzione fisica. Altre risorse si individuano in funzione del progetto. |
+| Eventi e progetti culturali | Creare occasioni di incontro attraverso la musica. | Progettazione culturale. Programmazione artistica. Produzione tecnica. Live e attività partecipative. | CTRL+Z e competenze tecniche, audiovisive e scenografiche del collettivo. |
+
+### Dopo gli accordion
+
+- **Un progetto, molte possibilità.** Le attività possono essere richieste singolarmente oppure combinate all'interno di un percorso produttivo più ampio. Partiamo dalle esigenze del progetto, individuando insieme le competenze e le risorse necessarie. CTA `Sviluppa il tuo progetto musicale` al dettaglio F01.
+- **Gli spazi e le persone** mantiene il testo già approvato. Link `Esplora gli studi` e `Chi fa parte di DR` verso Studi e la directory.
+- **Progetti realizzati** predispone due ingombri per la revisione interna.
+- **Non sai da dove iniziare?** conserva testo e CTA `Iniziamo a parlarne` verso Orientamento. I form completi si trovano nei dettagli e in Contatti.
+
+## 4. Template condiviso dei dettagli
+
+Ritorno a Produzioni, H1 dell'ambito, introduzione e CTA verso `#richiesta`, foto principale, attività, realtà e competenze, portfolio, form incorporato e altri ambiti da esplorare. Residenze aggiunge modalità, spazi e organizzazione del periodo di lavoro. Titoli e introduzioni dei form continuano a provenire dalla configurazione condivisa.
+
+| Dettaglio | Contenuto editoriale approvato | CTA verso il form |
 |---|---|---|
-| Quiet Chaos | Mix e mastering. | Indicazione della referente. Non aggiungere specializzazioni, gear o tariffe. |
-| Enisslab | Mix e mastering. Lavoro con sintetizzatori. | Indicazione della referente sul suo orientamento verso i synth. Non attribuire i synth del catalogo Studio 3 a Enisslab. |
-| Bimbo Records | Mix e mastering. In studio: banco analogico. | Indicazione della referente. Non dedurre marca, modello o corrispondenza con Studio 3. |
+| Sviluppo del progetto musicale | Tre esempi illustrativi di combinazioni: idee da sviluppare con residenza, arrangiamento e produzione; disco registrato con mix, mastering, vinile e distribuzione; uscita in preparazione con identità visiva, video e presentazione live. Link alle attività pertinenti. | Raccontaci il tuo progetto |
+| Produzione musicale | Scrittura e arrangiamento, preproduzione, produzione e sound design, registrazione, editing, mix, mastering. Tre studi con pari rilevanza, schede e preferenza F04. | Raccontaci il tuo progetto |
+| Residenze artistiche | Apertura «Una residenza è un tempo dedicato alla musica.» Spazio per sviluppare idee, sperimentare, confrontarsi, registrare e preparare il live. Modalità «Lavorare in autonomia» e «Lavorare insieme». Studio 1 senza booth, Studio 2 con booth, entrambi con backline a scelta. Studio 3 con regia SSL, registrazione e risorse analogiche. Periodo, strumentazione, supporto tecnico e artistico, alloggio e sopralluogo si discutono in funzione del progetto. Link a Studi, Muziki Factory e Produzione musicale. | Organizza la tua residenza |
+| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link ad AFG, Studi, Produzione musicale e Distribuzione e pubblicazione. | Configura il tuo vinile |
+| Foto, video e live session | Fotografia, videoclip, live session e contenuti editoriali. Portfolio predisposto per video e showreel. | Raccontaci la tua idea |
+| Distribuzione e pubblicazione | Materiali e metadati, distribuzione fisica e digitale, eventuali collaborazioni discografiche, contenuti e presentazione. | Prepara la tua uscita |
+| Eventi e progetti culturali | Progettazione, programmazione artistica, produzione tecnica, scenografia, documentazione e partecipazione. Link `Scopri gli eventi` verso `/events`. | Progettiamo il tuo evento |
 
-Titolo della sezione: **Chi può seguire il progetto**. Introduzione: **Più studi possono intervenire sullo stesso progetto con competenze, strumenti e modalità di lavoro differenti. Puoi indicare una preferenza oppure valutare insieme a noi le alternative.**
+Le singole lavorazioni e i percorsi integrati sono accessibili a chi lavora fuori dal collettivo e a prescindere da una residenza o da un accordo con MZK. Le realtà mantengono identità e autonomia. Gli esempi non costituiscono pacchetti, fasi obbligatorie o portfolio.
 
-Mostrare tre schede confrontabili, senza numeri di classifica o badge di qualità. Campi: nome, testo disponibile, eventuale foto verificata, link a una scheda esistente se correttamente associata e azione `Preferisco questo studio` (§7.3). Nessun prezzo in questa fase.
+## 5. Associazioni confermate
 
-L'assenza di una descrizione aggiuntiva non deve produrre testo fittizio o righe "da completare". È accettabile che la scheda Quiet Chaos sia più breve.
+`COLLECTIVE.md` resta il riferimento anagrafico. Il sito riusa i profili, le organizzazioni e le affiliazioni già condivisi con Home, Artisti e La discografica.
 
-### 6.3 Altri ambiti
+- **Bimbo Records** — Cristian Buccioli / Bimbo. Mix, mastering, banco analogico, risorse strumentali, lavorazioni su nastro e Dolby Atmos.
+- **Enisslab** — Giuseppe Tillieci / Neel. Produzione, post-produzione, mix, mastering e sintesi sonora. Il profilo artistico di Neel è raggiungibile da Produzione musicale.
+- **Quiet Chaos** — Nicholas Rutigliano (fondatore), Claudio Giordano e Michael Tonanzi (membri). Arrangiamento, sound design, sperimentazione, costruzione di progetti, mix e mastering.
+- **Residenze** — Muziki Factory ospita gli ambienti. La numerazione degli studi identifica gli spazi fisici.
+- **Vinile** — AFG Record Manufacturing produce il supporto fisico. Andrea Ferrari è fondatore di AFG. Micol Salomone ha competenze di visual design e grafica. Space Cadets opera nella distribuzione fisica.
+- **Audiovisivo** — Jacopo Mancini si occupa di regia, montaggio e filmmaking ed è fondatore di Replay Film Studio. Nicholas Rutigliano ha competenze di videomaking e suono. Replay Filmmaker resta la denominazione usata per la realtà audiovisiva della rete. Le due registrazioni restano distinte in attesa di conferma. I crediti di Memoriter seguono `EDITORIAL.md`.
+- **Uscite** — MZK è un'etichetta interna a DR, con propria identità e propri progetti. I profili di Quattordici, Nùma e i Numeri a Caso e Marco Russo documentano l'affiliazione confermata. Le collaborazioni discografiche si valutano singolarmente nel rispetto dei percorsi già avviati.
+- **Eventi** — CTRL+Z opera fra live, jam e scena romana. Michael Tonanzi è fondatore di CTRL+Z. Luca Giordano ha competenze di scenografia e macchinistica teatrale.
 
-- Vinile: AFG Record Manufacturing può essere indicata come realtà di riferimento della rete per la produzione vinile, come previsto in `FORMS.md`. Non attribuirle automaticamente grafiche, distribuzione o tutte le lavorazioni della pagina.
-- Residenze: Muziki Factory è il luogo che ospita gli spazi. Non presentarla come sinonimo di DR o come responsabile automatico di ogni attività.
-- Sviluppo, audiovisivo, distribuzione ed eventi: finché non ci sono associazioni nominative confermate, usare soltanto il testo **Il team di Discografica Romana individua con te le competenze da coinvolgere in base al progetto.** Non creare schede anonime, professionisti inventati o sezioni vuote.
-- Link ufficiali: usare soltanto quelli verificati e già presenti nel progetto. Non costruire URL a partire dai nomi delle realtà.
+Le competenze riportate per gli studi descrivono le realtà. I ruoli dei singoli e i crediti di una produzione richiedono un'associazione specifica.
 
-### 6.4 Spazi della residenza
+## 6. Possibilità di collaborazione
 
-Le seguenti descrizioni si basano sul configuratore consultato il 5 dicembre 2026:
+Per le residenze, il collettivo può contribuire secondo obiettivi e modalità condivisi. Per il vinile, si valutano lavorazioni audio con gli studi, grafica, distribuzione fisica e contributi di cartotecniche e tipografie. Per gli eventi, si individuano risorse tecniche, audiovisive e scenografiche quando pertinenti. Space Cadets riguarda la distribuzione fisica. Per quella digitale si individuano modalità e risorse in base all'uscita. MZK resta una possibile collaborazione discografica.
 
-- **Studio 1** — Residenza autonoma, senza booth, con backline a scelta.
-- **Studio 2** — Residenza autonoma, con booth e backline a scelta.
-- **Studio 3** — Regia SSL, registrazione e lavorazioni con risorse analogiche; il catalogo comprende pianoforte, Hammond, synth e outboard.
-
-Si possono presentare nella pagina Residenze come ambienti del configuratore. Non associarli alle schede esistenti di `/studios` quando la corrispondenza non è verificata; non sostituire le denominazioni esistenti con deduzioni. Il link generale `Scopri gli studi` resta valido.
-
-La differenza tra 5 giorni di accesso negli Studi 1/2 e 40 ore nello Studio 3 va documentata in vista dell'integrazione, senza introdurre ora selezioni, calcoli o regole di disponibilità nel form F02.
 
 ## 7. Form incorporati e preferenza dello studio
 
@@ -235,15 +154,23 @@ Questa sezione introduce un'aggiunta circoscritta a F04 per rendere utilizzabile
 
 Questa estensione supera soltanto l'assenza del campo nella versione 1.0 di F04. Non modifica gli altri nove brief e non impone la scelta di un fornitore.
 
-## 8. Immagini e contenuti reali
+## 8. Ingombri per la revisione interna e portfolio futuri
 
-Predisporre dati per fotografia principale (16:9), foto dell'attività (4:3), foto della realtà/studio (4:3), alt e credito facoltativo. Le proporzioni sono convenzioni di layout, non obblighi di ritaglio che eliminino contenuti rilevanti.
+Riutilizzare il componente fotografico di Home, con immagine sostituibile, testo alternativo, ritaglio configurabile e credito. Gli ingombri neutri di revisione non hanno didascalie editoriali o immagini stock, generate o scaricate.
 
-Usare soltanto asset reali già approvati e pertinenti. Una foto generale della factory non deve essere presentata come foto di uno studio specifico. Non scaricare automaticamente dal configuratore immagini di produttori o fotografie di strumenti: il sito distingue foto dello studio, del modello e dei componenti.
+| Posizione | Proporzione |
+|---|---|
+| Apertura dell'indice | 21:9 |
+| Percorso trasversale nell'indice, aperture dei dettagli | 16:9 |
+| Accordion aperti, spazi e persone, realtà operative e ambienti | 4:3 |
+| Quattro momenti del vinile | 4:3 |
+| Quattro ambiti audiovisivi | 16:9 |
+| Ritratti eventuali | 3:4 |
+| Portfolio | 16:9 per gli slot iniziali |
+| Form | Nessuna immagine |
 
-Se manca la fotografia principale, usare un'apertura tipografica compatta con il trattamento grafico esistente. Se manca una foto secondaria, omettere il relativo blocco e il suo spazio. Niente immagini rotte, sagome, didascalie "qui andrà una foto" o grandi riquadri vuoti.
+L'indice e ciascun dettaglio hanno due slot neutri iniziali. Il catalogo del portfolio può rappresentare titolo, artista o committente, attività, persone, realtà, crediti, immagine e approfondimento quando disponibile. Le edizioni possono avere caratteristiche specifiche. Video e showreel possono essere collegati a materiali confermati. Gli slot dell'anteprima interna sono disattivabili per la pubblicazione, così una sezione senza progetti completi può essere omessa. L'inserimento dei lavori richiede materiali, crediti e destinazioni approvati dal team.
 
-Gli slot restano disponibili nei dati per l'inserimento successivo dell'utente. Artisti, eventi, articoli, portfolio, crediti e testimonianze reali saranno aggiunti con i materiali forniti dal team. Le pagine modificate non devono inventarli per apparire complete.
 
 ## 9. Interesse e misurazione futura
 
@@ -296,41 +223,15 @@ Mantenere il progetto Residenze indipendente per questa fase. In un task success
 
 Non aggiungere ora una CTA inattiva `Configurazione avanzata`, un iframe, una copia del configuratore o il suo salvataggio con email.
 
-## 11. Ordine di implementazione e verifiche
+## 11. Verifiche e interventi rimandati
 
-### Intervento attuale
+- Verificare indice e sette route canoniche a 1440 e 390 px, anche da tastiera, con screenshot a pagina intera. Controllare aperture indipendenti, collegamenti, focus, scroll, overflow e preselezioni.
+- Eseguire `npm run check`, `npm run build`, `git diff --check` e la suite Contatti del sito completo. Verificare i form incorporati, le bozze, le protezioni di navigazione, la preferenza F04, il completamento, il reset e l'assenza di trasmissione o persistenza dei dati compilati.
+- Restano rimandati il configuratore avanzato, i prezzi, le disponibilità, le prenotazioni, l'integrazione reale dei form, la revisione di Studi e le pagine dedicate a singole lavorazioni, persone, gear o portfolio.
 
-1. Inventario circoscritto di route, dati Produzioni, componenti pagina e accessi ai form.
-2. Catalogo e pagina indice con testi di questa specifica.
-3. Template condiviso e sette pagine canoniche, riutilizzando quelle esistenti.
-4. Contesto incorporato dei form e preferenza facoltativa in F04.
-5. Dati delle realtà, spazi della residenza e slot fotografici; omissione dei contenuti mancanti secondo le regole sopra.
-6. Verifica delle navigazioni e delle regressioni dei form.
+## 12. Informazioni da validare con il team
 
-Non proseguire automaticamente con integrazione del configuratore, listini, nuove pagine gear o pubblicazione.
-
-### Criteri di completamento
-
-- `/services` ha gerarchia e sei accordion corretti; i sette approfondimenti sono raggiungibili anche con URL diretto.
-- Tutti i link `Contattaci` selezionano il form corrispondente; `Scopri di più` raggiunge il dettaglio corretto.
-- `/residencies` è l'unica pagina canonica delle residenze. `/events` mantiene calendario/archivio.
-- Ogni dettaglio contiene il form corrispondente senza iframe, duplicazioni o selettore delle dieci esigenze.
-- Le CTA di pagina mantengono la bozza e rispettano header, scroll e focus. La consultazione delle alternative non cancella le risposte.
-- F04 permette la preferenza facoltativa sia inline sia da Contatti; cambiarla non cambia form o attività e il riepilogo la riporta correttamente.
-- Nessun importo, disponibilità o associazione studio/realtà inventati; nessun avviso da wireframe; nessuna immagine rotta.
-- `npm run check`, `npm run build`, `git diff --check`; browser a circa 1440 e 390 px, anche da tastiera.
-- Aggiornare i test pertinenti: accordion e destinazioni, accessi diretti, CTA a form incorporato, conservazione bozza, preferenza F04, conclusione e reset. Eseguire la suite Contatti esistente se il motore condiviso viene modificato; non aumentare timeout o forzare clic per nascondere difetti UI.
-- Per i flussi toccati verificare che risposte e completamento restino in memoria, senza invii, storage o logging dei valori. Nessuna verifica su dispositivi fisici o screen reader può essere dichiarata se non effettuata.
-- Se il componente condiviso interessa il bundle dei form isolato, verificare anche la build di staging e il test locale pertinente. Nessun deploy.
-- Report in italiano: risultato, route effettive, file rilevanti, verifiche, dati ancora da validare e titolo/descrizione del commit in inglese. Descrivere il diff effettivo.
-
-## 12. Questioni da validare con il team
-
-- Corrispondenza tra ambienti numerati e realtà, responsabili o schede studio.
-- Descrizioni delle tre alternative di produzione musicale e altri servizi effettivamente svolti da ciascuna.
-- Collaboratori di audiovisivo, distribuzione, eventi e coordinamento dei progetti.
-- Condizioni e aggiornamento dei prezzi; modalità di confronto fra offerte equivalenti.
-- Materiali fotografici, diritti d'uso e associazione corretta agli ambienti.
-- Forma finale dell'integrazione avanzata con Marco.
-
-Questi punti restano documentati internamente. Non producono blocchi fittizi o messaggi "in costruzione" nell'interfaccia.
+- Materiali fotografici, diritti d'uso, ritagli e crediti. Progetti, edizioni, video e showreel da pubblicare.
+- Eventuale relazione fra Replay Film Studio e Replay Filmmaker. Denominazioni definitive di CTRL+Z e Quiet Chaos.
+- Corrispondenza fra ambienti numerati e realtà operative, responsabilità sui singoli lavori e risorse effettivamente disponibili.
+- Partner e modalità per la distribuzione digitale, condizioni commerciali e futura integrazione del configuratore con Marco.

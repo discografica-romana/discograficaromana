@@ -1527,9 +1527,11 @@ for (const width of [1440, 390]) {
     assert.deepEqual(await areas.evaluateAll((items) => items.map((item) => item.dataset.production)),
       productionRoutes.slice(1).map(([id]) => id));
     assert.equal(await page.locator('details[open]').count(), 0);
+    await areas.first().locator('.area-body [style*="aspect-ratio"]').waitFor({ state: 'hidden' });
     await areas.first().locator('summary').press('Enter');
     await areas.nth(1).locator('summary').press('Space');
     assert.equal(await page.locator('details[open]').count(), 2);
+    await areas.first().locator('.area-body [style*="aspect-ratio"]').waitFor({ state: 'visible' });
     assert.equal(new URL(page.url()).pathname, '/services');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
@@ -1546,6 +1548,9 @@ for (const width of [1440, 390]) {
       await open(page, route);
       const formTitle = page.locator('#contact-path-title');
       assert.deepEqual(await page.getByRole('heading', { level: 1 }).allTextContents(), [editorialTitle]);
+      assert.equal(await page.locator('.hero-photo [style*="aspect-ratio"]').count(), 1);
+      assert.equal(await page.locator('[aria-labelledby="production-portfolio"] [style*="aspect-ratio"]').count(), 2);
+      await absent(page.locator('#richiesta img, #richiesta [style*="aspect-ratio"]'));
       await absent(page.getByRole('heading', { name: 'Come iniziare', exact: true }));
       assert.equal(await formTitle.evaluate((element) => element.tagName), 'H2');
       const relatedHeading = page.getByRole('heading', { level: 2, name: 'Altri ambiti da esplorare' });
@@ -1571,6 +1576,30 @@ for (const width of [1440, 390]) {
     assert.equal((await page.request.get(new URL('/services/residencies', base).href)).status(), 404);
   }, width));
 }
+
+test('Produzioni link to existing collective profiles, artist pages and editorial routes', () => scenario(async (page) => {
+  const expectedLinks = [
+    ['/services', ['/about#chi-fa-parte-di-dr', '/studios']],
+    ['/services/project-development', ['/residencies', '/services/produzione-musicale', '/services/vinile', '/services/distribuzione-uscita', '/services/foto-video-live-session', '/services/eventi-progetti-culturali']],
+    ['/services/produzione-musicale', ['/studios', '/about#cristian-buccioli', '/about#neel', '/artists/neel', '/about#nicholas-rutigliano', '/about#claudio-giordano', '/about#michael-tonanzi']],
+    ['/residencies', ['/studios', '/services/produzione-musicale']],
+    ['/services/vinile', ['/about#andrea-ferrari', '/about#micol-salomone', '/about#rete']],
+    ['/services/foto-video-live-session', ['/about#jacopo-mancini', '/about#nicholas-rutigliano', '/about#rete']],
+    ['/services/distribuzione-uscita', ['/about#rete', '/artists/quattordici', '/artists/numa-e-i-numeri-a-caso', '/artists/marco-russo']],
+    ['/services/eventi-progetti-culturali', ['/events', '/about#michael-tonanzi', '/about#luca-giordano']]
+  ];
+  for (const [source, destinations] of expectedLinks) {
+    await open(page, source);
+    const links = await page.locator('main a[href]').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href')));
+    for (const destination of destinations) assert.ok(links.includes(destination), source + ' → ' + destination);
+  }
+  for (const destination of new Set(expectedLinks.flatMap(([, destinations]) => destinations))) {
+    const response = await page.request.get(new URL(destination, base).href);
+    assert.equal(response.status(), 200, destination);
+    const id = new URL(destination, base).hash.slice(1);
+    if (id) assert.ok((await response.text()).includes('id="' + id + '"'), destination);
+  }
+}));
 
 test('F04 embedded studio choice preserves errors and draft, completes locally and resets', () => scenario(async (page) => {
   const route = '/services/produzione-musicale';

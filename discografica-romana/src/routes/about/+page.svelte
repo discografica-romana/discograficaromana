@@ -67,11 +67,11 @@
     <div class="dr-actions"><a class="dr-button dr-button-outline" href="/services">Esplora le produzioni</a></div>
   </section>
 
-  <section class="dr-section dr-section-line">
+  <section id="chi-fa-parte-di-dr" class="dr-section dr-section-line">
     <SectionHeading title="Chi fa parte di DR" intro="Discografica Romana prende forma attraverso le persone e i progetti artistici che ne fanno parte. Musicisti, produttori, tecnici e professionisti condividono esperienze e competenze, mantenendo ciascuno la propria identità e autonomia." />
     <div class="dr-grid profiles">
       {#each collectiveProfiles as profile (profile.slug)}
-        <article>
+        <article id={profile.slug}>
           <HomeMedia image={profile.photo} ratio="3/4" />
           <h3>{profileTitle(profile)}</h3>
           <ProfileFacts {profile} showRelationship />

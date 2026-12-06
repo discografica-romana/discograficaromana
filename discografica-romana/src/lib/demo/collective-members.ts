@@ -1,4 +1,4 @@
-import { mzk, vinylManufacturer } from './places';
+import { ctrlZ, mzk, vinylManufacturer } from './places';
 import { bimboRecords, quietChaos } from '$lib/productions/studios';
 import type { CollectiveProfile } from './profiles';
 
@@ -25,7 +25,7 @@ export const collectiveMembers: readonly CollectiveProfile[] = [
     slug: 'michael-tonanzi', title: 'Michael Tonanzi', alias: 'Vong Drums',
     roles: ['drummer', 'percussionist', 'producer'], activities: ['Comunicazione DR'],
     organizations: [
-      { organization: { id: 'ctrl-z', title: 'CTRL+Z' }, role: 'founder' },
+      { organization: ctrlZ, role: 'founder' },
       { organization: quietChaos, role: 'member' }
     ],
     links: [{ label: 'Instagram', href: 'https://www.instagram.com/vong_drums/' }]

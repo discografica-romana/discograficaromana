@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Link } from './content';
 
-  let { title, intro, context, back }: { title: string; intro?: string; context?: string; back?: Link } = $props();
+  let { title, intro, introDetails = [], context, back }: {
+    title: string; intro?: string; introDetails?: readonly string[]; context?: string; back?: Link;
+  } = $props();
 </script>
 
 <svelte:head>
@@ -14,4 +16,9 @@
   {#if context}<p class="dr-kicker">{context}</p>{/if}
   <h1>{title}</h1>
   {#if intro}<p class="dr-intro-lead">{intro}</p>{/if}
+  {#if introDetails.length}
+    <div class="dr-prose">
+      {#each introDetails as paragraph (paragraph)}<p>{paragraph}</p>{/each}
+    </div>
+  {/if}
 </header>
