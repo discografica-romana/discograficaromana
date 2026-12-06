@@ -11,7 +11,7 @@
   ];
 </script>
 
-<PageIntro title="Artisti" intro="Percorsi continuativi, periodi in studio e collaborazioni di progetto. I profili di questa pagina sono dimostrativi." />
+<PageIntro title="Artisti" intro="Percorsi continuativi, periodi in studio e collaborazioni di progetto." />
 
 <div class="dr-wrap dr-page-body">
   <section>
@@ -31,7 +31,11 @@
           <h3>{group.title}</h3>
           <ul class="dr-resource-list">
             {#each group.artists as artist (artist.slug)}
-              <li><a href={'/artists/' + artist.slug}>{artist.title}</a><p>{artist.summary}</p></li>
+              <li>
+                <a href={'/artists/' + artist.slug}>{artist.title}</a>
+                {#if artist.demo}<p>Profilo dimostrativo</p>{/if}
+                {#if artist.summary}<p>{artist.summary}</p>{/if}
+              </li>
             {/each}
           </ul>
         </section>

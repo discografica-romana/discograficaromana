@@ -108,3 +108,15 @@ Non eseguire il commit. Attendi la revisione umana prima di iniziare fasi succes
 ## 10. Documenti di progetto
 
 `AGENTS.md` contiene regole trasversali, non il testo di ogni singolo task. Quando il team introduce documenti in `docs/`, usa quelli pertinenti all'intervento (roadmap, UX dei form, contenuti, architettura o rilascio). Non presupporre che tali documenti esistano già. Le specifiche di fase approvate e i nuovi vincoli espliciti del team sono il riferimento per i dettagli. Aggiorna la documentazione soltanto quando il task lo prevede; distingui sempre decisioni approvate, proposte e questioni aperte.
+
+## 11. Decision integrity and scope control
+
+Le decisioni strategiche, funzionali, editoriali e grafiche già approvate costituiscono vincoli di progetto.
+
+Gli esempi, i wireframe, i prototipi e i riferimenti visivi hanno valore esplorativo, salvo esplicita approvazione come specifiche definitive.
+
+Non interpretare un riferimento estetico come autorizzazione a modificare priorità commerciali, architettura informativa, contenuti, identità visiva o funzionalità.
+
+Quando una nuova proposta entra in conflitto con una decisione precedente, interrompere l'intervento interessato, evidenziare il conflitto e richiedere una decisione esplicita prima di procedere.
+
+Non prendere autonomamente decisioni strategiche o ampliare il perimetro dell'incarico.

@@ -4,18 +4,20 @@ type MusicStudio = {
   id: string;
   title: string;
   text: string;
+  overview: string;
   photo?: Photo;
   href?: string;
 };
 
-const studioCatalog = [
-  { id: 'quiet-chaos', title: 'Quiet Chaos', text: 'Mix e mastering.' },
-  { id: 'enisslab', title: 'Enisslab', text: 'Mix e mastering. Lavoro con sintetizzatori.' },
-  { id: 'bimbo-records', title: 'Bimbo Records', text: 'Mix e mastering. In studio: banco analogico.' }
+const [quietChaos, enisslab, bimboRecords] = [
+  { id: 'quiet-chaos', title: 'Quiet Chaos', text: 'Mix e mastering.', overview: 'Arrangiamento, sound design e sperimentazione musicale.' },
+  { id: 'enisslab', title: 'Enisslab', text: 'Mix e mastering. Lavoro con sintetizzatori.', overview: 'Produzione, post-produzione, mix e mastering.' },
+  { id: 'bimbo-records', title: 'Bimbo Records', text: 'Mix e mastering. In studio: banco analogico.', overview: 'Studio con banco analogico, pianoforte, Hammond, conversione su nastro e Dolby Atmos.' }
 ] as const satisfies readonly MusicStudio[];
 
-export type MusicStudioId = (typeof studioCatalog)[number]['id'];
-export const musicStudios: readonly (MusicStudio & { id: MusicStudioId })[] = studioCatalog;
+export type MusicStudioId = (typeof quietChaos | typeof enisslab | typeof bimboRecords)['id'];
+export const musicStudios: readonly (MusicStudio & { id: MusicStudioId })[] = [quietChaos, enisslab, bimboRecords];
+export const homeStudios = [enisslab, bimboRecords, quietChaos];
 
 export const residencySpaces: readonly { id: string; title: string; text: string; photo?: Photo }[] = [
   { id: 'studio-1', title: 'Studio 1', text: 'Residenza autonoma, senza booth, con backline a scelta.' },

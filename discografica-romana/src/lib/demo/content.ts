@@ -4,49 +4,42 @@ export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 export type Artist = {
   slug: string;
   title: string;
-  summary: string;
-  bio: string;
+  summary?: string;
+  bio?: string;
   relationship: 'Resident' | 'Ospite in residenza' | 'Collaborazione';
-  art: Artwork;
-  project: { title: string; text: string };
+  art?: Artwork;
+  project?: { title: string; text: string };
+  demo?: true;
   links?: Link[];
 };
 
 export const artists: Artist[] = [
   {
-    slug: 'resident-a', title: 'Resident A', summary: 'Scrittura elettronica, campionamento e sintesi.',
-    bio: 'Un progetto solista che trasforma registrazioni d’ambiente in brani elettronici.',
-    relationship: 'Resident', art: 'grooves',
-    project: { title: 'Mappe di ascolto', text: 'Un EP immaginario sviluppato a partire da tre registrazioni sul campo.' }
+    slug: 'quattordici', title: 'Quattordici', relationship: 'Resident',
+    links: [{ label: 'Sito ufficiale', href: 'https://quattordici.wtf/' }]
   },
   {
-    slug: 'resident-b', title: 'Resident B', summary: 'Canzone d’autore e arrangiamenti essenziali.',
-    bio: 'Un progetto che lavora sulla voce e su arrangiamenti costruiti in sala prove.',
-    relationship: 'Resident', art: 'signal',
-    project: { title: 'La stanza accanto', text: 'Un singolo d’esempio, dalla demo chitarra e voce alla presa definitiva.' }
+    slug: 'yuman', title: 'Yuman', relationship: 'Resident',
+    links: [{ label: 'Sito ufficiale', href: 'https://yumanmusic.com/it' }]
   },
   {
-    slug: 'resident-c', title: 'Resident C', summary: 'Improvvisazione, percussioni e presa diretta.',
-    bio: 'Un trio che usa le sessioni di registrazione per osservare come cambiano le improvvisazioni.',
-    relationship: 'Resident', art: 'grid',
-    project: { title: 'Sessione aperta', text: 'Una registrazione dal vivo in studio, con una selezione di take.' }
+    slug: 'numa-e-i-numeri-a-caso', title: 'Nùma e i Numeri a Caso', relationship: 'Resident',
+    links: [{ label: 'Sito ufficiale', href: 'https://www.numeriacaso.it/' }]
   },
   {
-    slug: 'resident-d', title: 'Resident D', summary: 'Produzione strumentale e texture ambient.',
-    bio: 'Un progetto di ricerca sul suono tra sintetizzatori e strumenti acustici trattati.',
-    relationship: 'Resident', art: 'rings',
-    project: { title: 'Luce indiretta', text: 'Un lavoro immaginario in cui ogni brano parte da una singola sorgente sonora.' }
+    slug: 'marco-russo', title: 'Marco Russo', relationship: 'Resident',
+    links: [{ label: 'Sito ufficiale', href: 'https://www.marcorussomusic.it/' }]
   },
   {
     slug: 'ospite-a', title: 'Ospite A', summary: 'Una residenza breve per trasformare appunti in demo.',
     bio: 'Un ospite immaginario arriva con bozze da riascoltare insieme e un obiettivo per la sessione.',
-    relationship: 'Ospite in residenza', art: 'rings',
+    relationship: 'Ospite in residenza', art: 'rings', demo: true,
     project: { title: 'Tre giorni in studio', text: 'Una residenza dimostrativa dedicata a due brani e alla documentazione del processo.' }
   },
   {
     slug: 'collaborazione-a', title: 'Collaborazione A', summary: 'Un incontro tra un progetto musicale e uno sguardo visivo.',
     bio: 'Un esempio di collaborazione puntuale tra un ensemble e un team video intorno a una ripresa dal vivo.',
-    relationship: 'Collaborazione', art: 'signal',
+    relationship: 'Collaborazione', art: 'signal', demo: true,
     project: { title: 'Una take, due camere', text: 'Un progetto immaginario pensato per raccontare un brano in presa diretta.' }
   }
 ];
@@ -83,7 +76,7 @@ export const articles: Article[] = [
       { title: 'Il primo ascolto', text: 'Nel racconto di esempio il gruppo arriva con tre versioni dello stesso brano. Si ascoltano insieme, prendendo nota dei punti in cui cambiano l’energia e il rapporto tra gli strumenti.' },
       { title: 'Le decisioni in comune', text: 'Il gruppo annota per ogni take cosa conservare, cosa riascoltare e cosa provare il giorno dopo. Le note rimangono a disposizione di tutte le persone coinvolte.' }
     ],
-    related: [{ label: 'La discografica', href: '/about' }, { label: 'Resident C', href: '/artists/resident-c' }]
+    related: [{ label: 'La discografica', href: '/about' }]
   },
   {
     slug: 'una-catena-per-la-voce', title: 'Una catena per la voce', summary: 'Microfono, preamplificatore e ascolto prima di premere Rec.',
@@ -101,7 +94,7 @@ export const articles: Article[] = [
       { title: 'Il progetto', text: 'In questa uscita dimostrativa Resident A raccoglie tre frammenti d’ambiente. Ogni traccia conserva un suono riconoscibile e gli costruisce intorno un arrangiamento diverso.' },
       { title: 'La scheda dell’uscita', text: 'Formato di esempio: EP digitale, tre brani. I materiali di ascolto e i crediti completi trovano spazio qui quando sono confermati.' }
     ],
-    related: [{ label: 'Resident A', href: '/artists/resident-a' }, { label: 'Preparazione dell’uscita', href: '/services/distribuzione-uscita' }]
+    related: [{ label: 'Preparazione dell’uscita', href: '/services/distribuzione-uscita' }]
   },
   {
     slug: 'tre-giorni-in-studio', title: 'Tre giorni in studio', summary: 'Un taccuino per passare da un’idea a due demo ascoltabili.',
@@ -113,7 +106,7 @@ export const articles: Article[] = [
     slug: 'arrangiare-per-sottrazione', title: 'Arrangiare per sottrazione', summary: 'Una conversazione immaginaria intorno alla scrittura di un brano.',
     category: 'Artisti', author, date: '2026-11-08', art: 'signal',
     sections: [{ title: 'Attorno alla voce', text: 'Il profilo dimostrativo di Resident B racconta come si decide quali elementi tenere in un arrangiamento, a partire dalle parole e dal ritmo del brano.' }],
-    related: [{ label: 'Resident B', href: '/artists/resident-b' }]
+    related: []
   },
   {
     slug: 'ascoltare-insieme', title: 'Ascoltare insieme', summary: 'Come potrebbe funzionare un ascolto aperto in sala.',

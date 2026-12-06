@@ -10,6 +10,15 @@ export const vinylManufacturer = {
   href: 'https://afgmediacompany.com/it/'
 };
 
+export const productionNetwork: { title: string; summary: string; href?: string }[] = [
+  { title: vinylManufacturer.title, summary: 'Produzione del vinile.', href: vinylManufacturer.href },
+  { title: 'Space Cadets', summary: 'Distribuzione fisica.' },
+  { title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' },
+  { title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' },
+  { title: 'Micol Salomone', summary: 'Web design, accessibilità e grafica.' },
+  { title: 'Rete di fornitori', summary: 'Home studio, cartotecniche, tipografie e spazi culturali.' }
+];
+
 export const network: { title: string; summary: string; href?: string }[] = [
   { title: 'Quiet Chaos', summary: 'Una delle realtà della rete di Discografica Romana.' },
   vinylManufacturer

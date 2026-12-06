@@ -609,8 +609,8 @@ textarea { min-height: 120px; resize: vertical; }
   .arrow-icon { width:20px; height:20px; }
 }
 
-/* enable smooth scrolling for anchor navigation */
-html {
+/* Public route transitions must not inherit a smooth scroll when focus moves to a form. */
+html:not(:has(.dr-main)) {
   scroll-behavior: smooth;
 }
 

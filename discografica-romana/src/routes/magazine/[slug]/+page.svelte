@@ -30,8 +30,10 @@
         {/each}
       </div>
     {/if}
-    <div class="dr-section-line dr-detail-links">
-      <RelatedLinks title="Nel sito" links={article.related} />
-    </div>
+    {#if article.related.length}
+      <div class="dr-section-line dr-detail-links">
+        <RelatedLinks title="Nel sito" links={article.related} />
+      </div>
+    {/if}
   </div>
 </div>
