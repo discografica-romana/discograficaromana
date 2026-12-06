@@ -20,7 +20,7 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Let the browser apply the fragment navigation before focusing the heading.
     requestAnimationFrame(() => {
-      const title = document.getElementById('contact-path-title') ?? document.getElementById('contact-confirm');
+      const title = document.getElementById('contact-path-title');
       void focusContact(title?.id ?? 'richiesta');
     });
   }

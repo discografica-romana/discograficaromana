@@ -27,7 +27,7 @@
 <header class="dr-header">
   <a class="dr-skip" href="#main-content">Vai al contenuto</a>
   <div class="dr-wrap dr-topbar">
-    <a class="dr-logo" href="/" aria-current={current('/')} onclick={() => { open = false; }}>
+    <a class="dr-logo" href="/" aria-current={current('/')}>
       <img src="/images/logo.png" width="136" height="34" alt="Discografica Romana · Home" />
     </a>
     <button class="dr-menu-toggle" type="button" bind:this={toggle} aria-expanded={open} aria-controls="site-menu" onclick={() => { open = !open; }}>
@@ -36,9 +36,9 @@
     </button>
     <nav id="site-menu" class="dr-menu" class:is-open={open} aria-label="Navigazione principale">
       {#each navigation as link (link.href)}
-        <a href={link.href} aria-current={current(link.href)} onclick={() => { open = false; }}>{link.label}</a>
+        <a href={link.href} aria-current={current(link.href)}>{link.label}</a>
       {/each}
-      <a class="dr-menu-contact" href={contactLink.href} aria-current={current(contactLink.href)} onclick={() => { open = false; }}>{contactLink.label}</a>
+      <a class="dr-menu-contact" href={contactLink.href} aria-current={current(contactLink.href)}>{contactLink.label}</a>
     </nav>
   </div>
 </header>

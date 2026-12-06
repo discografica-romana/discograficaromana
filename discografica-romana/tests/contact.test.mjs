@@ -33,8 +33,11 @@ const activity = (page, label) => page.getByRole('checkbox', { name: label, exac
 const selectorHeading = 'Che cosa vuoi realizzare?';
 const returnLabel = 'Torna alle esigenze';
 const returnPrompt = 'Vuoi tornare alla scelta delle esigenze?';
+const exitPrompt = 'Vuoi abbandonare la richiesta?';
+const continueDraft = 'Continua a compilare';
+const abandonDraft = 'Esci e abbandona le modifiche';
 const choice = (page, id) => page.locator('#contact-choice-' + id);
-const confirmation = (page) => page.locator('.contact-confirmation');
+const confirmation = (page) => page.getByRole('dialog');
 
 function travel(page, direction) {
   return page.evaluate((method) => new Promise((resolve, reject) => {
@@ -481,8 +484,8 @@ test('browser history and intercepted internal links preserve an active draft un
 
   const services = page.locator('.dr-menu a[href="/services"]');
   await services.click();
-  await heading(page, 'Vuoi uscire da questo percorso?');
-  await button(page, 'Continua la compilazione').click();
+  await heading(page, exitPrompt);
+  await button(page, continueDraft).click();
   await focusIs(services);
   assert.equal(await page.getByRole('radio', { name: "Ho un'altra richiesta" }).isChecked(), true);
 
@@ -515,8 +518,8 @@ test('browser history and intercepted internal links preserve an active draft un
   await heading(page, 'Raccontaci');
   await choose(page, "Ho un'altra richiesta");
   await services.click();
-  await heading(page, 'Vuoi uscire da questo percorso?');
-  await button(page, 'Esci dal percorso').click();
+  await heading(page, exitPrompt);
+  await button(page, abandonDraft).click();
   await heading(page, 'Produzioni');
 }));
 
@@ -1601,6 +1604,119 @@ test('Produzioni link to existing collective profiles, artist pages and editoria
   }
 }));
 
+for (const width of [1440, 390]) {
+  test(`Embedded draft exit stays modal at the header and preserves history at ${width}px`, () => scenario(async (page) => {
+    const route = '/services/produzione-musicale';
+    const musicUrl = new URL(route, base).href;
+    const artistUrl = new URL('/artists', base).href;
+    const servicesUrl = new URL('/services', base).href;
+    await open(page, '/services');
+    const area = page.locator('[data-production="produzione"]');
+    await area.locator('summary').press('Enter');
+    await area.getByRole('link', { name: 'Scopri di più' }).press('Enter');
+    await page.waitForURL(musicUrl);
+    await musicProject(page);
+    await next(page);
+    await next(page);
+    const error = page.locator('#contact-field-music-activities-error');
+    await error.waitFor();
+    const errorCopy = await error.textContent();
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    if (width === 390) await button(page, 'Menu').press('Enter');
+    const artistMenu = page.locator('#site-menu a[href="/artists"]');
+    await artistMenu.press('Enter');
+    const modal = page.getByRole('dialog', { name: exitPrompt });
+    await modal.waitFor();
+    await hasText(page, 'Hai iniziato a compilare il form. Se esci da questa pagina, le modifiche non verranno conservate.');
+    assert.equal(await modal.evaluate((dialog) => {
+      const { left, top, width, height } = dialog.getBoundingClientRect();
+      return dialog.matches(':modal') && !dialog.closest('#richiesta')
+        && Math.abs(left + width / 2 - innerWidth / 2) <= 1
+        && Math.abs(top + height / 2 - innerHeight / 2) <= 1;
+    }), true);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await focusIs(page.locator('#contact-confirm'));
+    await page.keyboard.press('Shift+Tab');
+    await focusIs(button(page, abandonDraft));
+    await page.keyboard.press('Tab');
+    await focusIs(button(page, continueDraft));
+    await page.keyboard.press('Shift+Tab');
+    await focusIs(button(page, abandonDraft));
+    await page.mouse.click(10, 10);
+    await modal.waitFor();
+    assert.equal(page.url(), musicUrl);
+    await page.keyboard.press('Escape');
+    await absent(modal);
+    await focusIs(artistMenu);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.equal(await error.textContent(), errorCopy);
+    await heading(page, 'La produzione');
+    if (width === 390) {
+      assert.equal(await button(page, 'Chiudi').getAttribute('aria-expanded'), 'true');
+      await button(page, 'Chiudi').click();
+    }
+
+    for (const href of ['/studios', '/artists/neel', '/services/vinile']) {
+      const link = page.locator('main a[href="' + href + '"]');
+      await link.press('Enter');
+      await modal.waitFor();
+      await button(page, continueDraft).press('Enter');
+      await focusIs(link);
+      assert.equal(page.url(), musicUrl);
+      assert.equal(await error.textContent(), errorCopy);
+    }
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    if (width === 390) await button(page, 'Menu').press('Enter');
+    await artistMenu.press('Enter');
+    await modal.waitFor();
+    await button(page, abandonDraft).press('Enter');
+    await page.waitForURL(artistUrl);
+    await absent(modal);
+    if (width === 390) assert.equal(await button(page, 'Menu').getAttribute('aria-expanded'), 'false');
+
+    await travel(page, 'back');
+    await page.waitForURL(musicUrl);
+    await heading(page, 'Conosciamoci');
+    assert.equal(await field(page, 'stage-name').count(), 0);
+    await button(page, 'Preferisco questo studio: Enisslab').press('Enter');
+    await travel(page, 'forward');
+    await modal.waitFor();
+    await page.waitForURL(musicUrl);
+    await page.keyboard.press('Escape');
+    await absent(modal);
+    assert.equal(await page.getByRole('radio', { name: 'Enisslab' }).isChecked(), true);
+    await travel(page, 'forward');
+    await modal.waitFor();
+    await button(page, abandonDraft).press('Enter');
+    await page.waitForURL(artistUrl);
+    await absent(modal);
+    await travel(page, 'back');
+    await page.waitForURL(musicUrl);
+    await heading(page, 'Conosciamoci');
+    assert.equal(await firstChecked(page, 'music-studio-preference').count(), 0);
+    await travel(page, 'back');
+    await page.waitForURL(servicesUrl);
+    await absent(modal);
+  }, width));
+}
+
+test('Reload uses native draft protection', () => scenario(async (page) => {
+  await open(page, orientation);
+  const answer = page.getByRole('radio', { name: "Ho un'altra richiesta", exact: true });
+  await answer.check();
+
+  const reloadPrompt = page.waitForEvent('dialog');
+  const reload = page.evaluate(() => { window.location.reload(); });
+  const reloadDialog = await reloadPrompt;
+  assert.equal(reloadDialog.type(), 'beforeunload');
+  await reloadDialog.dismiss();
+  await reload;
+  assert.equal(await answer.isChecked(), true);
+  await absent(confirmation(page));
+}));
+
 test('F04 embedded studio choice preserves errors and draft, completes locally and resets', () => scenario(async (page) => {
   const route = '/services/produzione-musicale';
   await open(page, '/services');
@@ -1637,12 +1753,12 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   assert.equal(new URL(page.url()).pathname, route);
   await travel(page, 'back');
   await focusIs(page.locator('#contact-confirm'));
-  await button(page, 'Continua la compilazione').press('Enter');
+  await button(page, continueDraft).press('Enter');
   assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), true);
   const related = page.getByRole('link', { name: 'Produzione vinile', exact: true });
   await related.press('Enter');
   await focusIs(page.locator('#contact-confirm'));
-  await button(page, 'Continua la compilazione').press('Enter');
+  await button(page, continueDraft).press('Enter');
   await focusIs(related);
   assert.equal(await checkbox(page, 'Non so ancora di quali interventi ho bisogno').isChecked(), true);
   await preference.getByRole('button').press('Enter');
@@ -1671,6 +1787,7 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   assert.equal(await completion.getByRole('link', { name: 'Torna alla home' }).getAttribute('href'), '/');
   await completion.getByRole('link', { name: "Invia un'altra richiesta" }).press('Enter');
   await selectorLayout(page);
+  await absent(confirmation(page));
   await choice(page, 'produzione').press('Enter');
   await heading(page, 'Conosciamoci');
   await absent(preference);

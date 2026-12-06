@@ -1,6 +1,6 @@
 <script lang="ts">
   import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
-  import { tick, untrack, type Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
   import { focusContact as focus } from './focus';
@@ -8,6 +8,7 @@
   import { contactPrefill, getPath } from './paths';
   import type { MusicStudioId } from '$lib/productions/studios';
   import Completion from './Completion.svelte';
+  import ExitDialog from './ExitDialog.svelte';
   import Wizard from './Wizard.svelte';
   import type { Answers } from './types';
   import './contact.css';
@@ -26,14 +27,29 @@
   let completionUrl: string | undefined;
   let path = $derived(getPath(selected));
 
-  type Exit = { title: string; action: string; run: () => void };
+  type ExitCopy = { title: string; message: string; action: string; continueLabel: string };
+  type Exit = ExitCopy & { run: () => void };
+  const internalCopy = {
+    message: 'Le informazioni specifiche di questo percorso potrebbero andare perse.',
+    continueLabel: 'Continua la compilazione'
+  };
   const returnPrompt = {
+    ...internalCopy,
     title: 'Vuoi tornare alla scelta delle esigenze?',
     action: 'Torna alle esigenze'
   };
+  const explorePrompt = {
+    ...internalCopy,
+    title: 'Vuoi esplorare questo percorso?',
+    action: 'Esplora questo percorso'
+  };
+  const exitPrompt = {
+    title: 'Vuoi abbandonare la richiesta?',
+    message: 'Hai iniziato a compilare il form. Se esci da questa pagina, le modifiche non verranno conservate.',
+    action: 'Esci e abbandona le modifiche',
+    continueLabel: 'Continua a compilare'
+  };
   let pending = $state.raw<Exit>();
-  let pendingFrom: HTMLElement | null = null;
-  let pendingScroll: number | undefined;
   let approvedUrl: string | undefined;
 
   function choiceIn(url: URL) {
@@ -51,30 +67,13 @@
     edited = true;
   }
 
-  function confirm(exit: Exit) {
-    pendingFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    pendingScroll = embedded ? window.scrollY : undefined;
-    pending = exit;
-    void focus('contact-confirm');
-  }
-
-  async function cancelExit() {
+  function cancelExit() {
     pending = undefined;
-    const target = pendingFrom;
-    const scroll = pendingScroll;
-    pendingFrom = null;
-    pendingScroll = undefined;
-    await tick();
-    target?.focus({ preventScroll: true });
-    if (scroll !== undefined) window.scrollTo({ top: scroll, behavior: 'instant' });
-    else target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   function acceptExit() {
     const exit = pending;
     pending = undefined;
-    pendingFrom = null;
-    pendingScroll = undefined;
     exit?.run();
   }
 
@@ -98,7 +97,7 @@
   function returnToChoices() {
     const url = chooserUrl();
     const run = () => go(url, true);
-    if (edited) confirm({ ...returnPrompt, run });
+    if (edited) pending = { ...returnPrompt, run };
     else run();
   }
 
@@ -122,11 +121,7 @@
 
   function explore(id: ChoiceId) {
     const url = new URL(contactHref(id), location.href);
-    confirm({
-      title: 'Vuoi esplorare questo percorso?',
-      action: 'Esplora questo percorso',
-      run: () => go(url, true)
-    });
+    pending = { ...explorePrompt, run: () => go(url, true) };
   }
 
   beforeNavigate((navigation) => {
@@ -137,7 +132,7 @@
     }
     if (!selected || !edited) return;
 
-    if (!target || (navigation.willUnload && !embedded)) {
+    if (!target) {
       // SvelteKit delegates document exits to the browser's native confirmation.
       if (navigation.type === 'leave') navigation.cancel();
       return;
@@ -151,11 +146,8 @@
 
     navigation.cancel();
     if (pending) return;
-    const copy = selecting && !destination ? returnPrompt : {
-      title: 'Vuoi uscire da questo percorso?',
-      action: 'Esci dal percorso'
-    };
-    confirm({
+    const copy = !embedded && selecting ? (destination ? explorePrompt : returnPrompt) : exitPrompt;
+    pending = {
       ...copy,
       run: () => {
         if (navigation.willUnload) {
@@ -168,7 +160,7 @@
           go(target.url, false);
         }
       }
-    });
+    };
   });
 
   afterNavigate(({ from, to, type }) => {
@@ -207,27 +199,14 @@
     <Completion onnewrequest={embedded ? undefined : startNewRequest} />
   {:else if path}
     <div class="contact-flow">
-      {#if pending}
-        <section class="contact-panel contact-confirmation" aria-labelledby="contact-confirm">
-          <h2 id="contact-confirm" tabindex="-1">{pending.title}</h2>
-          <p>Le informazioni specifiche di questo percorso potrebbero andare perse.</p>
-          <div class="dr-actions">
-            <button type="button" class="dr-button dr-button-primary" onclick={cancelExit}>Continua la compilazione</button>
-            <button type="button" class="dr-button dr-button-outline" onclick={acceptExit}>{pending.action}</button>
-          </div>
+      {#if !embedded}<button type="button" class="dr-text-link contact-link contact-return" onclick={returnToChoices}>
+        <span aria-hidden="true">←</span> Torna alle esigenze
+      </button>{/if}
+      {#key selected}
+        <section class="contact-panel" aria-labelledby="contact-path-title">
+          <Wizard {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
         </section>
-      {/if}
-
-      <div hidden={Boolean(pending)}>
-        {#if !embedded}<button type="button" class="dr-text-link contact-link contact-return" onclick={() => returnToChoices()}>
-          <span aria-hidden="true">←</span> Torna alle esigenze
-        </button>{/if}
-        {#key selected}
-          <section class="contact-panel" aria-labelledby="contact-path-title">
-            <Wizard {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
-          </section>
-        {/key}
-      </div>
+      {/key}
     </div>
   {:else if !embedded}
     <nav class="contact-selector" aria-labelledby="contact-selector-title">
@@ -249,3 +228,8 @@
     </nav>
   {/if}
 </div>
+
+{#if pending}
+  <ExitDialog title={pending.title} message={pending.message} action={pending.action}
+    continueLabel={pending.continueLabel} oncancel={cancelExit} onaccept={acceptExit} />
+{/if}

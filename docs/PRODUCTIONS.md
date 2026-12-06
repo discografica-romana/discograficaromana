@@ -132,7 +132,7 @@ Per le residenze, il collettivo può contribuire secondo obiettivi e modalità c
 
 - `Torna alle esigenze` resta invariato in Contatti e non compare nel form incorporato. È una differenza del contenitore, non un nuovo percorso.
 - `Indietro`, `Continua`, modifica dal riepilogo e conferme di abbandono mantengono il comportamento comune. Scorrere la pagina o aprire una sezione informativa non abbandona né resetta la bozza.
-- Navigare verso altre pagine, comprese le schede degli studi, applica la protezione delle bozze già prevista. Annullando si conserva il punto di compilazione.
+- Navigare verso altre pagine, comprese Studi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
 - Al completamento simulato, la sola area del form mostra la conclusione condivisa. Il resto della pagina rimane consultabile; non spostare l'utente su una route diversa automaticamente.
 - Conservare i testi finali approvati: `Richiesta inviata.`, ringraziamento e prossimi passi; `Torna alla home` va a `/`; `Invia un'altra richiesta` va a `/contact` senza preselezione. Entrambe le azioni azzerano la richiesta conclusa. Non creare una nuova semantica del secondo pulsante per il contesto incorporato.
 - Nessun invio, persistenza, upload, email o analytics. Nessuna notice dimostrativa nell'interfaccia. Restano valide le condizioni dello staging privato stabilite in `AGENTS.md`.
