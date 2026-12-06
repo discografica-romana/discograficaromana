@@ -2,7 +2,7 @@
   import '../App.css';
   import './layout.css';
   import { page } from '$app/state';
-  import favicon from '$lib/assets/favicon.svg';
+  import favicon from '$lib/assets/favicon.png';
   import Navbar from '$lib/Navbar.svelte';
   import Footer from '$lib/Footer.svelte';
 
@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href={favicon} />
+  <link rel="icon" type="image/png" href={favicon} />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;700&display=swap" />
 </svelte:head>
 
