@@ -9,9 +9,10 @@ const config = {
 		env: { publicPrefix: 'STAGING_PUBLIC_' },
 		files: {
 			appTemplate: '../app.html',
+			assets: '.input/static',
 			hooks: { server: 'hooks.server' },
 			lib: '../lib',
-			routes: 'routes'
+			routes: '.input/routes'
 		}
 	}
 };

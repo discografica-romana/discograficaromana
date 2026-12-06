@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "build:staging": "cd src/staging && vite build",
+    "build:staging": "cd src/staging && node prepare.mjs && vite build",
     "staging:dev": "cd src/staging && wrangler dev --local --ip 127.0.0.1 --port 8787",
     "staging:dry-run": "cd src/staging && wrangler deploy --dry-run",
     "preview": "vite preview",
