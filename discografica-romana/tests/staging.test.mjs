@@ -21,7 +21,8 @@ const publicRoutes = new Set([
   ...['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman', 'ospite-a', 'collaborazione-a']
     .map((slug) => '/artists/' + slug),
   ...['memoriter', 'artisti-resident', 'residenze', 'dentro-gli-spazi'].map((slug) => '/magazine/' + slug),
-  '/events/ctrl-z-tempo-sotterraneo-ritmo-umano', '/events/punto-critico-quattordici-castelletto-art-fest'
+  '/events/ctrl-z-tempo-sotterraneo-ritmo-umano', '/events/punto-critico-quattordici-castelletto-art-fest',
+  '/events/discografica-romana', '/events/arrakis'
 ]);
 
 const request = (path, options) => fetch(new URL(path, base), { redirect: 'manual', ...options });

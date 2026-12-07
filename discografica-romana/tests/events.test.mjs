@@ -6,6 +6,8 @@ import { eventStatus, formatEventTime, groupEvents } from '../src/lib/events/sch
 const base = process.env.EVENTS_TEST_URL ?? 'http://127.0.0.1:8787';
 const recent = '/events/punto-critico-quattordici-castelletto-art-fest';
 const older = '/events/ctrl-z-tempo-sotterraneo-ritmo-umano';
+const arrakis = '/events/arrakis';
+const discografica = '/events/discografica-romana';
 const reference = Date.parse('2026-12-07T12:00:00+01:00');
 
 test('Ordine, pubblicazione e filtri multipli con una data di riferimento controllata', () => {
@@ -65,8 +67,8 @@ for (const width of [1440, 390]) {
       const all = filters.getByRole('button', { name: 'Tutti', exact: true });
       await filters.locator('button:enabled').first().waitFor();
       assert.deepEqual(await filters.getByRole('button').allTextContents(), ['Tutti', 'Discografica Romana', 'AFG', 'Enisslab', 'CTRL-Z']);
-      assert.deepEqual(await hrefs(cards.getByRole('link')), [recent, older]);
-      assert.deepEqual(await cards.locator('time').allTextContents(), ['8 novembre 2026', '14 novembre 2025']);
+      assert.deepEqual(await hrefs(cards.getByRole('link')), [recent, arrakis, older, discografica]);
+      assert.deepEqual(await cards.locator('time').allTextContents(), ['8 novembre 2026', '18 ottobre 2026', '14 novembre 2025', '7 giugno 2025']);
       const cardTitle = await cards.first().getByRole('heading').boundingBox();
       const cardCover = await cards.first().locator('.event-cover').boundingBox();
       if (width === 390) assert.ok(cardTitle.y + cardTitle.height < cardCover.y);
@@ -77,20 +79,17 @@ for (const width of [1440, 390]) {
         await filter.press('Space');
         await assertFocus(filter);
         assert.equal(await filter.getAttribute('aria-pressed'), 'true');
-        await main.getByRole('status').getByText('Nessun evento pubblicato per questa realtà.').waitFor();
-        assert.equal(await cards.count(), 0);
+        assert.deepEqual(await hrefs(cards.getByRole('link')), {
+          'Discografica Romana': [discografica], AFG: [arrakis, discografica], Enisslab: [arrakis]
+        }[name]);
       }
       await page.keyboard.press('Tab');
       const ctrlZ = filters.getByRole('button', { name: 'CTRL-Z' });
       await assertFocus(ctrlZ);
-      await page.keyboard.press('Tab');
-      const reset = main.getByRole('button', { name: 'Mostra tutti' });
-      await assertFocus(reset);
-      await page.keyboard.press('Enter');
-      await assertFocus(all);
-      assert.equal(await all.getAttribute('aria-pressed'), 'true');
       await ctrlZ.press('Enter');
       assert.deepEqual(await hrefs(cards.getByRole('link')), [recent, older]);
+      await all.press('Enter');
+      await assertFocus(all);
 
       for (const [path, title, sourceLabel, source, times, credit] of [
         [recent, 'Punto Critico — Quattordici al Castelletto Art Fest', 'Programma ufficiale',
@@ -126,11 +125,28 @@ for (const width of [1440, 390]) {
         assert.equal(await main.getByRole('link', { name: 'Parliamone' }).getAttribute('href'), '/contact?richiesta=evento');
       }
 
+      for (const [path, title, dates, ratios, relatedLinks] of [
+        [arrakis, 'Arrakis', ['18 ottobre 2026', '18:00', '22:00'], ['4 / 5', '16 / 9', '4 / 3', '4 / 3'],
+          ['/studios#afg', '/studios#studi-di-produzione', '/artists/neel', '/about#andrea-ferrari', '/services/vinile']],
+        [discografica, 'Discografica Romana', ['7 giugno 2025', '15:00', '24:00'], ['4 / 5', '4 / 3', '4 / 3'],
+          ['/about', '/studios', '/services/produzione-musicale', '/services/vinile']]
+      ]) {
+        assert.equal((await page.goto(new URL(path, base).href)).status(), 200);
+        assert.equal((await page.reload()).status(), 200);
+        await main.getByRole('heading', { name: title, exact: true }).waitFor();
+        assert.deepEqual(await main.locator('time').allTextContents(), dates);
+        assert.deepEqual(await main.locator('.placeholder').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).aspectRatio)), ratios);
+        const links = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Nel sito', exact: true }) });
+        assert.deepEqual(await hrefs(links.getByRole('link')), relatedLinks);
+        assert.equal(await main.getByRole('link', { name: /Biglietti|Prenota/ }).count(), 0);
+        await noOverflow();
+      }
+
       await main.getByRole('link', { name: 'Parliamone' }).press('Enter');
       await page.waitForURL(new URL('/contact?richiesta=evento', base).href);
       await main.getByRole('heading', { name: 'Creiamo occasioni per incontrarci.' }).waitFor();
       assert.equal((await page.goto(base)).status(), 200);
-      assert.deepEqual(await hrefs(main.locator('a[href^="/events/"]')), [recent, older]);
+      assert.deepEqual(await hrefs(main.locator('a[href^="/events/"]')), [recent, arrakis]);
       assert.deepEqual(errors, []);
     } finally {
       await page.close();

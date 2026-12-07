@@ -40,7 +40,7 @@
             <div>
               <dt>Orario</dt>
               <dd>
-                <time datetime={event.date.start}>{formatEventTime(event.date.start)}</time>{#if event.date.end}–<time datetime={event.date.end}>{formatEventTime(event.date.end)}</time>{/if}
+                <time datetime={event.date.start}>{formatEventTime(event.date.start)}</time>{#if event.date.end}–<time datetime={event.date.end}>{event.closesAtMidnight ? '24:00' : formatEventTime(event.date.end)}</time>{/if}
               </dd>
             </div>
           {/if}
@@ -49,7 +49,7 @@
           <dt>Luogo</dt>
           <dd>{event.venue.name}<br />{#if event.venue.address}{event.venue.address}, {/if}{event.venue.city}</dd>
         </div>
-        {#if event.admission}<div><dt>Ingresso</dt><dd>{event.admission}</dd></div>{/if}
+        {#if event.admission}<div><dt>{event.admissionLabel ?? 'Ingresso'}</dt><dd>{event.admission}</dd></div>{/if}
       </dl>
       {#if officialLink}
         <div class="dr-actions"><a class="dr-button dr-button-outline" href={officialLink.href}>{officialLink.label}</a></div>
@@ -64,9 +64,21 @@
     <h2>Presentazione</h2>
     <p>{event.summary}</p>
   </section>
-  {#if event.participants.length}
+  {#each event.presentation ?? [] as block (block.title)}
+    <section class="dr-section dr-section-line dr-prose">
+      <h2>{block.title}</h2>
+      <p>{block.text}</p>
+    </section>
+  {/each}
+  {#if event.participants.length || event.programme?.length}
     <section class="dr-section dr-section-line">
       <h2>Programma e partecipanti</h2>
+      {#if event.programme?.length}
+        <ul class="dr-bullets dr-spaced">
+          {#each event.programme as item (item)}<li>{item}</li>{/each}
+        </ul>
+      {/if}
+      {#if event.participants.length}
       <dl class="dr-event-facts">
         {#each event.participants as participant (participant.name)}
           <div>
@@ -78,6 +90,7 @@
           </div>
         {/each}
       </dl>
+      {/if}
     </section>
   {/if}
   {#if event.credits.length}
@@ -95,8 +108,8 @@
       <h2>Documentazione</h2>
       {#if event.documentation?.photos?.length}
         <div class="dr-grid dr-grid-two dr-spaced">
-          {#each event.documentation.photos as photo (photo.image.src)}
-            <EventCover media={photo} />
+          {#each event.documentation.photos as photo}
+            <div class:panoramic={photo.ratio === '16/9'}><EventCover media={photo} /></div>
           {/each}
         </div>
       {/if}
@@ -109,6 +122,9 @@
         </ul>
       {/if}
     </section>
+  {/if}
+  {#if event.links?.length}
+    <div class="dr-section dr-section-line"><RelatedLinks title="Nel sito" links={event.links} /></div>
   {/if}
   {#if related.length || (event.source && event.source.href !== officialLink?.href)}
     <div class="dr-section dr-section-line">
@@ -127,6 +143,7 @@
   .opening-copy { min-width: 0; }
   h1 { margin-block: .45rem .8rem; font-size: clamp(2.3rem, 5.6vw, 4.9rem); overflow-wrap: anywhere; }
   .opening-cover { width: 100%; max-width: 34rem; }
+  .panoramic { grid-column: 1 / -1; }
 
   @media (min-width: 48rem) {
     .opening-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }

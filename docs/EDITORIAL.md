@@ -40,8 +40,10 @@ L'indice usa le realtà coinvolte come filtro. La stessa scheda può comparire s
 | --- | --- |
 | Ctrl+Z — Tempo sotterraneo, Ritmo Umano | [Scheda originale su Resident Advisor](https://ra.co/events/2301863). Le 02:30 sono state registrate il 15 novembre 2025, giorno successivo, a partire dall'intervallo notturno 21:30–02:30 pubblicato per il 14 novembre. L'importo del contributo agli artisti e gli orari dei singoli interventi non sono specificati. La fonte mostra una locandina. Per inserirla nello staging servono il file approvato e la conferma dei diritti d'uso. |
 | Punto Critico — Quattordici al Castelletto Art Fest | [Programma ufficiale di Culture Roma](https://culture.roma.it/appuntamento/appuntamenti-del-8-novembre/). Le 21:00 sono l'orario della performance. La durata della performance e una locandina dedicata non sono disponibili nei materiali approvati. |
+| Discografica Romana | [Articolo di presentazione di SMstrumentimusicali](https://www.smstrumentimusicali.it/news-discografica-romana-2025/), pubblicato prima dell'appuntamento del 7 giugno 2025. Le 24:00 corrispondono alla mezzanotte dell'8 giugno in Europe/Rome. Da acquisire la locandina e due fotografie autorizzate con relativi crediti. |
+| Arrakis | Dati e anno forniti dal team. L'appuntamento del 18 ottobre 2026 è confermato in archivio. Restano da confermare eventuali fonti esterne e da acquisire locandina, fotografia panoramica e due fotografie con relativi crediti e diritti d'uso. |
 
-Per entrambe le schede restano da acquisire eventuali fotografie, video, crediti dei materiali e articoli Magazine approvati. Il [profilo Instagram ufficiale di CTRL+Z](https://www.instagram.com/control_zetaa/) è stato fornito dal team. I dati dei due appuntamenti provengono dalle fonti sopra indicate.
+Per le due schede CTRL-Z restano da acquisire eventuali fotografie, video, crediti dei materiali e articoli Magazine approvati. Il [profilo Instagram ufficiale di CTRL+Z](https://www.instagram.com/control_zetaa/) è stato fornito dal team. I dati dei due appuntamenti CTRL-Z provengono dalle fonti sopra indicate.
 
 Gli URL dimostrativi precedenti `/events/ascolti-in-sala` e `/events/studio-aperto` reindirizzano all'indice Eventi.
 

@@ -14,7 +14,7 @@ export type NetworkId = (typeof networks)[number]['id'];
 
 export type EventMedia =
   | { kind: 'poster'; image?: HomeImage }
-  | { kind: 'photo'; image: HomeImage; ratio: '4/3' | '16/9' };
+  | { kind: 'photo'; image?: HomeImage; ratio: '4/3' | '16/9' };
 
 type EventInstant = `${string}T${string}${'+' | '-'}${string}:${string}` | `${string}T${string}Z`;
 export type EventDate = { day: string } & (
@@ -27,15 +27,20 @@ type EventEntry = {
   title: string;
   editorialStatus: 'draft' | 'published';
   date?: EventDate;
+  closesAtMidnight?: true;
   networks: readonly NetworkId[];
-  type: 'Live' | 'Performance' | 'Incontro' | 'DJ set';
+  type: 'Live' | 'Performance' | 'Incontro' | 'DJ set' | 'Installazione site-specific, performance sonora';
   venue: { name: string; city: string; address?: string };
   summary: string;
   admission?: string;
+  admissionLabel?: string;
   cover?: EventMedia;
   participants: readonly { name: string; role: string; href?: string }[];
   credits: readonly { role: string; name: string }[];
-  source?: Link & { label: 'Scheda originale' | 'Programma ufficiale' };
+  source?: Link & { label: 'Scheda originale' | 'Programma ufficiale' | 'Articolo di presentazione' };
+  programme?: readonly string[];
+  presentation?: readonly { title: string; text: string }[];
+  links?: Link[];
   upcomingLink?: Link & { label: 'Biglietti' | 'Prenota' | 'Informazioni' };
   documentation?: {
     photos?: readonly Extract<EventMedia, { kind: 'photo' }>[];
@@ -81,6 +86,65 @@ const catalog: readonly EventEntry[] = [
     ],
     credits: [{ role: 'Cura del festival', name: 'PROTEO ETS' }],
     source: { label: 'Programma ufficiale', href: 'https://culture.roma.it/appuntamento/appuntamenti-del-8-novembre/' }
+  },
+  {
+    slug: 'discografica-romana',
+    title: 'Discografica Romana',
+    editorialStatus: 'published',
+    date: { day: '2025-06-07', start: '2025-06-07T15:00:00+02:00', end: '2025-06-08T00:00:00+02:00' },
+    closesAtMidnight: true,
+    networks: ['discografica-romana', vinylManufacturer.id],
+    type: 'Live',
+    venue: { name: 'Muziki Factory', city: 'Formello (RM)', address: 'Via di Santa Cornelia 11' },
+    summary: "Una giornata dedicata alla musica elettronica, alla ricerca sonora e all'incontro tra artisti, tecnici e produttori, in collaborazione con Roma Modulare.",
+    admission: '10 €',
+    admissionLabel: 'Ingresso originario',
+    participants: [],
+    programme: [
+      'Esposizione di strumenti analogici e digitali.',
+      'Workshop e laboratori con artisti e professionisti.',
+      'Live set modulari.',
+      'Installazioni sonore.',
+      'Presentazione della pressa per vinili AFG.',
+      'Electronic Jam conclusiva.'
+    ],
+    credits: [{ role: 'Collaborazione', name: 'Roma Modulare' }],
+    source: { label: 'Articolo di presentazione', href: 'https://www.smstrumentimusicali.it/news-discografica-romana-2025/' },
+    links: [
+      { label: 'La discografica', href: '/about' },
+      { label: 'Spazi', href: '/studios' },
+      { label: 'Produzione musicale', href: '/services/produzione-musicale' },
+      { label: 'Produzione vinile', href: '/services/vinile' }
+    ],
+    documentation: { photos: [{ kind: 'photo', ratio: '4/3' }, { kind: 'photo', ratio: '4/3' }] }
+  },
+  {
+    slug: 'arrakis',
+    title: 'Arrakis',
+    editorialStatus: 'published',
+    date: { day: '2026-10-18', start: '2026-10-18T18:00:00+02:00', end: '2026-10-18T22:00:00+02:00' },
+    networks: [vinylManufacturer.id, enisslab.id],
+    type: 'Installazione site-specific, performance sonora',
+    venue: { name: vinylManufacturer.title, city: 'Formello (RM)', address: 'Via di Santa Cornelia 11' },
+    summary: 'Arrakis mette in relazione architettura, suono e produzione industriale attraverso un intervento audiovisivo negli spazi di AFG Record Manufacturing.',
+    presentation: [
+      { title: "L'installazione", text: "Il collettivo Sbagliato rielabora il portico della Moschea di Roma progettato da Paolo Portoghesi, trasformando le superfici della fabbrica attraverso un'installazione site-specific." },
+      { title: 'Il suono della produzione', text: 'Giuseppe Tillieci e Andrea Ferrari costruiscono una composizione sonora a partire dal ritmo meccanico della pressa per vinili. Il materiale sonoro viene trasformato e inciso su disco durante l’evento.' },
+      { title: 'Dentro la filiera del vinile', text: "L'apertura degli ambienti produttivi permette al pubblico di conoscere le diverse fasi della realizzazione del vinile, dal mastering all'incisione e allo stampaggio." }
+    ],
+    participants: [],
+    credits: [
+      { role: 'Installazione visiva', name: 'collettivo Sbagliato' },
+      { role: 'Composizione sonora', name: 'Giuseppe Tillieci e Andrea Ferrari' }
+    ],
+    links: [
+      { label: 'AFG', href: '/studios#afg' },
+      { label: 'Enisslab', href: '/studios#studi-di-produzione' },
+      { label: 'Neel', href: '/artists/neel' },
+      { label: 'Andrea Ferrari', href: '/about#andrea-ferrari' },
+      { label: 'Produzione vinile', href: '/services/vinile' }
+    ],
+    documentation: { photos: [{ kind: 'photo', ratio: '16/9' }, { kind: 'photo', ratio: '4/3' }, { kind: 'photo', ratio: '4/3' }] }
   }
 ];
 
