@@ -16,13 +16,22 @@ const productionRoutes = [
   '/services/vinile', '/services/foto-video-live-session', '/services/distribuzione-uscita',
   '/services/eventi-progetti-culturali'
 ];
+const magazineDetails = ['memoriter', 'artisti-resident', 'residenze', 'dentro-gli-spazi'];
+const eventDetails = [
+  'ctrl-z-tempo-sotterraneo-ritmo-umano', 'punto-critico-quattordici-castelletto-art-fest',
+  'discografica-romana', 'arrakis'
+];
+const retiredDetails = {
+  '/magazine': ['diario-di-una-sessione', 'una-catena-per-la-voce', 'mappe-di-ascolto',
+    'tre-giorni-in-studio', 'arrangiare-per-sottrazione', 'ascoltare-insieme'],
+  '/events': ['ascolti-in-sala', 'studio-aperto']
+};
 const publicRoutes = new Set([
   '/', ...navigation, '/contact', ...productionRoutes,
   ...['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman', 'ospite-a', 'collaborazione-a']
     .map((slug) => '/artists/' + slug),
-  ...['memoriter', 'artisti-resident', 'residenze', 'dentro-gli-spazi'].map((slug) => '/magazine/' + slug),
-  '/events/ctrl-z-tempo-sotterraneo-ritmo-umano', '/events/punto-critico-quattordici-castelletto-art-fest',
-  '/events/discografica-romana', '/events/arrakis'
+  ...magazineDetails.map((slug) => '/magazine/' + slug),
+  ...eventDetails.map((slug) => '/events/' + slug)
 ]);
 
 const request = (path, options) => fetch(new URL(path, base), { redirect: 'manual', ...options });
@@ -81,10 +90,15 @@ test('Worker serves public routes with noindex and rejects private routes and wr
   assert.match(robots.headers.get('x-robots-tag') ?? '', /\bnoindex\b/);
   assert.match(await robots.text(), /^User-agent: \*\r?\nDisallow: \//);
 
-  for (const path of ['/events/ascolti-in-sala', '/events/studio-aperto']) {
-    const response = await request(path);
-    assert.equal(response.status, 301, path);
-    assert.equal(response.headers.get('location'), '/events', path);
+  for (const [index, slugs] of Object.entries(retiredDetails)) {
+    for (const slug of slugs) {
+      const path = `${index}/${slug}`;
+      const response = await request(path);
+      assert.equal(response.status, 301, path);
+      assert.equal(response.headers.get('location'), index, path);
+      assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/, path);
+    }
+    assert.equal((await request(index)).status, 200, index);
   }
 
   for (const path of [
@@ -148,6 +162,7 @@ test('Public navigation, direct entry, reload, anchors and production CTAs work 
         await page.locator('footer a[href="/about"]').click();
         await page.waitForURL(new URL('/about', base).href);
         assert.equal(await page.locator('.profiles article').count(), 14);
+        assert.equal(await page.locator('.profiles').getByText('ARTIST', { exact: true }).count(), 5);
 
         const anchors = new Map();
         const links = new Set();
@@ -175,7 +190,23 @@ test('Public navigation, direct entry, reload, anchors and production CTAs work 
           anchors.set(path, new Set(findings.ids));
           for (const link of findings.internalLinks) links.add(link);
 
-          if (path === '/') assert.equal(await page.locator('.artist-grid article').count(), 5);
+          if (path === '/') {
+            assert.equal(await page.locator('.artist-grid article').count(), 5);
+            const main = page.getByRole('main');
+            const magazine = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Dal Magazine', exact: true }) });
+            const events = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Eventi', exact: true }) });
+            assert.equal(await magazine.getByRole('heading', { name: 'Memoriter', exact: true }).count(), 1);
+            assert.deepEqual(await hrefs(magazine.locator('a[href^="https://"]')), [
+              'https://www.instagram.com/memoriter_13/', 'https://www.youtube.com/@Memoriter_13/videos',
+              'https://soundcloud.com/memoriter-13'
+            ]);
+            assert.equal(await magazine.locator('time').count(), 0);
+            assert.deepEqual(await hrefs(events.locator('a[href^="/events/"]')), [
+              '/events/punto-critico-quattordici-castelletto-art-fest', '/events/arrakis'
+            ]);
+            assert.deepEqual(await events.locator('time').evaluateAll((items) => items.map((item) => item.dateTime)),
+              ['2026-11-08', '2026-10-18']);
+          }
           if (path === '/artists') {
             const profiles = page.locator('.artist-feature');
             assert.equal(await profiles.count(), 5);

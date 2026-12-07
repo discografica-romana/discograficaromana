@@ -17,6 +17,8 @@ Lo staging serve alla revisione interna del team e alla consulenza con Xonex. In
 
 I dieci percorsi di Contatti e i sette form incorporati usano il motore condiviso, comprese le preselezioni URL, la preferenza dello studio, i riepiloghi modificabili e la modale di abbandono. Le risposte vivono nella memoria della pagina. Il completamento è simulato e riservato ai tester informati prima dell'accesso.
 
+L'inventario comprende 30 destinazioni con risposta `200` prima delle varianti dei form. Sono nove pagine principali, sei approfondimenti di Produzioni oltre a Residenze, sette URL di profilo esistenti, quattro dettagli Magazine (`memoriter`, `artisti-resident`, `residenze`, `dentro-gli-spazi`) e quattro dettagli Eventi (`ctrl-z-tempo-sotterraneo-ritmo-umano`, `punto-critico-quattordici-castelletto-art-fest`, `discografica-romana`, `arrakis`). Gli otto URL dimostrativi ritirati rispondono con `301` verso il rispettivo indice e sono elencati in [EDITORIAL.md](EDITORIAL.md).
+
 `src/staging/prepare.mjs` prepara le route elencate esplicitamente come riferimenti ai moduli pubblici e seleziona gli asset statici necessari. SvelteKit compila questa radice con l'hook dedicato di staging. Login, registrazione, backoffice, API private, client e hook Supabase, documenti interni e asset non selezionati restano fuori dall'artefatto. Il Worker serve richieste `GET` e `HEAD` e restituisce `405` per gli altri metodi. I form non effettuano upload, invii, analytics o persistenza delle risposte.
 
 ## Configurazione Cloudflare
@@ -44,7 +46,7 @@ Se Chromium non è installato, eseguire `npm.cmd exec -- playwright install chro
 $env:CONTACT_TEST_URL = 'http://127.0.0.1:8787'
 $env:ABOUT_TEST_URL = $env:CONTACT_TEST_URL
 $env:SPACES_TEST_URL = $env:CONTACT_TEST_URL
-node --test tests/staging.test.mjs tests/contact.test.mjs tests/about.test.mjs tests/spaces.test.mjs
+node --test --experimental-strip-types tests/staging.test.mjs tests/contact.test.mjs tests/about.test.mjs tests/spaces.test.mjs tests/magazine.test.mjs tests/events.test.mjs
 Remove-Item Env:CONTACT_TEST_URL, Env:ABOUT_TEST_URL, Env:SPACES_TEST_URL
 git diff --check
 ```
@@ -57,6 +59,8 @@ node --test tests/contact.test.mjs
 ```
 
 Le suite verificano bundle e binding, route pubbliche, ricaricamento e ancore, menu e footer, asset, accordioni, directory e profili, Spazi e flussi dei form a 1440 e 390 px. Verificare al collaudo la modale anche risalendo fino al menu con il form fuori dal viewport. In rete devono comparire solo richieste di navigazione e asset locali senza valori compilati.
+
+Le suite Magazine ed Eventi usano il Worker locale sulla porta 8787 come impostazione predefinita. Il test Eventi importa il modulo TypeScript del calendario tramite `--experimental-strip-types`. Il loader pubblico `events/+layout.server.ts` condivide con il browser la data di riferimento usata nel rendering. I test verificano i filtri editoriali e le associazioni a più realtà, le anteprime in Home, i dettagli privi di metadati editoriali da assegnare e i redirect dei contenuti ritirati.
 
 ## Allineamento del branch staging
 
@@ -108,6 +112,7 @@ npm.cmd exec -- wrangler deploy --config src/staging/wrangler.jsonc
 - Ripetere i controlli Cloudflare Access con sessione anonima, email autorizzata e non autorizzata. Provare `/`, `/contact`, una route di dettaglio, `/robots.txt` e un asset di `/_app/immutable/` sull'hostname principale. In dashboard confermare binding, Version URL e Previews.
 - Da una sessione autorizzata verificare Home su `/` con `200`, `X-Robots-Tag: noindex` su pagine e asset, `Disallow: /` in `/robots.txt`, assenza della sitemap e risposte `404` per `/login`, `/register`, `/admin`, `/auth/callback` e `/api/contact`.
 - A 1440 e 390 px percorrere menu e footer, aprire dettagli e profili anche da URL diretto con ricaricamento, provare gli accordion di Produzioni e i collegamenti di Spazi. Provare una preselezione su Contatti e un form incorporato. Con dati sintetici verificare annullamento e conferma della modale dal menu, simulazione e reset. Controllare in DevTools che le risposte non compaiano nelle richieste o nello storage.
+- Dalla Home verificare Memoriter e le anteprime dei due appuntamenti più recenti. Aprire Magazine ed Eventi, verificare i filtri e la presenza di Arrakis sia sotto AFG sia sotto Enisslab, e provare un URL ritirato per ciascun indice.
 - Informare i tester della natura simulata delle richieste al di fuori dell'interfaccia. Condividere l'URL solo dopo esito positivo dei controlli, inclusi Access e non indicizzazione.
 
 [Cloudflare Access per workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) · [Version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
