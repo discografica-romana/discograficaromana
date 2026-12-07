@@ -20,8 +20,7 @@ const publicRoutes = new Set([
   '/', ...navigation, '/contact', ...productionRoutes,
   ...['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman', 'ospite-a', 'collaborazione-a']
     .map((slug) => '/artists/' + slug),
-  ...['diario-di-una-sessione', 'una-catena-per-la-voce', 'mappe-di-ascolto', 'tre-giorni-in-studio',
-    'arrangiare-per-sottrazione', 'ascoltare-insieme'].map((slug) => '/magazine/' + slug),
+  ...['memoriter', 'artisti-resident', 'residenze', 'dentro-gli-spazi'].map((slug) => '/magazine/' + slug),
   '/events/ascolti-in-sala', '/events/studio-aperto'
 ]);
 

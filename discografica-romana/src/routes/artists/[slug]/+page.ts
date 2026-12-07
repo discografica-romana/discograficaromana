@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { artists, articles } from '$lib/demo/content';
+import { artists } from '$lib/demo/content';
+import { articles } from '$lib/magazine/content';
 
 export const load: PageLoad = ({ params }) => {
   const artist = artists.find((entry) => entry.slug === params.slug);

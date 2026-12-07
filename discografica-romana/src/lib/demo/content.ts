@@ -33,72 +33,6 @@ export const relationships: Record<Exclude<Relationship, 'collective-artist'>, s
   collaboration: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'
 };
 
-export const categories = ['Dentro DR', 'Residenze', 'Artisti', 'Gear', 'Uscite', 'Scena ed eventi'] as const;
-export type Category = (typeof categories)[number];
-
-export type Article = {
-  slug: string;
-  title: string;
-  summary: string;
-  category: Category;
-  author: string;
-  date: string;
-  art: Artwork;
-  layout?: 'notes';
-  sections: { title: string; text: string }[];
-  related: Link[];
-};
-
-const author = 'Redazione DR · firma dimostrativa';
-
-export const articles: Article[] = [
-  {
-    slug: 'diario-di-una-sessione', title: 'Diario di una sessione', summary: 'Dalle prime prove alle scelte che rimangono in una registrazione.',
-    category: 'Dentro DR', author, date: '2026-11-25', art: 'signal',
-    sections: [
-      { title: 'Il primo ascolto', text: 'Nel racconto di esempio il gruppo arriva con tre versioni dello stesso brano. Si ascoltano insieme, prendendo nota dei punti in cui cambiano l’energia e il rapporto tra gli strumenti.' },
-      { title: 'Le decisioni in comune', text: 'Il gruppo annota per ogni take cosa conservare, cosa riascoltare e cosa provare il giorno dopo. Le note rimangono a disposizione di tutte le persone coinvolte.' }
-    ],
-    related: [{ label: 'La discografica', href: '/about' }]
-  },
-  {
-    slug: 'una-catena-per-la-voce', title: 'Una catena per la voce', summary: 'Microfono, preamplificatore e ascolto prima di premere Rec.',
-    category: 'Gear', author, date: '2026-11-20', art: 'grid', layout: 'notes',
-    sections: [
-      { title: 'Microfono e posizione', text: 'La scheda dimostrativa confronta due distanze dal microfono. La scelta dipende dal fraseggio, dal rumore dell’ambiente e da quanta stanza si vuole conservare.' },
-      { title: 'Livello e ascolto', text: 'Si registrano due prove a livelli comparabili e si riascoltano in cuffia e sui monitor. Una piccola variazione di posizione può contare più di un nuovo passaggio nella catena.' }
-    ],
-    related: [{ label: 'Produzione musicale', href: '/services/produzione-musicale' }, { label: 'Spazi', href: '/studios#studi-di-produzione' }]
-  },
-  {
-    slug: 'mappe-di-ascolto', title: 'Mappe di ascolto', summary: 'Un EP immaginario che parte da passi, voci lontane e rumore di fondo.',
-    category: 'Uscite', author, date: '2026-11-16', art: 'grooves',
-    sections: [
-      { title: 'Il progetto', text: 'In questa uscita dimostrativa Resident A raccoglie tre frammenti d’ambiente. Ogni traccia conserva un suono riconoscibile e gli costruisce intorno un arrangiamento diverso.' },
-      { title: 'La scheda dell’uscita', text: 'Formato di esempio: EP digitale, tre brani. I materiali di ascolto e i crediti completi trovano spazio qui quando sono confermati.' }
-    ],
-    related: [{ label: 'Preparazione dell’uscita', href: '/services/distribuzione-uscita' }]
-  },
-  {
-    slug: 'tre-giorni-in-studio', title: 'Tre giorni in studio', summary: 'Un taccuino per passare da un’idea a due demo ascoltabili.',
-    category: 'Residenze', author, date: '2026-11-12', art: 'rings', layout: 'notes',
-    sections: [{ title: 'Il taccuino', text: 'L’ospite immaginario dedica il primo giorno al confronto, il secondo alla registrazione e l’ultimo a un ascolto condiviso. Le bozze finali diventano la base del lavoro successivo.' }],
-    related: [{ label: 'Ospite A', href: '/artists/ospite-a' }, { label: 'Residenze', href: '/residencies' }]
-  },
-  {
-    slug: 'arrangiare-per-sottrazione', title: 'Arrangiare per sottrazione', summary: 'Una conversazione immaginaria intorno alla scrittura di un brano.',
-    category: 'Artisti', author, date: '2026-11-08', art: 'signal',
-    sections: [{ title: 'Attorno alla voce', text: 'Il profilo dimostrativo di Resident B racconta come si decide quali elementi tenere in un arrangiamento, a partire dalle parole e dal ritmo del brano.' }],
-    related: []
-  },
-  {
-    slug: 'ascoltare-insieme', title: 'Ascoltare insieme', summary: 'Come potrebbe funzionare un ascolto aperto in sala.',
-    category: 'Scena ed eventi', author, date: '2026-11-04', art: 'grid',
-    sections: [{ title: 'Un formato da provare', text: 'L’ipotesi alterna ascolti brevi e domande sul processo creativo. È un esempio di format editoriale e culturale, con programma e data ancora da definire.' }],
-    related: [{ label: 'Ascolti in sala', href: '/events/ascolti-in-sala' }, { label: 'Muziki Factory e la rete', href: '/about#rete' }]
-  }
-];
-
 export type DemoEvent = {
   slug: string;
   title: string;
@@ -116,7 +50,7 @@ export const events: DemoEvent[] = [
     summary: 'Un incontro per ascoltare brani in lavorazione e parlare delle scelte di produzione.',
     space: 'Sala d’ascolto · spazio ipotizzato',
     programme: ['Ascolto di tre brani in lavorazione', 'Conversazione con artisti e producer', 'Domande dal pubblico'],
-    related: [{ label: 'Ascoltare insieme', href: '/magazine/ascoltare-insieme' }]
+    related: [{ label: 'Magazine', href: '/magazine' }]
   },
   {
     slug: 'studio-aperto', title: 'Studio aperto', status: 'Archivio dimostrativo', timing: 'Esempio di scheda d’archivio',

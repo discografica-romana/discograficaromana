@@ -1,5 +1,6 @@
 import type { HomeImage } from './media';
 import type { Link } from '$lib/demo/content';
+import { memoriterPlatforms } from '$lib/magazine/content';
 
 type Preview = {
   title: string;
@@ -34,9 +35,9 @@ export const memoriter: Extract<MagazinePreview, { platforms: readonly Link[] }>
   format: 'Podcast',
   byline: 'Enisslab e Muziki Factory',
   platforms: [
-    { label: 'Instagram', href: 'https://www.instagram.com/memoriter_13/' },
-    { label: 'YouTube', href: 'https://www.youtube.com/@Memoriter_13/videos' },
-    { label: 'SoundCloud', href: 'https://soundcloud.com/memoriter-13' }
+    memoriterPlatforms.instagram,
+    memoriterPlatforms.youtube,
+    memoriterPlatforms.soundcloud
   ]
 };
 

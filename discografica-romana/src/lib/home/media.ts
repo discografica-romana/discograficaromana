@@ -5,6 +5,7 @@ export type HomeImage = {
   src: string;
   alt: string;
   position?: string;
+  caption?: string;
   credit?: string;
 };
 

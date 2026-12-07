@@ -1,39 +1,84 @@
 <script lang="ts">
-  import Artwork from '$lib/demo/Artwork.svelte';
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
   import { formatDate } from '$lib/demo/content';
+  import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { categories, formats } from '$lib/magazine/content';
+  import type { PageProps } from './$types';
 
-  let { data } = $props();
+  let { data }: PageProps = $props();
   let article = $derived(data.article);
 </script>
 
-<PageIntro title={article.title} intro={article.summary} context={article.category + ' · Articolo dimostrativo'} back={{ href: '/magazine', label: 'Tutto il Magazine' }} />
+<article>
+  <PageIntro title={article.title} intro={article.summary}
+    context={categories[article.category] + ' · ' + formats[article.format]}
+    back={{ href: '/magazine', label: 'Torna al Magazine' }} />
 
-<div class="dr-wrap dr-page-body">
-  <div class="dr-article">
-    <p class="dr-byline">{article.author} <span aria-hidden="true">·</span> <time datetime={article.date}>{formatDate(article.date)}</time></p>
-    {#if article.layout === 'notes'}
-      <div class="dr-detail-grid dr-article-notes">
-        <div class="dr-detail-art"><Artwork variant={article.art} /></div>
-        <div class="dr-prose dr-detail-copy">
-          {#each article.sections as section (section.title)}
-            <section><h2>{section.title}</h2><p>{section.text}</p></section>
-          {/each}
+  <div class="dr-wrap dr-page-body">
+    <div class="article-body">
+      {#if article.author || article.date}
+        <p class="dr-byline">
+          {article.author}
+          {#if article.author && article.date}<span aria-hidden="true">·</span>{/if}
+          {#if article.date}<time datetime={article.date}>{formatDate(article.date)}</time>{/if}
+        </p>
+      {/if}
+
+      <div class="cover" class:portrait={article.cover.ratio === '3/4'} class:square={article.cover.ratio === '1/1'}>
+        <HomeMedia image={article.cover.image} ratio={article.cover.ratio} fit="contain" />
+      </div>
+
+      {#each article.body as block}
+        {#if block.kind === 'text'}
+          <section class="dr-prose reading-width">
+            <h2>{block.title}</h2>
+            {#each block.paragraphs as paragraph}<p>{paragraph}</p>{/each}
+          </section>
+        {:else if block.kind === 'image'}
+          <div class="body-image" class:portrait={block.media.ratio === '3/4'}>
+            <HomeMedia image={block.media.image} ratio={block.media.ratio} />
+          </div>
+        {:else if block.kind === 'pair'}
+          <div class="image-pair">
+            {#each block.media as media}
+              <HomeMedia image={media.image} ratio={media.ratio} />
+            {/each}
+          </div>
+        {:else}
+          <ul class="dr-link-list reading-width body-links">
+            {#each block.links as link (link.href)}
+              <li><a href={link.href}>{link.label}</a></li>
+            {/each}
+          </ul>
+        {/if}
+      {/each}
+
+      {#if article.related.length}
+        <div class="dr-section-line dr-detail-links reading-width">
+          <RelatedLinks title="Nel sito" links={article.related} />
         </div>
-      </div>
-    {:else}
-      <div class="dr-article-cover"><Artwork variant={article.art} /></div>
-      <div class="dr-prose dr-detail-copy dr-article-text">
-        {#each article.sections as section (section.title)}
-          <section><h2>{section.title}</h2><p>{section.text}</p></section>
-        {/each}
-      </div>
-    {/if}
-    {#if article.related.length}
-      <div class="dr-section-line dr-detail-links">
-        <RelatedLinks title="Nel sito" links={article.related} />
-      </div>
-    {/if}
+      {/if}
+    </div>
   </div>
-</div>
+</article>
+
+<style>
+  .article-body {
+    max-width: 58rem;
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(1.6rem, 4vw, 3rem);
+  }
+  .article-body .dr-byline { margin: 0; }
+  .reading-width { width: 100%; max-width: 42rem; margin-inline: auto; }
+  .portrait { width: min(100%, 23rem); margin-inline: auto; }
+  .square { width: min(100%, 33rem); margin-inline: auto; }
+  .body-links { margin: -1rem auto 0; }
+  .image-pair { display: grid; gap: 1rem; }
+  .dr-detail-links { margin-top: 0; }
+
+  @media (min-width: 48rem) {
+    .image-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
