@@ -52,6 +52,9 @@
   {:else}
     <button class="dr-button dr-button-outline reset" type="button" onclick={showAll}>Mostra tutti</button>
   {/if}
+  {#if active === 'scene'}
+    <div class="dr-actions"><a class="dr-text-link" href="/events">Tutti gli eventi</a></div>
+  {/if}
 </div>
 
 <style>

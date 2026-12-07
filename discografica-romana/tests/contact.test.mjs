@@ -540,7 +540,7 @@ test('phase 04 contextual entry points and the retained collaboration alias', ()
     await focusIs(page.locator('#contact-path-title'));
   }
   for (const [url, access, title, id] of [
-    ['/events/ascolti-in-sala', 'Progettiamo il tuo evento', 'Creiamo occasioni per incontrarci.', 'evento'],
+    ['/events', 'Parliamone', 'Creiamo occasioni per incontrarci.', 'evento'],
     ['/about', 'Presentati', 'Le idee crescono quando si incontrano.', 'collaborazione']
   ]) {
     await open(page, url);

@@ -2,10 +2,16 @@
   import ContentCard from '$lib/demo/ContentCard.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import { formatDate } from '$lib/demo/content';
+  import EventCover from '$lib/events/EventCover.svelte';
+  import { eventHref, publishedEvents } from '$lib/events/catalog';
+  import { formatEventDay } from '$lib/events/schedule';
   import HomeMedia from './HomeMedia.svelte';
-  import { eventPreviews, magazinePreviews, projectPreviews } from './previews';
+  import { magazinePreviews, projectPreviews } from './previews';
 
   const demo = 'Anteprima dimostrativa';
+  const eventPreviews = publishedEvents.filter((event) => event.date)
+    .sort((a, b) => (b.date?.day ?? '').localeCompare(a.date?.day ?? ''))
+    .slice(0, 2);
 </script>
 
 <section class="dr-wrap dr-section dr-section-line">
@@ -53,13 +59,16 @@
 <section class="dr-wrap dr-section dr-section-line">
   <SectionHeading title="Eventi" link={{ href: '/events', label: 'Tutti gli eventi' }} />
   <div class="dr-grid dr-grid-two">
-    {#each eventPreviews as preview}
-      <ContentCard title={preview?.title ?? 'Titolo dell’evento'} href={preview?.href}
-        meta={preview?.status ?? demo} summary={preview?.summary ?? 'Breve descrizione'}>
-        {#snippet media()}<HomeMedia image={preview?.image} ratio="16/9" />{/snippet}
+    {#each eventPreviews as event (event.slug)}
+      <ContentCard title={event.title} href={eventHref(event.slug)} meta={event.type} summary={event.summary}>
+        {#snippet media()}
+          {#if event.cover}<EventCover media={event.cover} />{:else}<HomeMedia ratio="16/9" />{/if}
+        {/snippet}
         {#snippet details()}
-          {#if preview}<p><time datetime={preview.date}>{formatDate(preview.date)}</time> · {preview.place}</p>
-          {:else}<p>Data · Luogo</p>{/if}
+          <p>
+            {#if event.date}<time datetime={event.date.day}>{formatEventDay(event.date.day)}</time> · {/if}
+            {event.venue.name} · {event.venue.city}
+          </p>
         {/snippet}
       </ContentCard>
     {/each}

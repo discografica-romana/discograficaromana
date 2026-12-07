@@ -52,6 +52,8 @@ for (const page of loaders) {
 	const target = join(routes, page, '+page.ts');
 	await writeFile(target, `export { load } from '${importPath(target, join(appRoutes, page, '+page'))}';\n`);
 }
+const eventsLayout = join(routes, 'events', '+layout.server.ts');
+await writeFile(eventsLayout, `export { load } from '${importPath(eventsLayout, join(appRoutes, 'events', '+layout.server'))}';\n`);
 await writeFile(join(routes, '+layout.svelte'), `<script lang="ts">
 	import StageLayout from '../../StageLayout.svelte';
 	let { children } = $props();

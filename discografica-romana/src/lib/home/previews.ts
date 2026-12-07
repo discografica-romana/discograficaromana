@@ -21,13 +21,6 @@ type MagazinePreview = Preview & {
   byline?: string;
 } & ({ href: string; platforms?: never } | { href?: never; platforms: readonly Link[] });
 
-type EventPreview = Preview & {
-  status: 'Futuro' | 'Passato';
-  date: string;
-  place: string;
-  summary: string;
-};
-
 // Each null entry reserves a preview until the team has validated the content.
 export const projectPreviews: readonly (ProjectPreview | null)[] = [null, null];
 export const memoriter: Extract<MagazinePreview, { platforms: readonly Link[] }> = {
@@ -46,4 +39,3 @@ export const magazinePreviews: readonly (MagazinePreview | null)[] = [
   null,
   null
 ];
-export const eventPreviews: readonly (EventPreview | null)[] = [null, null];

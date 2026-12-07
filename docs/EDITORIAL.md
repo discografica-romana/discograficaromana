@@ -32,7 +32,18 @@ I seguenti URL reindirizzano all’indice Magazine.
 | Arrangiare per sottrazione | `/magazine/arrangiare-per-sottrazione` |
 | Ascoltare insieme | `/magazine/ascoltare-insieme` |
 
-La scheda evento «Ascolti in sala» rimanda ora all’indice Magazine.
+## Eventi
+
+L'indice usa le realtà coinvolte come filtro. La stessa scheda può comparire sotto più filtri e conserva un solo URL. La pubblicazione editoriale è distinta dallo stato temporale calcolato in Europe/Rome. Le date con orario usano istanti con offset esplicito, quelle con il solo giorno usano il calendario di Roma. Il server fornisce l'istante di riferimento anche al primo rendering del client. Le schede in corso e quelle con il solo giorno, quando coincide con oggi, restano consultabili al loro URL e passano in archivio alla fine dell'intervallo noto. Un articolo di racconto rimane nel Magazine e si collega alla scheda dell'appuntamento quando è disponibile.
+
+| Appuntamento | Fonte e informazioni da acquisire |
+| --- | --- |
+| Ctrl+Z — Tempo sotterraneo, Ritmo Umano | [Scheda originale su Resident Advisor](https://ra.co/events/2301863). Le 02:30 sono state registrate il 15 novembre 2025, giorno successivo, a partire dall'intervallo notturno 21:30–02:30 pubblicato per il 14 novembre. L'importo del contributo agli artisti e gli orari dei singoli interventi non sono specificati. La fonte mostra una locandina. Per inserirla nello staging servono il file approvato e la conferma dei diritti d'uso. |
+| Punto Critico — Quattordici al Castelletto Art Fest | [Programma ufficiale di Culture Roma](https://culture.roma.it/appuntamento/appuntamenti-del-8-novembre/). Le 21:00 sono l'orario della performance. La durata della performance e una locandina dedicata non sono disponibili nei materiali approvati. |
+
+Per entrambe le schede restano da acquisire eventuali fotografie, video, crediti dei materiali e articoli Magazine approvati. Il [profilo Instagram ufficiale di CTRL+Z](https://www.instagram.com/control_zetaa/) è stato fornito dal team. I dati dei due appuntamenti provengono dalle fonti sopra indicate.
+
+Gli URL dimostrativi precedenti `/events/ascolti-in-sala` e `/events/studio-aperto` reindirizzano all'indice Eventi.
 
 ## Memoriter
 

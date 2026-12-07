@@ -1,33 +1,134 @@
 <script lang="ts">
-  import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
-  import { contactHref } from '$lib/contact/choices';
-  import { eventsPath } from '$lib/contact/events';
+  import EventCover from '$lib/events/EventCover.svelte';
+  import ProposeEvent from '$lib/events/ProposeEvent.svelte';
+  import { eventHref, networkLabels, publishedEvents } from '$lib/events/catalog';
+  import { eventStatus, formatEventDay, formatEventTime } from '$lib/events/schedule';
+  import { articles } from '$lib/magazine/content';
+  import type { PageProps } from './$types';
 
-  let { data } = $props();
-  let event = $derived(data.event);
+  let { data }: PageProps = $props();
+  const event = $derived(data.event);
+  const status = $derived(eventStatus(event.date, data.eventReferenceTime));
+  const labels = { upcoming: 'In programma', ongoing: 'In corso', today: 'Oggi', archive: 'In archivio', undated: '' };
+  const officialLink = $derived(status === 'upcoming' || status === 'today' ? event.upcomingLink ?? event.source : event.source);
+  const article = $derived(articles.find(({ slug }) => slug === event.documentation?.articleSlug));
+  const related = $derived(publishedEvents
+    .filter((entry) => entry.slug !== event.slug && entry.networks.some((id) => event.networks.includes(id)))
+    .map(({ slug, title }) => ({ href: eventHref(slug), label: title })));
 </script>
 
-<PageIntro title={event.title} intro={event.summary} context={event.status} back={{ href: '/events', label: 'Tutti gli eventi' }} />
+<svelte:head>
+  <title>{event.title} · Discografica Romana</title>
+  <meta name="description" content={event.summary} />
+</svelte:head>
+
+<header class="dr-wrap opening">
+  <a class="dr-back" href="/events">Torna agli eventi</a>
+  <div class="opening-grid">
+    <div class="opening-copy">
+      <p class="dr-kicker">{[labels[status], event.type].filter(Boolean).join(' · ')}</p>
+      <h1>{event.title}</h1>
+      <p>{networkLabels(event.networks)}</p>
+      <dl class="dr-event-facts">
+        {#if event.date && status !== 'undated'}
+          <div>
+            <dt>Data</dt>
+            <dd><time datetime={event.date.day}>{formatEventDay(event.date.day)}</time></dd>
+          </div>
+          {#if event.date.start}
+            <div>
+              <dt>Orario</dt>
+              <dd>
+                <time datetime={event.date.start}>{formatEventTime(event.date.start)}</time>{#if event.date.end}–<time datetime={event.date.end}>{formatEventTime(event.date.end)}</time>{/if}
+              </dd>
+            </div>
+          {/if}
+        {/if}
+        <div>
+          <dt>Luogo</dt>
+          <dd>{event.venue.name}<br />{#if event.venue.address}{event.venue.address}, {/if}{event.venue.city}</dd>
+        </div>
+        {#if event.admission}<div><dt>Ingresso</dt><dd>{event.admission}</dd></div>{/if}
+      </dl>
+      {#if officialLink}
+        <div class="dr-actions"><a class="dr-button dr-button-outline" href={officialLink.href}>{officialLink.label}</a></div>
+      {/if}
+    </div>
+    <div class="opening-cover"><EventCover media={event.cover} /></div>
+  </div>
+</header>
 
 <div class="dr-wrap dr-page-body">
-  <div class="dr-content-split">
-    <section class="dr-panel">
-      <h2>Informazioni</h2>
+  <section class="dr-prose">
+    <h2>Presentazione</h2>
+    <p>{event.summary}</p>
+  </section>
+  {#if event.participants.length}
+    <section class="dr-section dr-section-line">
+      <h2>Programma e partecipanti</h2>
       <dl class="dr-event-facts">
-        <div><dt>Quando</dt><dd>{event.timing}</dd></div>
-        <div><dt>Dove</dt><dd>{event.space}</dd></div>
+        {#each event.participants as participant (participant.name)}
+          <div>
+            <dt>{participant.role}</dt>
+            <dd>
+              {#if participant.href}<a class="dr-text-link" href={participant.href}>{participant.name}</a>
+              {:else}{participant.name}{/if}
+            </dd>
+          </div>
+        {/each}
       </dl>
     </section>
-    <section class="dr-prose">
-      <h2>Programma di esempio</h2>
-      <ul class="dr-bullets">
-        {#each event.programme as item (item)}<li>{item}</li>{/each}
-      </ul>
+  {/if}
+  {#if event.credits.length}
+    <section class="dr-section dr-section-line">
+      <h2>Crediti</h2>
+      <dl class="dr-event-facts">
+        {#each event.credits as credit}
+          <div><dt>{credit.role}</dt><dd>{credit.name}</dd></div>
+        {/each}
+      </dl>
     </section>
-  </div>
-  <div class="dr-grid dr-grid-two dr-section-line dr-detail-links">
-    <RelatedLinks title="Nel sito" links={event.related} />
-    <RelatedLinks title="Proponi un progetto" links={[{ href: contactHref(eventsPath.id), label: eventsPath.access }]} />
-  </div>
+  {/if}
+  {#if event.documentation?.photos?.length || event.documentation?.videos?.length || article}
+    <section class="dr-section dr-section-line">
+      <h2>Documentazione</h2>
+      {#if event.documentation?.photos?.length}
+        <div class="dr-grid dr-grid-two dr-spaced">
+          {#each event.documentation.photos as photo (photo.image.src)}
+            <EventCover media={photo} />
+          {/each}
+        </div>
+      {/if}
+      {#if event.documentation?.videos?.length || article}
+        <ul class="dr-link-list dr-spaced">
+          {#each event.documentation?.videos ?? [] as video (video.href)}
+            <li><a href={video.href}>{video.label}</a></li>
+          {/each}
+          {#if article}<li><a href={'/magazine/' + article.slug}>Leggi il racconto · {article.title}</a></li>{/if}
+        </ul>
+      {/if}
+    </section>
+  {/if}
+  {#if related.length || (event.source && event.source.href !== officialLink?.href)}
+    <div class="dr-section dr-section-line">
+      {#if related.length}<RelatedLinks title="Altri eventi" links={related} />{/if}
+      {#if event.source && event.source.href !== officialLink?.href}
+        <p class="dr-spaced"><a class="dr-text-link" href={event.source.href}>{event.source.label}</a></p>
+      {/if}
+    </div>
+  {/if}
+  <ProposeEvent />
 </div>
+
+<style>
+  .opening { padding-block: clamp(2.75rem, 7vw, 5.2rem) clamp(2rem, 5vw, 3.5rem); }
+  .opening-grid { display: grid; align-items: start; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 1rem; }
+  .opening-copy { min-width: 0; }
+  h1 { margin-block: .45rem .8rem; font-size: clamp(2.3rem, 5.6vw, 4.9rem); overflow-wrap: anywhere; }
+  .opening-cover { width: 100%; max-width: 34rem; }
+
+  @media (min-width: 48rem) {
+    .opening-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }
+  }
+</style>

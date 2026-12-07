@@ -33,34 +33,6 @@ export const relationships: Record<Exclude<Relationship, 'collective-artist'>, s
   collaboration: 'Esempio di un lavoro condiviso intorno a un singolo progetto.'
 };
 
-export type DemoEvent = {
-  slug: string;
-  title: string;
-  summary: string;
-  status: 'Proposta dimostrativa' | 'Archivio dimostrativo';
-  timing: string;
-  space: string;
-  programme: string[];
-  related: Link[];
-};
-
-export const events: DemoEvent[] = [
-  {
-    slug: 'ascolti-in-sala', title: 'Ascolti in sala', status: 'Proposta dimostrativa', timing: 'Data da definire',
-    summary: 'Un incontro per ascoltare brani in lavorazione e parlare delle scelte di produzione.',
-    space: 'Sala d’ascolto · spazio ipotizzato',
-    programme: ['Ascolto di tre brani in lavorazione', 'Conversazione con artisti e producer', 'Domande dal pubblico'],
-    related: [{ label: 'Magazine', href: '/magazine' }]
-  },
-  {
-    slug: 'studio-aperto', title: 'Studio aperto', status: 'Archivio dimostrativo', timing: 'Esempio di scheda d’archivio',
-    summary: 'Un possibile racconto di una sessione dal vivo, con riprese e ascolto condiviso.',
-    space: 'Studio di registrazione · spazio illustrativo',
-    programme: ['Introduzione al progetto', 'Due brani in presa diretta', 'Ascolto delle take registrate'],
-    related: [{ label: 'Foto, video e live session', href: '/services/foto-video-live-session' }]
-  }
-];
-
 export function formatDate(date: string): string {
   return new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
 }

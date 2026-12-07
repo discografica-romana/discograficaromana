@@ -21,7 +21,7 @@ const publicRoutes = new Set([
   ...['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman', 'ospite-a', 'collaborazione-a']
     .map((slug) => '/artists/' + slug),
   ...['memoriter', 'artisti-resident', 'residenze', 'dentro-gli-spazi'].map((slug) => '/magazine/' + slug),
-  '/events/ascolti-in-sala', '/events/studio-aperto'
+  '/events/ctrl-z-tempo-sotterraneo-ritmo-umano', '/events/punto-critico-quattordici-castelletto-art-fest'
 ]);
 
 const request = (path, options) => fetch(new URL(path, base), { redirect: 'manual', ...options });
@@ -79,6 +79,12 @@ test('Worker serves public routes with noindex and rejects private routes and wr
   assert.equal(robots.status, 200);
   assert.match(robots.headers.get('x-robots-tag') ?? '', /\bnoindex\b/);
   assert.match(await robots.text(), /^User-agent: \*\r?\nDisallow: \//);
+
+  for (const path of ['/events/ascolti-in-sala', '/events/studio-aperto']) {
+    const response = await request(path);
+    assert.equal(response.status, 301, path);
+    assert.equal(response.headers.get('location'), '/events', path);
+  }
 
   for (const path of [
     '/login', '/login/__data.json', '/register', '/signup', '/admin',

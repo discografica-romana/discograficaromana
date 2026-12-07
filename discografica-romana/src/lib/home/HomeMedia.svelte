@@ -3,7 +3,7 @@
 
   let { image, ratio, fit = 'cover' }: {
     image?: HomeImage;
-    ratio: '1/1' | '16/9' | '4/3' | '21/9' | '3/4';
+    ratio?: '1/1' | '16/9' | '4/3' | '21/9' | '3/4' | '4/5';
     fit?: 'cover' | 'contain';
   } = $props();
 </script>

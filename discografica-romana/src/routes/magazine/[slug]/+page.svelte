@@ -2,12 +2,19 @@
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
   import { formatDate } from '$lib/demo/content';
+  import { eventHref, publishedEvents } from '$lib/events/catalog';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { categories, formats } from '$lib/magazine/content';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
   let article = $derived(data.article);
+  const related = $derived([
+    ...article.related,
+    ...publishedEvents
+      .filter((event) => event.documentation?.articleSlug === article.slug)
+      .map(({ slug, title }) => ({ href: eventHref(slug), label: title }))
+  ]);
 </script>
 
 <article>
@@ -54,9 +61,9 @@
         {/if}
       {/each}
 
-      {#if article.related.length}
+      {#if related.length}
         <div class="dr-section-line dr-detail-links reading-width">
-          <RelatedLinks title="Nel sito" links={article.related} />
+          <RelatedLinks title="Nel sito" links={related} />
         </div>
       {/if}
     </div>

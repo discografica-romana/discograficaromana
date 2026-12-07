@@ -138,8 +138,10 @@ test('I sei URL ritirati reindirizzano e i rimandi pubblici restano validi', asy
       assert.equal(response.headers().location, '/magazine', slug);
     }
     assert.equal((await page.request.get(new URL('/magazine/contenuto-inesistente', base).href)).status(), 404);
-    await open(page, '/events/ascolti-in-sala');
-    assert.equal(await page.getByRole('main').locator('a[href="/magazine"]').count(), 1);
+    await open(page, '/magazine');
+    await page.getByRole('button', { name: 'Scena ed eventi' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Tutti gli eventi' }).click();
+    await page.waitForURL(new URL('/events', base).href);
     await open(page, '/');
     const editorial = page.getByRole('main').locator('section').filter({
       has: page.getByRole('heading', { name: 'Dal Magazine', exact: true })
