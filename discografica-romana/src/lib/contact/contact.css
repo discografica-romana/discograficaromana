@@ -54,23 +54,85 @@ html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
 .contact-panel form { max-width: 42rem; }
 html:has(.contact-confirmation:modal) { overflow: hidden; }
 
-.contact-progress { padding-block: .85rem; border-block: 1px solid var(--dr-line); }
-.contact-progress p { font-weight: 700; font-size: .92rem; }
-.contact-progress ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .2rem 1rem;
-  list-style: none;
-  padding: 0;
-  color: var(--dr-soft);
-  font-size: .9rem;
-}
-.contact-progress [aria-current='step'] {
+.contact-progress { padding-block: .6rem 1.15rem; }
+.contact-progress p { margin-bottom: .45rem; color: var(--dr-soft); font-size: .92rem; }
+.contact-progress progress {
+  display: block;
+  width: 100%;
+  height: .4rem;
+  appearance: none;
+  border: 0;
+  background: var(--dr-line);
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: .26em;
-  font-weight: 700;
 }
+.contact-progress progress::-webkit-progress-bar { background: var(--dr-line); }
+.contact-progress progress::-webkit-progress-value { background: var(--accent); }
+.contact-progress progress::-moz-progress-bar { background: var(--accent); }
+
+.contact-sections { border-top: 1px solid var(--dr-line); }
+.contact-section { border-bottom: 1px solid var(--dr-line); }
+.contact-section h3 { margin: 0; }
+.contact-section-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .28rem 1rem;
+  width: 100%;
+  padding: .85rem .1rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.contact-section-toggle:disabled { cursor: default; }
+.contact-section-toggle:enabled:hover .contact-section-label,
+.contact-section-toggle[aria-expanded='true'] .contact-section-label { color: var(--accent); }
+.contact-section-label { font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 700; }
+.contact-section-status,
+.contact-section-lock { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; }
+.contact-section-status,
+.contact-section-summary {
+  grid-column: 1;
+  color: var(--dr-soft);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.contact-section-lock { margin-inline-start: .45rem; }
+.contact-section[data-status='confirmed'] .contact-section-status > svg,
+.contact-section[data-status='current'] .contact-section-status > svg { color: var(--accent); }
+.contact-section-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-section-chevron { grid-area: 1 / 2 / span 2; }
+.contact-section-toggle[aria-expanded='true'] .contact-section-chevron { transform: rotate(180deg); }
+.contact-section-body { padding-block: .45rem 1.5rem; }
+.contact-section-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.contact-section-fields:disabled .contact-option { cursor: default; }
+.contact-section-fields:disabled :is(input, select, textarea, button) { opacity: 1; }
+.contact-section-fields:disabled .dr-button-primary {
+  border-color: var(--dr-line);
+  background: var(--bg);
+  color: var(--dr-soft);
+  cursor: default;
+}
+.contact-section-note {
+  margin-block: .35rem .85rem;
+  border-inline-start: 2px solid var(--dr-line);
+  padding-inline-start: .75rem;
+  font-size: .95rem;
+}
+.contact-section-note .contact-link { display: inline-flex; align-items: center; }
+.contact-section-body > .contact-help { margin-bottom: 1rem; }
+.contact-dependencies > p { margin-top: .5rem; }
 
 .contact-field,
 .contact-field-group { min-width: 0; margin: 0; padding: 0; border: 0; }

@@ -1,14 +1,15 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import { applies, fieldLabel, unknownValue, visibleOptions } from './form';
   import type { Answers, Field, Option } from './types';
   import VinylDisc from './VinylDisc.svelte';
 
-  let { field, answers, error, onanswer }: {
+  let { field, answers, error, onanswer, feedback }: {
     field: Field;
     answers: Answers;
     error?: string;
     onanswer: (id: string, value: string | readonly string[], badInput?: boolean) => void;
+    feedback: Snippet<[string]>;
   } = $props();
 
   let id = $derived('contact-field-' + field.id);
@@ -53,7 +54,7 @@
   {#if field.help}<p class="contact-help" id={id + '-help'}>{field.help}</p>{/if}
 {/snippet}
 
-{#snippet feedback()}
+{#snippet validation()}
   {#if error}<p class="contact-error" id={id + '-error'}>{error}</p>{/if}
 {/snippet}
 
@@ -132,7 +133,8 @@
         {/each}
       </div>
     {/if}
-    {@render feedback()}
+    {@render validation()}
+    {@render feedback(field.id)}
   </fieldset>
 {:else}
   <div class="contact-field">
@@ -168,6 +170,7 @@
         </div>
       {/if}
     {/if}
-    {@render feedback()}
+    {@render validation()}
+    {@render feedback(field.id)}
   </div>
 {/if}

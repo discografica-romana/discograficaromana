@@ -208,7 +208,9 @@ export const audiovisualProductionPath = {
       { id: 'idea', label: 'Che cosa vorresti comunicare attraverso questo contenuto?', type: 'textarea', required: true,
         when: whenSelected('concept-state', 'together'), summary: 'concept' }
     ] },
-    { id: 'production', title: 'La produzione', short: 'Produzione', items: [
+    { id: 'production', title: 'La produzione', short: 'Produzione',
+      preview: { choice: 'content-types', note: 'Gli approfondimenti compariranno in base alle tipologie di contenuto che selezionerai.' },
+      items: [
       ...productionBlocks, productionResources
     ] },
     { id: 'contact', title: 'Consegna e contatti', short: 'Contatti', items: [

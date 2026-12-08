@@ -42,7 +42,9 @@ export const studiosPath = {
     { id: 'purpose', title: 'La tua esigenza', items: [
       { id: 'studio-purpose', label: 'Come possiamo aiutarti?', type: 'radio', required: true, summary: 'purpose', options: purposes }
     ] },
-    { id: 'details', title: 'Organizziamoci', items: [
+    { id: 'details', title: 'Organizziamoci',
+      preview: { choice: 'studio-purpose', note: 'Le domande compariranno dopo la scelta in «La tua esigenza».' },
+      items: [
       { id: 'studio-session', title: 'Organizza la tua sessione', when: whenSelected('studio-purpose', 'use'),
         note: 'Le preferenze espresse saranno valutate in base alle caratteristiche degli spazi e alla loro disponibilità.',
         fields: [

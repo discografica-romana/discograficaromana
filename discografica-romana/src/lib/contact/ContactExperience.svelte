@@ -4,7 +4,6 @@
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers } from './form';
   import { focusContact as focus } from './focus';
-  import { musicStudioPreference } from './music-production';
   import { contactPrefill, getPath } from './paths';
   import type { MusicStudioId } from '$lib/productions/studios';
   import Completion from './Completion.svelte';
@@ -26,6 +25,7 @@
   let completed = $state(false);
   let completionUrl: string | undefined;
   let path = $derived(getPath(selected));
+  let wizard: Wizard | undefined = $state();
 
   type ExitCopy = { title: string; message: string; action: string; continueLabel: string };
   type Exit = ExitCopy & { run: () => void };
@@ -58,13 +58,13 @@
 
   export function preferStudio(studio: MusicStudioId) {
     if (selected !== 'produzione' || pending) return;
-    setAnswer(musicStudioPreference, studio);
+    wizard?.preferStudio(studio);
     void focus('contact-path-title');
   }
 
-  function setAnswer(id: string, value: string | readonly string[]) {
+  function setAnswer(id: string, value: string | readonly string[], changed: boolean) {
     answers = { ...answers, [id]: value };
-    edited = true;
+    edited ||= changed;
   }
 
   function cancelExit() {
@@ -204,7 +204,7 @@
       </button>{/if}
       {#key selected}
         <section class="contact-panel" aria-labelledby="contact-path-title">
-          <Wizard {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
+          <Wizard bind:this={wizard} {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
         </section>
       {/key}
     </div>

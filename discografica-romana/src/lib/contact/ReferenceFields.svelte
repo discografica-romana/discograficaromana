@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type { Errors } from './form';
   import type { Answers } from './types';
 
-  let { id, answers, errors, onanswer }: {
+  let { id, answers, errors, onanswer, feedback }: {
     id: string;
     answers: Answers;
     errors: Errors;
     onanswer: (id: string, value: readonly string[]) => void;
+    feedback: Snippet<[string]>;
   } = $props();
 
   let value = $derived(answers[id]);
@@ -48,4 +49,5 @@
     </div>
   {/each}
   <button type="button" id={prefix + '-add'} class="dr-button dr-button-outline" onclick={add}>Aggiungi un altro riferimento</button>
+  {@render feedback(id)}
 </div>

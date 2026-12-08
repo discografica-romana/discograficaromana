@@ -28,6 +28,12 @@ const open = (page, path = '/contact') => page.goto(new URL(path, base).href, { 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor();
 const field = (page, id) => page.locator('#contact-field-' + id);
+const sectionTitle = (page, id) => page.locator('#contact-section-' + id);
+const panel = (page, id) => page.locator('#contact-section-' + id + '-body');
+const confirmSection = (page, id) => panel(page, id).locator('button[type="submit"]').click();
+const status = (page, id) => page.locator('#contact-section-' + id + '-status').innerText();
+const progress = (page, text) => page.getByRole('progressbar', { name: 'Avanzamento della compilazione' })
+  .and(page.locator(`[aria-valuetext="${text}"]`)).waitFor();
 const choose = (page, label) => page.getByRole('radio', { name: label, exact: true }).click();
 const activity = (page, label) => page.getByRole('checkbox', { name: label, exact: true }).check();
 const selectorHeading = 'Che cosa vuoi realizzare?';
@@ -97,7 +103,7 @@ async function flowLayout(page) {
 }
 
 async function hasText(page, value) {
-  await page.getByText(value, { exact: true }).first().waitFor();
+  await page.getByText(value, { exact: true }).and(page.locator(':visible')).first().waitFor();
 }
 
 async function noPrototypeMessaging(page) {
@@ -157,6 +163,55 @@ test('one full-width list, immediate keyboard entry and clean return', () => sce
   await selectorLayout(page);
 }));
 
+test('guided sections are all visible, keyboard consultable and counted only after confirmation', () => scenario(async (page) => {
+  await open(page, project);
+  const headers = page.locator('.contact-section-toggle');
+  assert.deepEqual(await headers.evaluateAll((items) => items.map((item) => [
+    document.getElementById(item.getAttribute('aria-labelledby')).textContent,
+    item.getAttribute('aria-expanded'), item.disabled
+  ])), [
+    ['Conosciamoci', 'true', false], ['Raccontaci il progetto', 'false', false],
+    ['Come possiamo contattarti?', 'false', false], ['Rivedi la tua richiesta', 'false', true]
+  ]);
+  assert.equal(await page.getByRole('progressbar').count(), 1);
+  await progress(page, '0 di 3 sezioni completate');
+  await sectionTitle(page, 'contact').focus();
+  await page.keyboard.press('Enter');
+  await panel(page, 'contact').waitFor();
+  await field(page, 'email').waitFor();
+  assert.equal(await field(page, 'email').isDisabled(), true);
+  assert.equal(await panel(page, 'contact').getByRole('button', { name: 'Rivedi la richiesta' }).isDisabled(), true);
+  await sectionTitle(page, 'project').press('Space');
+  await panel(page, 'project').waitFor();
+  await panel(page, 'profile').waitFor();
+  await panel(page, 'contact').waitFor();
+  await panel(page, 'contact').getByRole('link', { name: 'Vai a Conosciamoci' }).press('Enter');
+  await focusIs(sectionTitle(page, 'profile'));
+  await belowHeader(sectionTitle(page, 'profile'));
+  await flowLayout(page);
+  await button(page, returnLabel).press('Enter');
+  await selectorLayout(page);
+  await absent(confirmation(page));
+
+  await choice(page, 'progetto-musicale').press('Enter');
+  await choose(page, 'Artista solista / interprete');
+  await progress(page, '0 di 3 sezioni completate');
+  await confirmSection(page, 'profile');
+  await focusIs(sectionTitle(page, 'project'));
+  await belowHeader(sectionTitle(page, 'project'));
+  await progress(page, '1 di 3 sezioni completate');
+  await sectionTitle(page, 'profile').press('Enter');
+  await progress(page, '1 di 3 sezioni completate');
+  assert.match(await status(page, 'profile'), /Completata/);
+  await field(page, 'stage-name').fill('Nome di prova');
+  await progress(page, '0 di 3 sezioni completate');
+  assert.match(await status(page, 'profile'), /Da rivedere/);
+  assert.equal(await field(page, 'idea').isDisabled(), true);
+  await confirmSection(page, 'profile');
+  assert.equal(await field(page, 'idea').isEnabled(), true);
+  await flowLayout(page);
+}, 390));
+
 test('project validation, conditional fields, review editing, simulation and no data traffic', () => scenario(async (page) => {
   await open(page, project);
   await heading(page, 'Sviluppa il tuo progetto musicale.');
@@ -197,11 +252,11 @@ test('project validation, conditional fields, review editing, simulation and no 
   await activity(page, 'Ho bisogno di orientamento');
   await field(page, 'idea').fill('   ');
   await field(page, 'materials').fill('ftp://example.test');
-  await button(page, 'Indietro').click();
-  await hasText(page, 'Passaggio 1 di 4');
-  await focusIs(page.locator('#contact-step-title'));
-  await belowHeader(page.locator('#contact-step-title'));
-  await button(page, 'Continua').click();
+  await sectionTitle(page, 'profile').click();
+  await progress(page, '1 di 3 sezioni completate');
+  await focusIs(sectionTitle(page, 'profile'));
+  await belowHeader(sectionTitle(page, 'profile'));
+  await sectionTitle(page, 'profile').click();
   assert.equal(await field(page, 'materials').inputValue(), 'ftp://example.test');
   await button(page, 'Continua').click();
   await focusIs(field(page, 'idea'));
@@ -223,19 +278,18 @@ test('project validation, conditional fields, review editing, simulation and no 
   await absent(field(page, 'budget-amount'));
   await absent(field(page, 'desired-date'));
   await absent(field(page, 'desired-period'));
-  await button(page, 'Indietro').click();
+  await sectionTitle(page, 'profile').click();
   assert.equal(await field(page, 'stage-name').inputValue(), 'Nome Demo');
-  await button(page, 'Continua').click();
+  await sectionTitle(page, 'profile').click();
   assert.equal(await field(page, 'idea').inputValue(), 'Idea Demo');
   await button(page, 'Continua').click();
   await heading(page, 'Come possiamo contattarti?');
   await noPrototypeMessaging(page);
   await field(page, 'email').fill('demo');
-  await button(page, 'Indietro').click();
-  await heading(page, 'Raccontaci il progetto');
-  await hasText(page, 'Passaggio 2 di 4');
-  await focusIs(page.locator('#contact-step-title'));
-  await button(page, 'Continua').click();
+  await sectionTitle(page, 'project').click();
+  await progress(page, '2 di 3 sezioni completate');
+  await focusIs(sectionTitle(page, 'project'));
+  await sectionTitle(page, 'project').click();
   assert.equal(await field(page, 'email').inputValue(), 'demo');
   await button(page, 'Rivedi la richiesta').click();
   await focusIs(field(page, 'name'));
@@ -254,17 +308,15 @@ test('project validation, conditional fields, review editing, simulation and no 
   for (const value of ['Band Demo', 'Tipologia Demo', '04/04/2027', 'primavera 2027', '250', 'Budget indicativo in euro']) {
     assert.ok(!summaryText.includes(value), value);
   }
-  await button(page, 'Indietro').click();
-  await heading(page, 'Come possiamo contattarti?');
-  await hasText(page, 'Passaggio 3 di 4');
-  await focusIs(page.locator('#contact-step-title'));
-  await button(page, 'Rivedi la richiesta').click();
+  await progress(page, '3 di 3 sezioni completate');
+  await focusIs(sectionTitle(page, 'summary'));
+  await sectionTitle(page, 'summary').press('Enter');
+  await panel(page, 'summary').waitFor({ state: 'hidden' });
+  await sectionTitle(page, 'summary').press('Enter');
   await button(page, 'Modifica Recapiti').click();
   await field(page, 'email').fill('demo');
-  await button(page, 'Indietro').click();
-  await heading(page, 'Raccontaci il progetto');
-  await button(page, 'Continua').click();
-  await heading(page, 'Come possiamo contattarti?');
+  await sectionTitle(page, 'project').click();
+  await sectionTitle(page, 'project').click();
   assert.equal(await field(page, 'email').inputValue(), 'demo');
   await field(page, 'email').fill('referente@example.test');
   await button(page, 'Rivedi la richiesta').click();
@@ -390,7 +442,7 @@ test('orientation transfer requires confirmation and only brings along compatibl
   await field(page, 'phone').fill('00012345');
   await field(page, 'additional-info').fill('Informazioni demo');
   await choose(page, 'Non ho preferenze.');
-  await button(page, 'Indietro').click();
+  await sectionTitle(page, 'request').click();
 
   await button(page, returnLabel).click();
   await heading(page, returnPrompt);
@@ -413,7 +465,7 @@ test('orientation transfer requires confirmation and only brings along compatibl
   await button(page, 'Continua').click();
   assert.equal(await field(page, 'idea').inputValue(), 'Idea Trasferita');
   assert.equal(await field(page, 'materials').inputValue(), 'https://example.test/demo');
-  assert.equal(await page.locator('.contact-panel input:checked').count(), 0);
+  assert.equal(await panel(page, 'project').locator('input:checked').count(), 0);
   await choose(page, 'EP');
   await choose(page, 'Ho già delle demo');
   await activity(page, 'Mix e mastering');
@@ -438,7 +490,7 @@ test('return protects shared-only edits and keeps compatible answers without mar
   await page.keyboard.press('Tab');
   await focusIs(button(page, 'Continua la compilazione'));
   await page.keyboard.press('Enter');
-  await hasText(page, 'Passaggio 2 di 4');
+  await progress(page, '1 di 3 sezioni completate');
   await focusIs(button(page, returnLabel));
   assert.equal(page.url(), new URL(project, base).href);
   await choose(page, 'Singolo');
@@ -610,7 +662,7 @@ test('F06 first release, digital distribution only, cover rights and an announce
   await absent(field(page, 'communication-strategy'));
   await absent(field(page, 'visual-materials'));
   await absent(field(page, 'planning-needs'));
-  await absent(field(page, 'artist-profiles'));
+  await absent(panel(page, 'support').locator('#contact-field-artist-profiles'));
   await next(page);
   await choose(page, 'Ho già stabilito una data');
   await review(page);
@@ -649,7 +701,7 @@ test('F06 catalog transfer, reissue and release plan keep one set of distributor
   await choose(page, 'Cambio di distributore');
   await inGroup(page, /^Hai codici identificativi/, 'Da verificare').click();
   await inGroup(page, /^Hai accordi distributivi/, 'Sì').click();
-  await absent(field(page, 'existing-distributor'));
+  await absent(panel(page, 'support').locator('#contact-field-existing-distributor'));
   await next(page);
   await hasText(page, 'Quando vorresti avviare il trasferimento o la gestione del catalogo?');
   await choose(page, 'Ho un periodo indicativo');
@@ -665,6 +717,11 @@ test('F06 catalog transfer, reissue and release plan keep one set of distributor
   await choose(page, 'Remix');
   await hasText(page, 'Prima della pubblicazione sarà necessario verificare i diritti e le autorizzazioni pertinenti.');
   await review(page);
+  await focusIs(sectionTitle(page, 'support'));
+  assert.equal(await field(page, 'distributor-name').inputValue(), 'Distributore sintetico');
+  await confirmSection(page, 'support');
+  await focusIs(sectionTitle(page, 'contact'));
+  await confirmSection(page, 'contact');
   await hasText(page, 'Nuovo ordine delle tracce');
   await absent(page.getByText('Autunno 2027', { exact: true }));
   await absent(page.getByText('Numero indicativo di pubblicazioni', { exact: true }));
@@ -721,11 +778,11 @@ test('F07 festival, technical production, conditional logistics and separate bud
   await activity(page, 'Direzione artistica e programmazione');
   await next(page);
   await focusIs(field(page, 'event-space-name'));
-  await button(page, 'Indietro').click();
-  await heading(page, 'Il progetto');
-  await next(page);
-  await focusIs(page.locator('#contact-step-title'));
-  await belowHeader(page.locator('#contact-step-title'));
+  await sectionTitle(page, 'project').click();
+  await focusIs(sectionTitle(page, 'project'));
+  await belowHeader(sectionTitle(page, 'project'));
+  await sectionTitle(page, 'project').click();
+  await hasText(page, 'Compila questo campo.');
   const noResources = page.getByRole('checkbox', { name: 'Nessuna', exact: true });
   await field(page, 'event-space-name').fill('Spazio di prova');
   await field(page, 'event-space-address').fill('Roma');
@@ -791,8 +848,8 @@ test('F07 workshop, continuous cultural project and audiovisual-only support', (
   await editSection(page, 'Iniziativa e obiettivi');
   await choose(page, 'Progetto culturale');
   await review(page);
+  await focusIs(sectionTitle(page, 'production'));
   await absent(page.getByText('Ascolto e arrangiamento', { exact: true }));
-  await editSection(page, 'Supporto richiesto e blocchi attivi');
   await choose(page, 'Ho un periodo indicativo');
   await choose(page, 'Un progetto continuativo');
   await choose(page, 'Partecipazione su registrazione');
@@ -811,6 +868,7 @@ test('F07 workshop, continuous cultural project and audiovisual-only support', (
   await choose(page, 'Altro / da definire');
   await page.getByLabel(/^Descrivi l'iniziativa che hai in mente/).waitFor();
   await review(page);
+  await confirmSection(page, 'production');
   await absent(page.getByText('Scadenza del bando a fine mese', { exact: true }));
   await button(page, eventAction).click();
   await completedRequest(page);
@@ -900,6 +958,9 @@ test('F09 accordion selections, individual URL validation, editing and protected
   await focusIs(field(page, 'collaboration-description-collective'));
   await field(page, 'collaboration-description-collective').fill('Vorrei conoscere le attività del collettivo');
   await review(page);
+  await focusIs(sectionTitle(page, 'contact'));
+  await field(page, 'portfolio-work').waitFor();
+  await confirmSection(page, 'contact');
   await absent(page.getByText('https://lavori-precedenti.invalid', { exact: true }));
   await button(page, collaborationAction).click();
   await completedRequest(page);
@@ -946,7 +1007,7 @@ test('F09 professional, partnership, cultural and editorial branches are indepen
   await inGroup(page, /^Hai già un contributo da proporre/, 'Ho alcune idee').click();
   await review(page);
   await hasText(page, 'Interviste');
-  await absent(page.getByRole('heading', { name: /budget|portfolio/i }));
+  await absent(panel(page, 'summary').getByRole('heading', { name: /budget|portfolio/i }));
   await button(page, collaborationAction).click();
   await completedRequest(page);
 }));
@@ -964,7 +1025,7 @@ test('F10 suggests releases and events individually and transfers only compatibl
     await next(page);
     await choose(page, 'Privato / Altro');
     await contact(page, 'Referente trasferito');
-    await button(page, 'Indietro').click();
+    await sectionTitle(page, 'request').click();
     await button(page, 'Esplora questo percorso').click();
     await button(page, 'Continua la compilazione').click();
     await focusIs(button(page, 'Esplora questo percorso'));
@@ -980,7 +1041,7 @@ test('F10 suggests releases and events individually and transfers only compatibl
       assert.equal(await field(page, 'artist-profiles').inputValue(), '');
     }
     await next(page);
-    assert.equal(await page.locator('input:checked').count(), 0);
+    assert.equal(await page.locator('.contact-section-body:visible input:checked').count(), 0);
     await choose(page, mode);
     assert.equal(await field(page, 'idea').inputValue(), 'Dettagli da trasferire');
     if (link) {
@@ -1064,9 +1125,8 @@ test('residence logistics, conditional validation, review editing and leaving th
   await next(page);
   await focusIs(field(page, 'date-end'));
   await hasText(page, 'La data di fine non può precedere quella di inizio.');
-  await button(page, 'Indietro').click();
-  await heading(page, 'Il progetto artistico');
-  await next(page);
+  await sectionTitle(page, 'project').click();
+  await sectionTitle(page, 'project').click();
   assert.equal(await field(page, 'date-end').inputValue(), '2027-03-09');
   await field(page, 'date-end').fill('2027-03-19');
   await choose(page, 'Porterò la mia strumentazione');
@@ -1093,9 +1153,10 @@ test('residence logistics, conditional validation, review editing and leaving th
   await hasText(page, 'Budget complessivo indicativo in euro');
   await hasText(page, 'Effettuare un sopralluogo a Muziki Factory');
   await button(page, 'Modifica Recapiti').click();
-  await button(page, 'Indietro').click();
-  await next(page);
-  await heading(page, 'Come possiamo contattarti?');
+  await sectionTitle(page, 'residency').click();
+  await panel(page, 'residency').waitFor();
+  await panel(page, 'contact').waitFor();
+  await sectionTitle(page, 'residency').click();
   await button(page, returnLabel).click();
   await confirmation(page).getByRole('button', { name: returnLabel }).click();
   await selectorLayout(page);
@@ -1124,7 +1185,7 @@ test('vinyl minimum with undecided format and no inferred artist', () => scenari
   await contact(page);
   await review(page);
   await hasText(page, 'Non so ancora quale formato scegliere');
-  await absent(page.getByText('Colore e finitura', { exact: true }));
+  await absent(panel(page, 'summary').getByText('Colore e finitura', { exact: true }));
   await button(page, 'Richiedi un preventivo').click();
   await completedRequest(page);
 }));
@@ -1147,6 +1208,11 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
   await format.press('ArrowRight');
   assert.equal(await firstChecked(page, 'format').inputValue(), '10');
   await choose(page, 'Doppio vinile');
+  const projectLink = panel(page, 'disc').getByRole('link', { name: 'Vai a Il progetto discografico' });
+  await focusIs(projectLink);
+  assert.equal(await field(page, 'pressing').isDisabled(), true);
+  await projectLink.press('Enter');
+  await confirmSection(page, 'project');
   await choose(page, 'Altra');
   await field(page, 'custom-pressing').fill('0');
   await next(page);
@@ -1181,14 +1247,14 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
   assert.equal(await page.getByRole('checkbox', { name: 'Nessun supporto aggiuntivo' }).isChecked(), false);
   await activity(page, 'Nessun supporto aggiuntivo');
   await flowLayout(page);
-  await button(page, 'Indietro').click();
+  await sectionTitle(page, 'project').click();
   await absent(field(page, 'side-description'));
   await field(page, 'side-a-minutes').fill('12');
   await field(page, 'side-c-seconds').fill('60');
-  await next(page);
+  await confirmSection(page, 'project');
   await focusIs(field(page, 'side-c-seconds'));
   await field(page, 'side-c-seconds').fill('45');
-  await next(page);
+  await confirmSection(page, 'project');
   await next(page);
   await inGroup(page, /^Hai una data di uscita/, 'Sì').click();
   await field(page, 'release-date').fill('2027-04-04');
@@ -1200,14 +1266,16 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
   await hasText(page, 'Secondi · Lato C');
   await hasText(page, 'Confezione Demo');
   await absent(page.getByText('Adattamento Demo'));
-  assert.equal(await page.locator('.vinyl-preview .special').count(), 2);
+  assert.equal(await panel(page, 'summary').locator('.vinyl-preview .special').count(), 2);
   await button(page, 'Modifica Configurazione del disco').click();
   await choose(page, 'Disco singolo');
-  await review(page);
+  await panel(page, 'disc').getByRole('link', { name: 'Vai a Il progetto discografico' }).click();
+  await confirmSection(page, 'project');
+  await confirmSection(page, 'disc');
   await heading(page, 'Riepilogo');
   await absent(page.getByText('Secondi · Lato C'));
   await hasText(page, 'Minuti · Lato A');
-  assert.equal(await page.locator('.vinyl-preview .special').count(), 1);
+  assert.equal(await panel(page, 'summary').locator('.vinyl-preview .special').count(), 1);
   await button(page, 'Richiedi un preventivo').click();
   await completedRequest(page);
 }, 390));
@@ -1221,10 +1289,16 @@ test('studio booking preferences, validation and branch changes from review', ()
   await selectorLayout(page);
   assert.equal(new URL(page.url()).search, '');
   await choice(page, 'studi').click();
-  await next(page);
+  await sectionTitle(page, 'details').press('Enter');
+  await panel(page, 'details').getByText('Le domande compariranno dopo la scelta in «La tua esigenza».').waitFor();
+  assert.equal(await panel(page, 'details').locator('.contact-field').count(), 0);
+  assert.equal(await panel(page, 'details').getByRole('button', { name: 'Continua' }).isDisabled(), true);
+  await panel(page, 'details').getByRole('link', { name: 'Vai a La tua esigenza' }).press('Enter');
+  await focusIs(sectionTitle(page, 'purpose'));
+  await confirmSection(page, 'purpose');
   await focusIs(field(page, 'studio-purpose'));
   await choose(page, 'Utilizzare uno studio');
-  await next(page);
+  await confirmSection(page, 'purpose');
   await heading(page, 'Organizza la tua sessione');
   await activity(page, 'Registrazione di voci');
   await field(page, 'recording-details').fill('Voce Demo');
@@ -1256,14 +1330,26 @@ test('studio booking preferences, validation and branch changes from review', ()
   await hasText(page, 'Microfono Demo');
   await button(page, 'Modifica Esigenza').click();
   await choose(page, 'Visitare Muziki Factory');
-  await review(page);
+  await progress(page, '0 di 3 sezioni completate');
+  assert.match(await status(page, 'details'), /Da rivedere/);
+  assert.equal(await sectionTitle(page, 'summary').isDisabled(), true);
+  await confirmSection(page, 'purpose');
+  await focusIs(sectionTitle(page, 'details'));
+  await confirmSection(page, 'details');
+  await focusIs(sectionTitle(page, 'contact'));
+  assert.equal(await field(page, 'email').inputValue(), 'referente@example.test');
+  await confirmSection(page, 'contact');
   await button(page, 'Richiedi un sopralluogo').waitFor();
   await absent(page.getByText('Microfono Demo'));
   await absent(page.getByRole('heading', { name: 'Budget', exact: true }));
   await hasText(page, 'Nota condivisa');
   await button(page, 'Modifica Esigenza').click();
   await choose(page, 'Utilizzare uno studio');
-  await review(page);
+  await confirmSection(page, 'purpose');
+  await focusIs(sectionTitle(page, 'details'));
+  assert.equal(await field(page, 'studio-gear-details').inputValue(), 'Microfono Demo');
+  await confirmSection(page, 'details');
+  await confirmSection(page, 'contact');
   await hasText(page, 'Microfono Demo');
   await button(page, 'Richiedi disponibilità').click();
   await completedRequest(page);
@@ -1285,7 +1371,8 @@ test('visit, gear and general information with their own fields and actions', ()
   await field(page, 'additional-info').fill('Nota sulla visita');
   await absent(field(page, 'budget'));
   await next(page);
-  await absent(field(page, 'additional-info'));
+  await absent(panel(page, 'contact').locator('#contact-field-additional-info'));
+  assert.equal(await field(page, 'additional-info').isVisible(), false);
   await choose(page, 'Privato / Altro');
   await contact(page);
   await review(page);
@@ -1343,7 +1430,7 @@ test('orientation opens vinyl and studios on confirmation and transfers only com
     await field(page, 'band-name').fill('Band Fase Due');
     await contact(page, 'Referente Fase Due');
     await field(page, 'additional-info').fill('Nota Fase Due');
-    await button(page, 'Indietro').click();
+    await sectionTitle(page, 'request').click();
     await button(page, 'Esplora questo percorso').click();
     await button(page, 'Continua la compilazione').click();
     await focusIs(button(page, 'Esplora questo percorso'));
@@ -1548,6 +1635,7 @@ for (const width of [1440, 390]) {
       await open(page, '/contact?richiesta=' + id);
       const contactTitle = await page.locator('#contact-path-title').textContent();
       const contactIntro = await page.locator('.contact-intro').textContent();
+      const contactSections = await page.locator('.contact-section-label').allTextContents();
       await open(page, route);
       const formTitle = page.locator('#contact-path-title');
       assert.deepEqual(await page.getByRole('heading', { level: 1 }).allTextContents(), [editorialTitle]);
@@ -1564,6 +1652,9 @@ for (const width of [1440, 390]) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.equal(await formTitle.textContent(), contactTitle, id);
       assert.equal(await page.locator('#richiesta .contact-intro').textContent(), contactIntro, id);
+      assert.deepEqual(await page.locator('#richiesta .contact-section-label').allTextContents(), contactSections, id);
+      assert.equal(await page.locator('#richiesta .contact-section-toggle[aria-expanded="true"]').count(), 1);
+      assert.equal(await sectionTitle(page, 'summary').isDisabled(), true);
       await field(page, firstStepField).waitFor();
       await absent(page.locator('.contact-selector'));
       await absent(button(page, returnLabel));
@@ -1572,6 +1663,12 @@ for (const width of [1440, 390]) {
       await belowHeader(formTitle);
       assert.equal(new URL(page.url()).pathname, route, id);
       await heading(page, 'Conosciamoci');
+      const finalSection = page.locator('#richiesta .contact-section-toggle').nth(contactSections.length - 2);
+      await finalSection.press('Enter');
+      assert.equal(await field(page, 'email').isVisible(), true);
+      assert.equal(await field(page, 'email').isDisabled(), true);
+      assert.equal(await field(page, firstStepField).isVisible(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
     await open(page, '/residencies#richiesta');
     await focusIs(page.locator('#contact-path-title'));
@@ -1744,6 +1841,11 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   assert.equal(await invalidMessage.textContent(), errorCopy);
   assert.match(await preference.textContent(), /Enisslab/);
 
+  assert.equal(await field(page, 'music-activities').isDisabled(), true);
+  await panel(page, 'production').getByRole('link', { name: 'Vai a Conosciamoci' }).click();
+  await confirmSection(page, 'profile');
+  assert.equal(await field(page, 'music-activities').isEnabled(), true);
+  assert.equal(await invalidMessage.textContent(), errorCopy);
   await activity(page, 'Non so ancora di quali interventi ho bisogno');
   const topCta = page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true });
   await topCta.press('Enter');
@@ -1765,10 +1867,10 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   await heading(page, 'Conosciamoci');
   assert.equal(await page.getByRole('radio', { name: 'Enisslab' }).isChecked(), true);
   await choose(page, 'Vorrei valutare insieme le alternative');
-  await next(page);
+  await confirmSection(page, 'profile');
+  await focusIs(sectionTitle(page, 'production'));
   assert.equal(await field(page, 'idea').inputValue(), 'Descrizione musicale di prova');
-  await next(page);
-  await next(page);
+  await confirmSection(page, 'production');
   await contact(page);
   await review(page);
   const preferenceSummary = page.locator('.contact-summary').filter({ has: page.getByRole('heading', { name: 'Preferenza sullo studio', exact: true }) });
@@ -1843,7 +1945,7 @@ test('F04 all interventions in order, dependent validation and review with desel
   await next(page);
   const interventions = ['Scrittura e preproduzione', 'Produzione musicale', 'Registrazione', 'Editing audio', 'Mix', 'Mastering'];
   for (const label of [...interventions].reverse()) await activity(page, label);
-  assert.deepEqual(await page.locator('form .contact-field-group h4').allTextContents(), interventions);
+  assert.deepEqual(await panel(page, 'production').locator('.contact-field-group h4').allTextContents(), interventions);
   await field(page, 'writing-scope').locator('..').locator('..').getByRole('radio', { name: 'Solo parte del repertorio' }).click();
   await field(page, 'writing-track-count').fill('4');
   await next(page);
@@ -1883,22 +1985,39 @@ test('F04 all interventions in order, dependent validation and review with desel
   await hasText(page, '01/05/2027');
   await button(page, 'Modifica Progetto').click();
   await field(page, 'track-count').fill('1');
+  await progress(page, '2 di 4 sezioni completate');
+  assert.match(await status(page, 'production'), /Da rivedere.*Sola consultazione/s);
+  assert.match(await status(page, 'contact'), /Completata.*Sola consultazione/s);
+  assert.equal(await sectionTitle(page, 'summary').isDisabled(), true);
+  await panel(page, 'project').getByRole('link', { name: 'Vai a La produzione' }).click();
+  await focusIs(sectionTitle(page, 'production'));
+  assert.equal(await field(page, 'writing-track-count').inputValue(), '2');
+  assert.equal(await field(page, 'writing-track-count').isDisabled(), true);
+  await panel(page, 'production').getByRole('link', { name: 'Vai a Il progetto musicale' }).click();
+  await confirmSection(page, 'project');
+  await focusIs(sectionTitle(page, 'production'));
+  assert.equal(await field(page, 'writing-track-count').isEnabled(), true);
+  await hasText(page, 'Il numero di brani per questo intervento non può superare il totale.');
   await review(page);
-  await heading(page, 'La produzione');
   await focusIs(field(page, 'writing-track-count'));
-  await button(page, 'Indietro').click();
-  await heading(page, 'Il progetto musicale');
+  await sectionTitle(page, 'project').click();
   await field(page, 'track-count').fill('3');
-  await next(page);
+  await confirmSection(page, 'project');
   await checkbox(page, 'Registrazione').uncheck();
   await absent(field(page, 'other-instruments'));
   await absent(field(page, 'desired-gear'));
-  await next(page);
+  await hasText(page, 'Le risposte per «Registrazione» non saranno incluse nella richiesta. Verranno ripristinate se selezioni nuovamente l’opzione.');
+  await checkbox(page, 'Registrazione').check();
+  assert.equal(await field(page, 'other-instruments').inputValue(), 'Strumento di prova');
+  assert.equal(await field(page, 'desired-gear').inputValue(), 'Microfoni di prova');
+  await checkbox(page, 'Registrazione').uncheck();
   await review(page);
+  await progress(page, '4 di 4 sezioni completate');
   await absent(page.getByText('Strumento di prova', { exact: true }));
   await absent(page.getByText('Microfoni di prova', { exact: true }));
   await button(page, 'Modifica Interventi richiesti').click();
   await checkbox(page, 'Mix').uncheck();
+  assert.equal(await field(page, 'mix-final').getAttribute('required'), '');
   await review(page);
   await focusIs(field(page, 'mix-final'));
   await inGroup(page, /^I mix sono definitivi/, 'Da verificare').click();
@@ -1939,11 +2058,10 @@ test('F05 only shooting from its contextual CTA, external location and return to
   await hasText(page, 'Location fotografica di prova');
   await hasText(page, 'Quante immagini finali vorresti ricevere?');
   await button(page, 'Modifica Contenuti richiesti').click();
-  await focusIs(page.locator('#contact-step-title'));
-  await button(page, 'Indietro').click();
-  await heading(page, 'Conosciamoci');
-  await next(page);
-  await heading(page, 'Il concept');
+  await focusIs(sectionTitle(page, 'concept'));
+  await sectionTitle(page, 'profile').click();
+  await sectionTitle(page, 'profile').click();
+  await panel(page, 'concept').waitFor();
   await button(page, returnLabel).click();
   await button(page, 'Continua la compilazione').click();
   await focusIs(button(page, returnLabel));
@@ -1975,9 +2093,8 @@ test('F05 clip and social use one concept, visual ratios by keyboard and no draf
   await field(page, 'visual-references').fill('link non valido');
   await next(page);
   await focusIs(field(page, 'visual-references'));
-  await button(page, 'Indietro').click();
-  await heading(page, 'Conosciamoci');
-  await next(page);
+  await sectionTitle(page, 'profile').click();
+  await sectionTitle(page, 'profile').click();
   assert.equal(await field(page, 'visual-references').inputValue(), 'link non valido');
   await chooseConcept(page);
   await flowLayout(page);
@@ -2103,6 +2220,9 @@ test('F05 documentary, event and advertising briefs leave review when their trig
   }
   await absent(field(page, 'other-content'));
   await review(page);
+  await focusIs(sectionTitle(page, 'production'));
+  await confirmSection(page, 'production');
+  await confirmSection(page, 'contact');
   for (const value of ['Racconto di prova', 'Luogo di prova', '02/08/2027', 'Campagna da rimuovere', 'Territorio di prova', 'Altra tipologia di prova', 'Orizzontale 16:9']) {
     await absent(page.getByText(value, { exact: true }));
   }
@@ -2148,6 +2268,8 @@ test('F05 brand or agency activates advertising without a separate concept, clie
   await button(page, 'Modifica Profilo').click();
   await choose(page, 'Per il mio progetto artistico');
   await review(page);
+  await focusIs(sectionTitle(page, 'production'));
+  await confirmSection(page, 'production');
   await absent(page.getByText('Prodotto di prova', { exact: true }));
   await absent(page.getByText('Televisione', { exact: true }));
   await hasText(page, 'Instagram, Sito web');
@@ -2169,7 +2291,7 @@ test('orientation suggests both productions and transfers only compatible answer
     await choose(page, 'Artista solista / interprete');
     await field(page, 'stage-name').fill('Nome artistico di prova');
     await contact(page);
-    await button(page, 'Indietro').click();
+    await sectionTitle(page, 'request').click();
     await button(page, 'Esplora questo percorso').click();
     await heading(page, 'Vuoi esplorare questo percorso?');
     await button(page, 'Continua la compilazione').click();

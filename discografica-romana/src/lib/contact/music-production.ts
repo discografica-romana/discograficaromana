@@ -156,7 +156,9 @@ export const musicProductionPath = {
         help: 'Descrivi la tua idea, il suono che vorresti ottenere e gli aspetti sui quali senti di avere bisogno di supporto.' },
       { id: 'materials', label: 'Link a demo, registrazioni o riferimenti', type: 'url', summary: 'project' }
     ] },
-    { id: 'production', title: 'La produzione', short: 'Produzione', items: [
+    { id: 'production', title: 'La produzione', short: 'Produzione',
+      preview: { choice: 'music-activities', note: 'Gli approfondimenti compariranno in base agli interventi che selezionerai.' },
+      items: [
       { id: 'music-activities', label: 'Su quali aspetti vuoi lavorare?', type: 'checkbox', required: true,
         help: 'Seleziona uno o più interventi.', options: musicActivities, exclusive: 'guidance', summary: 'activities' },
       ...activityBlocks

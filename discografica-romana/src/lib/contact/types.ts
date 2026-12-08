@@ -22,7 +22,14 @@ export type Field = {
 
 export type FieldGroup = { id: string; fields: readonly Field[]; when?: Condition; shared?: boolean; title?: string; intro?: string; note?: string; summarize?: boolean };
 export type FieldItem = Field | FieldGroup;
-export type Step = { id: string; title: string; short?: string; heading?: string; items: readonly FieldItem[] };
+export type Step = {
+  id: string;
+  title: string;
+  short?: string;
+  heading?: string;
+  items: readonly FieldItem[];
+  preview?: { choice: string; note: string };
+};
 export type Path = {
   id: ChoiceId;
   kicker: string;

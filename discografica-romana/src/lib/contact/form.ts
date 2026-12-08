@@ -25,7 +25,7 @@ export function visibleOptions(options: readonly Option[], answers: Answers) {
   return options.filter((option) => !option.when || option.when(answers));
 }
 
-function activeValue(field: Field, answers: Answers) {
+export function activeValue(field: Field, answers: Answers) {
   const value = answers[field.id];
   if (field.type === 'urls' && typeof value !== 'string') return value?.map((url) => url.trim()).filter(Boolean);
   if ('options' in field && field.options.some((option) => option.when)) {
@@ -170,6 +170,19 @@ export function transferAnswers(from: Path | undefined, to: Path | undefined, an
 
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumSignificantDigits: 17 });
 
+export function displayAnswer(field: Field, answers: Answers) {
+  const value = activeValue(field, answers);
+  if ('options' in field) {
+    const selected = typeof value === 'string' ? [value] : value ?? [];
+    return field.options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(', ');
+  }
+  if ('allowUnknown' in field && value === unknownValue) return 'Da definire';
+  if (field.type === 'euro') return euro.format(Number(value));
+  if (field.type === 'date' && typeof value === 'string') return value.split('-').reverse().join('/');
+  if (field.type === 'urls' && typeof value !== 'string') return value?.join('\n') ?? '';
+  return String(value ?? '').trim();
+}
+
 export function summarySections(path: Path, answers: Answers) {
   const active = activeAnswers(path, answers);
   const steps = path.steps.map((step) => ({
@@ -186,25 +199,9 @@ export function summarySections(path: Path, answers: Answers) {
     ...section,
     editSteps: steps.filter((step) => step.fields.some((field) => field.summary === section.id && Object.hasOwn(active, field.id))),
     entries: fields.filter((field) => field.summary === section.id && Object.hasOwn(active, field.id))
-      .map((field) => {
-        const value = active[field.id];
-        let display: string;
-        if ('options' in field) {
-          const selected = typeof value === 'string' ? [value] : value ?? [];
-          display = field.options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(', ');
-        } else if ('allowUnknown' in field && applies(field.allowUnknown, answers) && value === unknownValue) {
-          display = 'Da definire';
-        } else if (field.type === 'euro') {
-          display = euro.format(Number(value));
-        } else if (field.type === 'date' && typeof value === 'string') {
-          display = value.split('-').reverse().join('/');
-        } else if (field.type === 'urls' && typeof value !== 'string') {
-          display = value?.join('\n') ?? '';
-        } else {
-          display = String(value).trim();
-        }
-        return { id: field.id, label: fieldLabel(field, answers), display, highlighted: field.highlight?.(answers) };
-      })
+      .map((field) => ({
+        id: field.id, label: fieldLabel(field, answers), display: displayAnswer(field, answers), highlighted: field.highlight?.(answers)
+      }))
   })).filter((section) => section.entries.length).map(({ entries, ...section }) => {
     const groups = new Map<string, { id: string; title?: string; entries: typeof entries }>();
     for (const entry of entries) {

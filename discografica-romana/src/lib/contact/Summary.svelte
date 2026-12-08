@@ -3,11 +3,10 @@
   import type { Answers, Path } from './types';
   import VinylSummary from './VinylSummary.svelte';
 
-  let { path, answers, onedit, onback, oncomplete }: {
+  let { path, answers, onedit, oncomplete }: {
     path: Path;
     answers: Answers;
     onedit: (step: string) => void;
-    onback: () => void;
     oncomplete: () => void;
   } = $props();
   let action = $derived(typeof path.summary.action === 'function' ? path.summary.action(answers) : path.summary.action);
@@ -43,5 +42,4 @@
 {#if note}<p class="contact-help">{note}</p>{/if}
 <div class="dr-actions">
   <button type="button" class="dr-button dr-button-primary" onclick={oncomplete}>{action}</button>
-  <button type="button" class="dr-button dr-button-outline" onclick={onback}>Indietro</button>
 </div>
