@@ -174,18 +174,23 @@ test('guided sections are all visible, keyboard consultable and counted only aft
     ['Come possiamo contattarti?', 'false', false], ['Rivedi la tua richiesta', 'false', true]
   ]);
   assert.equal(await page.getByRole('progressbar').count(), 1);
+  assert.equal(await page.getByText('Puoi consultare tutte le sezioni. Completale in ordine per proseguire.', { exact: true }).count(), 1);
+  assert.equal(await page.locator('#contact-section-summary-status').innerText(), 'Disponibile al termine della compilazione.');
+  assert.equal(await page.locator('.contact-section-current [aria-current="step"]').getAttribute('id'), 'contact-section-profile');
   await progress(page, '0 di 3 sezioni completate');
   await sectionTitle(page, 'contact').focus();
   await page.keyboard.press('Enter');
   await panel(page, 'contact').waitFor();
   await field(page, 'email').waitFor();
   assert.equal(await field(page, 'email').isDisabled(), true);
-  assert.equal(await panel(page, 'contact').getByRole('button', { name: 'Rivedi la richiesta' }).isDisabled(), true);
+  await absent(panel(page, 'contact').locator('button[type="submit"]'));
   await sectionTitle(page, 'project').press('Space');
   await panel(page, 'project').waitFor();
   await panel(page, 'profile').waitFor();
   await panel(page, 'contact').waitFor();
-  await panel(page, 'contact').getByRole('link', { name: 'Vai a Conosciamoci' }).press('Enter');
+  const unlock = panel(page, 'contact').getByRole('link', { name: 'Vai alla sezione' });
+  assert.equal(await unlock.getAttribute('href'), '#contact-section-profile');
+  await unlock.press('Enter');
   await focusIs(sectionTitle(page, 'profile'));
   await belowHeader(sectionTitle(page, 'profile'));
   await flowLayout(page);
@@ -200,7 +205,11 @@ test('guided sections are all visible, keyboard consultable and counted only aft
   await focusIs(sectionTitle(page, 'project'));
   await belowHeader(sectionTitle(page, 'project'));
   await progress(page, '1 di 3 sezioni completate');
+  await page.locator('#contact-section-profile-summary').waitFor();
   await sectionTitle(page, 'profile').press('Enter');
+  await absent(page.locator('#contact-section-profile-summary'));
+  assert.equal(await page.locator('.contact-section-current [aria-current="step"]').getAttribute('id'), 'contact-section-project');
+  assert.equal(await page.locator('#contact-section-profile-status').evaluate((node) => node.classList.contains('sr-only')), true);
   await progress(page, '1 di 3 sezioni completate');
   assert.match(await status(page, 'profile'), /Completata/);
   await field(page, 'stage-name').fill('Nome di prova');
@@ -1208,7 +1217,7 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
   await format.press('ArrowRight');
   assert.equal(await firstChecked(page, 'format').inputValue(), '10');
   await choose(page, 'Doppio vinile');
-  const projectLink = panel(page, 'disc').getByRole('link', { name: 'Vai a Il progetto discografico' });
+  const projectLink = panel(page, 'disc').getByRole('link', { name: 'Vai alla sezione' });
   await focusIs(projectLink);
   assert.equal(await field(page, 'pressing').isDisabled(), true);
   await projectLink.press('Enter');
@@ -1269,7 +1278,7 @@ test('vinyl visual preferences, custom run, side durations, packaging, artwork a
   assert.equal(await panel(page, 'summary').locator('.vinyl-preview .special').count(), 2);
   await button(page, 'Modifica Configurazione del disco').click();
   await choose(page, 'Disco singolo');
-  await panel(page, 'disc').getByRole('link', { name: 'Vai a Il progetto discografico' }).click();
+  await panel(page, 'disc').getByRole('link', { name: 'Vai alla sezione' }).click();
   await confirmSection(page, 'project');
   await confirmSection(page, 'disc');
   await heading(page, 'Riepilogo');
@@ -1292,8 +1301,8 @@ test('studio booking preferences, validation and branch changes from review', ()
   await sectionTitle(page, 'details').press('Enter');
   await panel(page, 'details').getByText('Le domande compariranno dopo la scelta in «La tua esigenza».').waitFor();
   assert.equal(await panel(page, 'details').locator('.contact-field').count(), 0);
-  assert.equal(await panel(page, 'details').getByRole('button', { name: 'Continua' }).isDisabled(), true);
-  await panel(page, 'details').getByRole('link', { name: 'Vai a La tua esigenza' }).press('Enter');
+  await absent(panel(page, 'details').locator('button[type="submit"]'));
+  await panel(page, 'details').getByRole('link', { name: 'Vai alla sezione' }).press('Enter');
   await focusIs(sectionTitle(page, 'purpose'));
   await confirmSection(page, 'purpose');
   await focusIs(field(page, 'studio-purpose'));
@@ -1842,7 +1851,7 @@ test('F04 embedded studio choice preserves errors and draft, completes locally a
   assert.match(await preference.textContent(), /Enisslab/);
 
   assert.equal(await field(page, 'music-activities').isDisabled(), true);
-  await panel(page, 'production').getByRole('link', { name: 'Vai a Conosciamoci' }).click();
+  await panel(page, 'production').getByRole('link', { name: 'Vai alla sezione' }).click();
   await confirmSection(page, 'profile');
   assert.equal(await field(page, 'music-activities').isEnabled(), true);
   assert.equal(await invalidMessage.textContent(), errorCopy);
@@ -1993,7 +2002,7 @@ test('F04 all interventions in order, dependent validation and review with desel
   await focusIs(sectionTitle(page, 'production'));
   assert.equal(await field(page, 'writing-track-count').inputValue(), '2');
   assert.equal(await field(page, 'writing-track-count').isDisabled(), true);
-  await panel(page, 'production').getByRole('link', { name: 'Vai a Il progetto musicale' }).click();
+  await panel(page, 'production').getByRole('link', { name: 'Vai alla sezione' }).click();
   await confirmSection(page, 'project');
   await focusIs(sectionTitle(page, 'production'));
   assert.equal(await field(page, 'writing-track-count').isEnabled(), true);

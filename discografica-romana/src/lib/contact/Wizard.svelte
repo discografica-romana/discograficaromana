@@ -224,16 +224,16 @@
     {@const blocker = locked ? path.steps[firstPending] : undefined}
     {@const fields = visibleFields(step.items, answers)}
     {@const errors = errorsFor(index)}
-    <SectionDisclosure id={step.id} title={step.heading ?? step.title} {status} {locked}
+    <SectionDisclosure id={step.id} title={step.heading ?? step.title} {status} {locked} current={index === firstPending}
       summary={confirmed[index] ? sectionSummary(step, answers) : undefined} open={Boolean(opened[step.id])}
       ontoggle={() => { opened[step.id] = !opened[step.id]; }}>
       {#if blocker}
         <div class="contact-section-note">
-          <p>Per compilare questa sezione, completa e conferma «{blocker.heading ?? blocker.title}».</p>
-          {#if confirmed[index]}<p>Le tue risposte e la conferma sono conservate.</p>{/if}
+          <p id={'contact-blocker-' + step.id}>Completa prima la sezione «{blocker.heading ?? blocker.title}» per poter compilare questa sezione.</p>
           <a id={'contact-unlock-' + step.id} class="dr-text-link contact-link" href={'#' + sectionId(blocker.id)}
+            aria-describedby={'contact-blocker-' + step.id}
             onclick={(event) => { event.preventDefault(); reach(firstPending); }}>
-            Vai a {blocker.heading ?? blocker.title}
+            Vai alla sezione
           </a>
         </div>
         {#if step.preview && !active[step.preview.choice]}
@@ -293,11 +293,13 @@
               </div>
             </aside>
           {/if}
-          <div class="dr-actions">
-            <button id={nextId(step.id)} type="submit" class="dr-button dr-button-primary">
-              {editingSummary || index === path.steps.length - 1 ? path.summary.review : 'Continua'}
-            </button>
-          </div>
+          {#if !locked}
+            <div class="dr-actions">
+              <button id={nextId(step.id)} type="submit" class="dr-button dr-button-primary">
+                {editingSummary || index === path.steps.length - 1 ? path.summary.review : 'Continua'}
+              </button>
+            </div>
+          {/if}
         </fieldset>
       </form>
     </SectionDisclosure>

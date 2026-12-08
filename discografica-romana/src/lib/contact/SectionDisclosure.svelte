@@ -1,21 +1,22 @@
 <script lang="ts">
-  import { Check, ChevronDown, Circle, Lock, Pencil, RotateCcw } from 'lucide-svelte';
+  import { Check, ChevronDown, Lock, RotateCcw } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
 
   const statuses = {
-    pending: { label: 'Da compilare', icon: Circle },
-    current: { label: 'In compilazione', icon: Pencil },
-    confirmed: { label: 'Completata', icon: Check },
-    revision: { label: 'Da rivedere', icon: RotateCcw },
-    ready: { label: 'Disponibile', icon: Check },
-    unavailable: { label: 'Non disponibile', icon: Lock }
+    pending: 'Da compilare',
+    current: 'In compilazione',
+    confirmed: 'Completata',
+    revision: 'Da rivedere',
+    ready: 'Disponibile',
+    unavailable: 'Disponibile al termine della compilazione.'
   };
 
-  let { id, title, status, open, locked = false, disabled = false, summary, ontoggle, children }: {
+  let { id, title, status, open, current = false, locked = false, disabled = false, summary, ontoggle, children }: {
     id: string;
     title: string;
     status: keyof typeof statuses;
     open: boolean;
+    current?: boolean;
     locked?: boolean;
     disabled?: boolean;
     summary?: string;
@@ -24,21 +25,28 @@
   } = $props();
   const prefix = 'contact-section-';
   let heading = $derived(prefix + id);
-  let Icon = $derived(statuses[status].icon);
+  let showSummary = $derived(!open && Boolean(summary));
 </script>
 
-<section class="contact-section" data-status={status}>
+<section class="contact-section" data-status={status} class:contact-section-current={current}>
   <h3>
-    <button id={heading} class="contact-section-toggle" type="button" aria-expanded={open}
+    <button id={heading} class="contact-section-toggle" type="button" aria-expanded={open} aria-current={current ? 'step' : undefined}
       aria-controls={heading + '-body'} aria-labelledby={heading + '-label'}
-      aria-describedby={heading + '-status' + (summary ? ' ' + heading + '-summary' : '')} {disabled} onclick={ontoggle}>
-      <span class="contact-section-label" id={heading + '-label'}>{title}</span>
-      <span class="contact-section-status" id={heading + '-status'}>
-        <Icon size={16} aria-hidden="true" /> {statuses[status].label}
-        {#if locked && !disabled}<span class="contact-section-lock"><Lock size={14} aria-hidden="true" /> Sola consultazione</span>{/if}
+      aria-describedby={heading + '-status' + (showSummary ? ' ' + heading + '-summary' : '')} {disabled} onclick={ontoggle}>
+      <span class="contact-section-name">
+        {#if status === 'confirmed'}<Check class="contact-section-check" size={18} aria-hidden="true" />{/if}
+        <span class="contact-section-label" id={heading + '-label'}>{title}</span>
       </span>
-      {#if summary}<span class="contact-section-summary" id={heading + '-summary'}>{summary}</span>{/if}
-      {#if !disabled}<ChevronDown class="contact-section-chevron" size={20} aria-hidden="true" />{/if}
+      <span class="contact-section-icons">
+        {#if locked || disabled}<Lock size={15} aria-hidden="true" />{/if}
+        {#if !disabled}<ChevronDown class="contact-section-chevron" size={20} aria-hidden="true" />{/if}
+      </span>
+      <span id={heading + '-status'} class="contact-section-status" class:sr-only={status !== 'revision' && !disabled}>
+        {#if status === 'revision'}<RotateCcw size={15} aria-hidden="true" />{/if}
+        {statuses[status]}
+        {#if locked}<span class="sr-only">Sola consultazione.</span>{/if}
+      </span>
+      {#if showSummary}<span class="contact-section-summary" id={heading + '-summary'}>{summary}</span>{/if}
     </button>
   </h3>
   <div id={heading + '-body'} class="contact-section-body" hidden={!open}>

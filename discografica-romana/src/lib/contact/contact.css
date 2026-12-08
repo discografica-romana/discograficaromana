@@ -56,6 +56,7 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
 
 .contact-progress { padding-block: .6rem 1.15rem; }
 .contact-progress p { margin-bottom: .45rem; color: var(--dr-soft); font-size: .92rem; }
+.contact-progress .contact-progress-help { margin: .65rem 0 0; }
 .contact-progress progress {
   display: block;
   width: 100%;
@@ -87,11 +88,14 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
   cursor: pointer;
 }
 .contact-section-toggle:disabled { cursor: default; }
-.contact-section-toggle:enabled:hover .contact-section-label,
-.contact-section-toggle[aria-expanded='true'] .contact-section-label { color: var(--accent); }
+.contact-section-current .contact-section-label,
+.contact-section-check { color: var(--accent); }
 .contact-section-label { font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 700; }
-.contact-section-status,
-.contact-section-lock { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; }
+.contact-section-name,
+.contact-section-icons,
+.contact-section-status { display: flex; align-items: center; gap: .45rem; }
+.contact-section-icons { justify-content: flex-end; color: var(--dr-soft); }
+.contact-section-toggle svg { flex: none; }
 .contact-section-status,
 .contact-section-summary {
   grid-column: 1;
@@ -99,15 +103,11 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
   font-size: .875rem;
   font-weight: 400;
 }
-.contact-section-lock { margin-inline-start: .45rem; }
-.contact-section[data-status='confirmed'] .contact-section-status > svg,
-.contact-section[data-status='current'] .contact-section-status > svg { color: var(--accent); }
 .contact-section-summary {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.contact-section-chevron { grid-area: 1 / 2 / span 2; }
 .contact-section-toggle[aria-expanded='true'] .contact-section-chevron { transform: rotate(180deg); }
 .contact-section-body { padding-block: .45rem 1.5rem; }
 .contact-section-fields {
@@ -118,12 +118,6 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
 }
 .contact-section-fields:disabled .contact-option { cursor: default; }
 .contact-section-fields:disabled :is(input, select, textarea, button) { opacity: 1; }
-.contact-section-fields:disabled .dr-button-primary {
-  border-color: var(--dr-line);
-  background: var(--bg);
-  color: var(--dr-soft);
-  cursor: default;
-}
 .contact-section-note {
   margin-block: .35rem .85rem;
   border-inline-start: 2px solid var(--dr-line);

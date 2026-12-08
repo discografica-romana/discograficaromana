@@ -315,9 +315,11 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         const review = page.locator('#contact-section-summary');
         assert.equal(await progress.getAttribute('aria-valuetext'), '0 di 2 sezioni completate');
         assert.equal(await review.isDisabled(), true);
+        assert.equal(await page.locator('#contact-section-summary-status').innerText(), 'Disponibile al termine della compilazione.');
         await profile.press('Enter');
         assert.equal(await field('email').isVisible(), true);
         assert.equal(await field('email').isDisabled(), true);
+        assert.equal(await page.locator('#contact-section-profile-body button[type="submit"]').count(), 0);
         assert.equal(await page.locator('#contact-section-request').getAttribute('aria-expanded'), 'true');
         await profile.press('Enter');
         await page.getByRole('radio', { name: "Ho un'altra richiesta", exact: true }).check();
@@ -332,6 +334,8 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await field('email').fill('staging-marker@example.test');
         await button('Rivedi il messaggio').click();
         await review.and(page.locator(':focus')).waitFor();
+        assert.equal(await review.isEnabled(), true);
+        assert.equal(await page.getByText('Disponibile al termine della compilazione.', { exact: true }).count(), 0);
         assert.equal(await progress.getAttribute('aria-valuetext'), '2 di 2 sezioni completate');
         await page.locator('.contact-summary').getByText(marker, { exact: true }).first().waitFor();
         await button('Invia il tuo messaggio').click();
