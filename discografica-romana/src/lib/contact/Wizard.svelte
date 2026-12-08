@@ -183,11 +183,6 @@
 {#if !embedded}<p class="dr-kicker">{path.kicker}</p>{/if}
 <h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
 <p class="contact-intro">{path.intro}</p>
-{#if !embedded && path.tags}
-  <ul class="contact-tags">
-    {#each path.tags as tag (tag)}<li>{tag}</li>{/each}
-  </ul>
-{/if}
 
 {#if studio}
   <div class="contact-studio-preference">
