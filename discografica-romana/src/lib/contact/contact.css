@@ -55,6 +55,9 @@ html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
 html:has(.contact-confirmation:modal) { overflow: hidden; }
 
 .contact-progress-help { color: var(--dr-soft); font-size: .95rem; }
+.contact-experience.dr-page-body:has(.contact-progress-slot) {
+  min-block-size: calc(100dvh - var(--topbar-height) + 1px);
+}
 .contact-progress {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -71,7 +74,14 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
   border-block-start: 1px solid var(--dr-line);
   z-index: 1;
 }
-.contact-progress-floating { position: sticky; inset-block-end: 0; }
+.contact-progress-reserved { min-block-size: var(--contact-progress-height); }
+.contact-progress-floating {
+  position: fixed;
+  inset: auto 0 0;
+  inline-size: auto;
+  margin: 0;
+}
+.contact-progress-hidden { visibility: hidden; }
 html:has(.contact-progress-floating) { scroll-padding-block-end: var(--contact-progress-offset, 0px); }
 .contact-progress p { grid-area: count; color: var(--dr-soft); font-size: .92rem; }
 .contact-progress button { grid-area: action; min-height: 2.75rem; padding: .4rem .7rem; font-size: .95rem; }

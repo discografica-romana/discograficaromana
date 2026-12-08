@@ -10,7 +10,9 @@
   } = $props();
   let label = $derived(`${completed} di ${total} sezioni completate`);
   let bar: HTMLDivElement;
+  let slot: HTMLDivElement;
   let floating = $state(false);
+  let visible = $state(false);
 
   onMount(() => {
     const root = document.documentElement;
@@ -21,8 +23,20 @@
     }).virtualKeyboard;
     let viewportWidth = window.innerWidth;
     let viewportHeight = viewport?.height ?? window.innerHeight;
-    const panel = bar.closest('.contact-panel');
-    let inForm = false;
+    const panel = slot.closest('.contact-panel');
+    const header = document.querySelector('.dr-header');
+    const footer = document.querySelector('.dr-footer');
+
+    function updateVisibility() {
+      const bounds = panel?.getBoundingClientRect();
+      const viewportBottom = root.clientHeight;
+      const formInView = bounds && bounds.top < viewportBottom
+        && bounds.bottom > (header?.getBoundingClientRect().bottom ?? 0);
+      const footerInView = footer && footer.getBoundingClientRect().top < viewportBottom;
+      visible = !floating || Boolean(formInView && !footerInView);
+      root.style.setProperty('--contact-progress-offset', floating && visible
+        ? `${bar.offsetHeight + 8}px` : '0px');
+    }
 
     function update() {
       bar.style.setProperty('--contact-progress-width', `${root.clientWidth}px`);
@@ -40,31 +54,32 @@
       const keyboardOpen = Boolean(keyboard?.boundingRect.height)
         || Boolean(touch.matches && typing && viewport && viewport.scale === 1 && viewportHeight - viewport.height > 150);
       floating = !keyboardOpen && (!touch.matches || Boolean(viewport || keyboard));
-      root.style.setProperty('--contact-progress-offset', floating && inForm ? `${bar.offsetHeight + 8}px` : '0px');
+      slot.style.setProperty('--contact-progress-height', `${bar.offsetHeight}px`);
+      updateVisibility();
     }
 
     async function keepFocusVisible(event: FocusEvent) {
       update();
       const target = event.target;
       await tick();
-      if (floating && inForm && target instanceof HTMLElement && panel?.contains(target) && !bar.contains(target)
+      if (floating && visible && target instanceof HTMLElement && panel?.contains(target) && !bar.contains(target)
         && document.activeElement === target
         && target.getBoundingClientRect().bottom > bar.getBoundingClientRect().top) {
         target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
     }
 
-    const intersection = new IntersectionObserver(([entry]) => {
-      inForm = entry.isIntersecting;
-      update();
-    });
+    const intersection = new IntersectionObserver(updateVisibility);
     if (panel) intersection.observe(panel);
+    if (footer) intersection.observe(footer);
     const resize = new ResizeObserver(update);
     resize.observe(bar);
     resize.observe(root);
+    if (panel) resize.observe(panel);
     viewport?.addEventListener('resize', update);
     keyboard?.addEventListener('geometrychange', update);
     window.addEventListener('resize', update);
+    window.addEventListener('scroll', updateVisibility, { passive: true });
     document.addEventListener('focusin', keepFocusVisible);
     update();
     return () => {
@@ -73,16 +88,20 @@
       viewport?.removeEventListener('resize', update);
       keyboard?.removeEventListener('geometrychange', update);
       window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', updateVisibility);
       document.removeEventListener('focusin', keepFocusVisible);
       root.style.removeProperty('--contact-progress-offset');
     };
   });
 </script>
 
-<div class="contact-progress" class:contact-progress-floating={floating} bind:this={bar}>
-  <p>{label}</p>
-  {#if ready}
-    <button class="dr-button dr-button-primary" type="button" onclick={onreview}>{action}</button>
-  {/if}
-  <progress aria-label="Avanzamento della compilazione" aria-valuetext={label} max={total} value={completed}></progress>
+<div class="contact-progress-slot" class:contact-progress-reserved={floating} bind:this={slot}>
+  <div class="contact-progress" class:contact-progress-floating={floating} class:contact-progress-hidden={!visible}
+    bind:this={bar}>
+    <p>{label}</p>
+    {#if ready}
+      <button class="dr-button dr-button-primary" type="button" onclick={onreview}>{action}</button>
+    {/if}
+    <progress aria-label="Avanzamento della compilazione" aria-valuetext={label} max={total} value={completed}></progress>
+  </div>
 </div>

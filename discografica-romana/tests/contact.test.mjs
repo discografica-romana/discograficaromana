@@ -51,8 +51,9 @@ async function expectFieldError(page, id) {
   await fieldError(page, id).waitFor();
 }
 const status = (page, id) => page.locator('#contact-section-' + id + '-status').innerText();
-const progress = (page, text) => page.getByRole('progressbar', { name: 'Avanzamento della compilazione' })
-  .and(page.locator(`[aria-valuetext="${text}"]`)).waitFor();
+const progress = (page, text) => page.getByRole('progressbar', {
+  name: 'Avanzamento della compilazione', includeHidden: true
+}).and(page.locator(`[aria-valuetext="${text}"]`)).waitFor({ state: 'attached' });
 const choose = (page, label) => page.getByRole('radio', { name: label, exact: true }).click();
 const activity = (page, label) => page.getByRole('checkbox', { name: label, exact: true }).check();
 const selectorHeading = 'Che cosa vuoi realizzare?';
@@ -95,13 +96,14 @@ async function barAtBottom(page) {
     const width = document.documentElement.clientWidth;
     const track = node.querySelector('progress').getBoundingClientRect();
     return {
+      position: getComputedStyle(node).position,
       bottom: Math.abs(bottom - innerHeight) <= 1,
       fullWidth: Math.abs(left) < 1 && Math.abs(right - width) < 1,
       noOverflow: document.documentElement.scrollWidth === width,
       headerBackground: getComputedStyle(node).backgroundColor === getComputedStyle(document.querySelector('.dr-header')).backgroundColor,
       track: track.left > left && track.right < right && track.width > width * .85
     };
-  }), { bottom: true, fullWidth: true, noOverflow: true, headerBackground: true, track: true });
+  }), { position: 'fixed', bottom: true, fullWidth: true, noOverflow: true, headerBackground: true, track: true });
 }
 
 async function selectorLayout(page) {
@@ -693,7 +695,12 @@ test('phase 04 contextual entry points and the retained collaboration alias', ()
 
 const group = (page, name) => page.getByRole('group', { name });
 const inGroup = (page, name, label) => group(page, name).getByRole('radio', { name: label, exact: true });
-const review = (page) => button(page, 'Rivedi la richiesta').click();
+async function review(page) {
+  if (await page.locator('.contact-progress-hidden').count()) {
+    await page.locator('.contact-experience').evaluate((node) => node.scrollIntoView({ block: 'start' }));
+  }
+  await button(page, 'Rivedi la richiesta').click();
+}
 const firstChecked = (page, id) => page.locator('input[name="contact-field-' + id + '"]:checked');
 
 const releasePath = '/contact?richiesta=uscita';
@@ -1748,7 +1755,7 @@ test('a keyboard-sized visual viewport change moves the progress bar into flow',
     Object.defineProperty(viewport, 'height', { configurable: true, value: viewport.height - 70 });
     viewport.dispatchEvent(new Event('resize'));
   });
-  assert.equal(await bar.evaluate((node) => getComputedStyle(node).position), 'sticky');
+  assert.equal(await bar.evaluate((node) => getComputedStyle(node).position), 'fixed');
   await page.evaluate(() => {
     const viewport = window.visualViewport;
     Object.defineProperty(viewport, 'height', { configurable: true, value: viewport.height - 250 });
@@ -1826,10 +1833,28 @@ async function belowProgress(control) {
 }
 
 for (const width of [1440, 390]) {
+  test(`progress stays fixed near the end of Contatti at ${width}px`, () => scenario(async (page) => {
+    await open(page, project);
+    await barAtBottom(page);
+    await choose(page, 'Artista solista / interprete');
+    await field(page, 'idea').evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await barAtBottom(page);
+    await sectionTitle(page, 'contact').press('Enter');
+    const footer = page.locator('.dr-footer');
+    const nearFooter = () => footer.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - innerHeight - 20));
+    await nearFooter();
+    await barAtBottom(page);
+    assert.ok(await footer.evaluate((node) => node.getBoundingClientRect().top >= innerHeight));
+    await footer.evaluate((node) => node.scrollIntoView({ block: 'start' }));
+    await page.locator('.contact-progress').waitFor({ state: 'hidden' });
+    await nearFooter();
+    await barAtBottom(page);
+  }, width));
+
   test(`progress follows the embedded form at ${width}px`, () => scenario(async (page) => {
     await open(page, '/services/produzione-musicale');
     const bar = page.locator('.contact-progress');
-    assert.equal(await bar.evaluate((node) => node.getBoundingClientRect().top >= innerHeight), true);
+    await bar.waitFor({ state: 'hidden' });
     await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).press('Enter');
     await focusIs(page.locator('#contact-path-title'));
     await barAtBottom(page);
@@ -1837,8 +1862,14 @@ for (const width of [1440, 390]) {
     await barAtBottom(page);
     await field(page, 'music-client').press('Tab');
     await belowProgress(page.locator(':focus'));
+    await sectionTitle(page, 'contact').press('Enter');
+    const nearLastSection = () => sectionTitle(page, 'contact').evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await nearLastSection();
+    await barAtBottom(page);
     await page.locator('.dr-footer').evaluate((node) => node.scrollIntoView({ block: 'start' }));
-    assert.equal(await bar.evaluate((node) => node.getBoundingClientRect().bottom <= document.querySelector('.dr-footer').getBoundingClientRect().top), true);
+    await bar.waitFor({ state: 'hidden' });
+    await nearLastSection();
+    await barAtBottom(page);
   }, width));
 }
 
