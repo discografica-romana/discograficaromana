@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { getChoice, type ChoiceId } from './choices';
   import { focusContact as focus } from './focus';
-  import { activeAnswers, validate, visibleFields, type Errors } from './form';
+  import { activeAnswers, isAnswered, visibleFields } from './form';
   import { musicStudioPreference, musicStudioPreferenceOptions } from './music-production';
   import { suggestedPath } from './paths';
   import {
-    affectedSection, inactiveResponses, incompatibleFields, removedChoice, sameAnswer, sectionSummary,
-    stillInactive, type InactiveResponse
+    dependentErrors, inactiveResponses, newRequirements, removedChoice, sameAnswer, sectionSummary,
+    sectionValidity, stillInactive, type InactiveResponse
   } from './sections';
-  import type { Answers, Path } from './types';
+  import type { AnswerOptions, Answers, Path } from './types';
   import FieldGroup from './FieldGroup.svelte';
   import Progress from './Progress.svelte';
   import SectionDisclosure from './SectionDisclosure.svelte';
@@ -27,24 +27,18 @@
 
   type Notices = {
     inactive: { choice?: string; responses: InactiveResponse[] }[];
-    incompatible: Record<number, string[]>;
+    dependencies: Record<number, { incompatible: string[]; required: string[] }>;
   };
   let opened = $state<Record<string, boolean>>(untrack(() => ({ [path.steps[0].id]: true })));
-  let confirmations = $state<Record<string, boolean>>({});
-  let revisions = $state<Record<string, boolean>>({});
-  let started = $state<Record<string, boolean>>({});
-  let shownErrors = $state<Record<string, Errors>>({});
+  let exposed = $state<Record<string, boolean>>({});
   let notices = $state<Record<string, Notices>>({});
   let badInputs = $state.raw<ReadonlySet<string>>(new Set());
   let summaryOpen = $state(false);
-  let editingSummary = $state(false);
   let dismissedSuggestion = $state<ChoiceId>();
 
   let active = $derived(activeAnswers(path, answers));
-  let validities = $derived(path.steps.map((step) => validate(step.items, answers, badInputs)));
-  let confirmed = $derived(path.steps.map((step, index) =>
-    Boolean(confirmations[step.id] && !revisions[step.id] && !Object.keys(validities[index]).length)));
-  let firstPending = $derived(confirmed.indexOf(false));
+  let validities = $derived(path.steps.map((step) => sectionValidity(step, answers, badInputs)));
+  let firstPending = $derived(validities.findIndex(({ valid }) => !valid));
   let ready = $derived(firstPending === -1);
   let suggestedId = $derived(path.id === 'orientamento' ? suggestedPath(answers) : undefined);
   let suggestion = $derived(suggestedId && dismissedSuggestion !== suggestedId ? getChoice(suggestedId) : undefined);
@@ -54,7 +48,6 @@
     : undefined);
 
   const sectionId = (id: string) => 'contact-section-' + id;
-  const nextId = (id: string) => 'contact-next-' + id;
 
   function reach(index: number, error?: string) {
     const step = path.steps[index];
@@ -66,7 +59,8 @@
     answer(0, musicStudioPreference, value);
   }
 
-  function answer(index: number, id: string, value: string | readonly string[], badInput = false) {
+  function answer(index: number, id: string, value: string | readonly string[],
+    { badInput = false, report = false, removedIndex }: AnswerOptions = {}) {
     const before = answers;
     const after = { ...before, [id]: value };
     const badInputChanged = badInput !== badInputs.has(id);
@@ -81,81 +75,80 @@
     if (badInput) nextBadInputs.add(id);
     else nextBadInputs.delete(id);
 
+    const focused = document.activeElement;
     const inactive = inactiveResponses(active, nextActive, id);
-    const incompatible: Record<number, string[]> = {};
-    let earlierRevision = false;
+    const notice: Notices = notices[id] ?? { inactive: [], dependencies: {} };
+    const previousValue = before[id];
+    if (removedIndex !== undefined && Array.isArray(previousValue)) {
+      for (let position = removedIndex; position < previousValue.length; position += 1) {
+        exposed[id + '-' + position] = Boolean(exposed[id + '-' + (position + 1)]);
+      }
+    }
+
+    const next = path.steps.map((candidate) => {
+      const { errors } = sectionValidity(candidate, after, nextBadInputs);
+      return { errors, fields: visibleFields(candidate.items, after), dependent: dependentErrors(candidate, after, errors) };
+    });
     for (const [position, candidate] of path.steps.entries()) {
-      const currentErrors = validate(candidate.items, after, nextBadInputs);
-      const fields = visibleFields(candidate.items, after);
-      const affected = incompatibleFields(fields, after, validities[position], currentErrors, id);
-      if (affected.length) incompatible[position] = affected;
-
-      if (changed && confirmations[candidate.id] && (index === position || affectedSection(candidate, before, after, currentErrors))) {
-        confirmations[candidate.id] = false;
-        revisions[candidate.id] = true;
-        earlierRevision ||= position < index;
-      } else if (affected.length) {
-        revisions[candidate.id] = true;
-      }
-
-      const previous = shownErrors[candidate.id] ?? {};
-      const referenceError = Array.isArray(value) && Object.keys(previous).some((key) => key.startsWith(id + '-'));
-      shownErrors[candidate.id] = Object.fromEntries(Object.entries(currentErrors).filter(([key]) =>
-        previous[key] || (referenceError && key.startsWith(id + '-'))
-      ));
-
-      for (const notice of Object.values(notices)) {
-        const remaining = notice.incompatible[position]?.filter((field) => currentErrors[field] && field !== id);
-        if (remaining?.length) notice.incompatible[position] = remaining;
-        else delete notice.incompatible[position];
-      }
+      const { errors, dependent } = next[position];
+      const incompatible = dependent
+        .filter((field) => field !== id && errors[field] !== validities[position].errors[field]);
+      const required = changed && isAnswered(before[id])
+        ? newRequirements(candidate, before, after, errors) : [];
+      const previous = notice.dependencies[position];
+      if (incompatible.length || required.length) notice.dependencies[position] = {
+        incompatible: [...new Set([...(previous?.incompatible ?? []), ...incompatible])],
+        required: [...new Set([...(previous?.required ?? []), ...required])]
+      };
     }
-
-    if (!changed) {
-      onanswer(id, value, false);
-      return;
+    for (const key of Object.keys(exposed)) {
+      if (next.some(({ errors, fields }) => !errors[key] && fields.some((field) =>
+        field.id === key || (field.type === 'urls' && key.startsWith(field.id + '-'))
+      ))) delete exposed[key];
     }
+    if (report && next[index].errors[id]) exposed[id] = true;
 
-    for (const notice of Object.values(notices)) {
-      notice.inactive = notice.inactive.filter(({ responses }) => responses.some((response) => stillInactive(response, nextActive)));
-    }
-    const notice = notices[id] ?? { inactive: [], incompatible: {} };
     if (inactive.length) notice.inactive.push({ choice: removedChoice(source, before[id], value), responses: inactive });
-    for (const [position, fields] of Object.entries(incompatible)) {
-      const target = Number(position);
-      notice.incompatible[target] = [...new Set([...(notice.incompatible[target] ?? []), ...fields])];
-    }
     notices[id] = notice;
-    started[step.id] = true;
-    badInputs = nextBadInputs;
-    if (summaryOpen) {
-      summaryOpen = false;
-      editingSummary = true;
+    for (const entry of Object.values(notices)) {
+      entry.inactive = entry.inactive.filter(({ responses }) => responses.some((response) => stillInactive(response, nextActive)));
+      for (const [position, dependency] of Object.entries(entry.dependencies)) {
+        const { errors, dependent } = next[Number(position)];
+        dependency.incompatible = dependency.incompatible.filter((field) => dependent.includes(field));
+        dependency.required = dependency.required.filter((field) => errors[field]);
+        if (!dependency.incompatible.length && !dependency.required.length) delete entry.dependencies[Number(position)];
+      }
     }
+    badInputs = nextBadInputs;
+    if (changed) summaryOpen = false;
     if (path.id === 'orientamento' && suggestedPath(before) !== suggestedPath(after)) dismissedSuggestion = undefined;
-    onanswer(id, value, true);
-    // A later choice can expose questions in an earlier section, as with vinyl side durations.
-    if (earlierRevision) void focus('contact-unlock-' + step.id, 'nearest');
+    onanswer(id, value, changed);
+    if (focused instanceof HTMLElement && focused.closest('form.contact-section-form')) {
+      void recoverFocus(focused, index);
+    }
   }
 
-  function errorsFor(position: number) {
-    const errors = shownErrors[path.steps[position].id] ?? {};
-    const related = Object.values(notices).flatMap(({ incompatible }) => incompatible[position] ?? []);
-    return { ...errors, ...Object.fromEntries(related.map((id) => [id, validities[position][id]])) };
+  async function recoverFocus(control: HTMLElement, index: number) {
+    await tick();
+    if (control.isConnected && !control.matches(':disabled') && control.getClientRects().length) return;
+    if (document.activeElement !== control && document.activeElement !== document.body) return;
+    const id = path.steps[index].id;
+    void focus(firstPending >= 0 && index > firstPending ? 'contact-unlock-' + id : sectionId(id), 'nearest');
+  }
+
+  function errorsFor(position: number, dependent: readonly string[]) {
+    return Object.fromEntries(Object.entries(validities[position].errors)
+      .filter(([id]) => exposed[id] || dependent.includes(id)));
   }
 
   function checkRequest() {
     for (const [index, step] of path.steps.entries()) {
-      const errors = validate(step.items, answers, badInputs);
-      const firstError = Object.keys(errors)[0];
-      if (firstError || !confirmations[step.id] || revisions[step.id]) {
-        if (firstError && confirmations[step.id]) {
-          confirmations[step.id] = false;
-          revisions[step.id] = true;
-        }
+      const { valid, errors } = sectionValidity(step, answers, badInputs);
+      if (!valid) {
         summaryOpen = false;
-        shownErrors[step.id] = errors;
-        reach(index, firstError);
+        const keys = Object.keys(errors);
+        for (const key of keys) exposed[key] = true;
+        reach(index, keys[0]);
         return false;
       }
     }
@@ -164,31 +157,11 @@
 
   function review() {
     if (!checkRequest()) return;
-    editingSummary = false;
     summaryOpen = true;
     void focus(sectionId('summary'));
   }
 
-  function confirm(event: SubmitEvent, index: number) {
-    event.preventDefault();
-    if (firstPending >= 0 && index > firstPending) return;
-    const step = path.steps[index];
-    const errors = validate(step.items, answers, badInputs);
-    shownErrors[step.id] = errors;
-    const firstError = Object.keys(errors)[0];
-    if (firstError) {
-      reach(index, firstError);
-      return;
-    }
-    confirmations[step.id] = true;
-    revisions[step.id] = false;
-    opened[step.id] = false;
-    if (ready) review();
-    else reach(firstPending);
-  }
-
   function edit(stepId: string) {
-    editingSummary = true;
     summaryOpen = false;
     reach(path.steps.findIndex((step) => step.id === stepId));
   }
@@ -208,46 +181,48 @@
     <p>Preferenza sullo studio: <strong>{studio.label}</strong></p>
     <button class="dr-text-link contact-link" type="button" aria-label="Modifica preferenza sullo studio"
       onclick={() => {
-        if (summaryOpen) editingSummary = true;
         summaryOpen = false;
         reach(0, musicStudioPreference);
       }}>Modifica</button>
   </div>
 {/if}
 
-<Progress completed={confirmed.filter(Boolean).length} total={path.steps.length} />
-<div class="contact-sections">
+<p class="contact-progress-help" hidden={summaryOpen}>Puoi consultare tutte le sezioni. La compilazione si sblocca man mano che completi i campi richiesti.</p>
+<div class="contact-sections" hidden={summaryOpen}>
   {#each path.steps as step, index (step.id)}
     {@const locked = firstPending >= 0 && index > firstPending}
-    {@const status = revisions[step.id] ? 'revision' : confirmed[index] ? 'confirmed'
-      : index === firstPending || started[step.id] ? 'current' : 'pending'}
     {@const blocker = locked ? path.steps[firstPending] : undefined}
     {@const fields = visibleFields(step.items, answers)}
-    {@const errors = errorsFor(index)}
+    {@const dependent = dependentErrors(step, answers, validities[index].errors)}
+    {@const changedRequirements = Object.values(notices).some(({ dependencies }) => dependencies[index]?.required.length)}
+    {@const errors = errorsFor(index, dependent)}
+    {@const status = Object.keys(errors).length || changedRequirements ? 'revision' : validities[index].valid ? 'valid'
+      : index === firstPending ? 'current' : 'pending'}
     <SectionDisclosure id={step.id} title={step.heading ?? step.title} {status} {locked} current={index === firstPending}
-      summary={confirmed[index] ? sectionSummary(step, answers) : undefined} open={Boolean(opened[step.id])}
+      summary={validities[index].valid ? sectionSummary(step, answers) : undefined} open={Boolean(opened[step.id])}
       ontoggle={() => { opened[step.id] = !opened[step.id]; }}>
       {#if blocker}
         <div class="contact-section-note">
-          <p id={'contact-blocker-' + step.id}>Completa prima la sezione «{blocker.heading ?? blocker.title}» per poter compilare questa sezione.</p>
+          <p id={'contact-blocker-' + step.id}>Completa i campi richiesti in «{blocker.heading ?? blocker.title}» per compilare questa sezione.</p>
           <a id={'contact-unlock-' + step.id} class="dr-text-link contact-link" href={'#' + sectionId(blocker.id)}
             aria-describedby={'contact-blocker-' + step.id}
             onclick={(event) => { event.preventDefault(); reach(firstPending); }}>
             Vai alla sezione
           </a>
         </div>
-        {#if step.preview && !active[step.preview.choice]}
+        {#if step.preview && !isAnswered(answers[step.preview.choice])}
           <p class="contact-help">{step.preview.note}</p>
         {:else if !step.preview && fields.length < step.items.reduce((count, item) => count + ('fields' in item ? item.fields.length : 1), 0)}
           <p class="contact-help">Le domande di approfondimento vengono mostrate in base alle risposte.</p>
         {/if}
       {/if}
-      <form method="dialog" novalidate autocomplete="off" onsubmit={(event) => confirm(event, index)}
+      <form class="contact-section-form" method="dialog" novalidate autocomplete="off" onsubmit={(event) => event.preventDefault()}
         aria-labelledby={sectionId(step.id) + '-label'}>
         <fieldset class="contact-section-fields" disabled={locked}>
           {#each step.items as item (item.id)}
             <FieldGroup {item} {answers} {errors}
-              onanswer={(id, value, badInput) => { if (!locked) answer(index, id, value, badInput); }}>
+              onanswer={(id, value, options) => { if (!locked) answer(index, id, value, options); }}
+              onleave={(id) => { if (!locked && validities[index].errors[id]) exposed[id] = true; }}>
               {#snippet feedback(id)}
                 <div class="contact-dependencies" aria-live="polite">
                   {#each notices[id]?.inactive ?? [] as notice}
@@ -257,19 +232,20 @@
                     </p>
                   {/each}
                 </div>
-                {#each Object.keys(notices[id]?.incompatible ?? {}) as position (position)}
+                {#each Object.entries(notices[id]?.dependencies ?? {}) as [position, dependency] (position)}
                   {@const target = Number(position)}
                   {@const title = path.steps[target].heading ?? path.steps[target].title}
-                  <div class="contact-section-note">
+                  {@const targetField = dependency.incompatible[0] ?? dependency.required[0]}
+                  <div class="contact-section-note" aria-live="polite">
                     {#if target === index}
-                      <p>Questa modifica rende incompatibile un’altra risposta in questa sezione.</p>
-                      <a class="dr-text-link contact-link" href={'#contact-field-' + notices[id].incompatible[target][0]}
+                      <p>{dependency.incompatible.length ? 'Questa modifica rende incompatibile un’altra risposta in questa sezione.' : 'Questa modifica cambia i campi richiesti in questa sezione.'}</p>
+                      <a class="dr-text-link contact-link" href={'#contact-field-' + targetField}
                         onclick={(event) => {
                           event.preventDefault();
-                          reach(index, locked ? undefined : notices[id].incompatible[target][0]);
-                        }}>Vai alla risposta da rivedere</a>
+                          reach(index, locked ? undefined : targetField);
+                        }}>Vai al campo da rivedere</a>
                     {:else}
-                      <p>Questa modifica rende incompatibili alcune risposte in «{title}».</p>
+                      <p>{dependency.incompatible.length ? `Questa modifica rende incompatibili alcune risposte in «${title}».` : `Questa modifica cambia i campi richiesti in «${title}».`}</p>
                       <a class="dr-text-link contact-link" href={'#' + sectionId(path.steps[target].id)}
                         onclick={(event) => { event.preventDefault(); reach(target); }}>Vai a {title}</a>
                     {/if}
@@ -288,26 +264,22 @@
                 <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
                 <button type="button" class="dr-text-link contact-link" onclick={() => {
                   dismissedSuggestion = suggestedId;
-                  void focus(nextId(step.id), 'nearest');
+                  void focus(sectionId(step.id), 'nearest');
                 }}>Continua con la tua richiesta</button>
               </div>
             </aside>
-          {/if}
-          {#if !locked}
-            <div class="dr-actions">
-              <button id={nextId(step.id)} type="submit" class="dr-button dr-button-primary">
-                {editingSummary || index === path.steps.length - 1 ? path.summary.review : 'Continua'}
-              </button>
-            </div>
           {/if}
         </fieldset>
       </form>
     </SectionDisclosure>
   {/each}
-  <SectionDisclosure id="summary" title={path.summary.title} status={ready ? 'ready' : 'unavailable'}
-    open={summaryOpen && ready} disabled={!ready} ontoggle={() => { if (summaryOpen) summaryOpen = false; else review(); }}>
-    {#if summaryOpen && ready}
-      <Summary {path} {answers} onedit={edit} oncomplete={() => { if (checkRequest()) oncomplete(); }} />
-    {/if}
-  </SectionDisclosure>
 </div>
+{#if summaryOpen}
+  <section id={sectionId('summary') + '-body'} aria-labelledby={sectionId('summary')}>
+    <h3 id={sectionId('summary')} tabindex="-1">{path.summary.title}</h3>
+    <Summary {path} {answers} onedit={edit} oncomplete={() => { if (checkRequest()) oncomplete(); }} />
+  </section>
+{:else}
+  <Progress completed={validities.filter(({ valid }) => valid).length} total={path.steps.length}
+    action={path.summary.review} {ready} onreview={review} />
+{/if}

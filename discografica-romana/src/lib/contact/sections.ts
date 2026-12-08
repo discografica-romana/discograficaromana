@@ -1,4 +1,4 @@
-import { activeValue, displayAnswer, isAnswered, visibleFields, type Errors } from './form';
+import { activeValue, applies, dependencyErrors, displayAnswer, isAnswered, validate, visibleFields, type Errors } from './form';
 import type { Answers, Field, Step } from './types';
 
 type Value = Answers[string];
@@ -35,21 +35,26 @@ export function removedChoice(field: Field | undefined, before: Value, after: Va
   }
 }
 
-export function affectedSection(step: Step, before: Answers, after: Answers, errors: Errors) {
-  const previous = visibleFields(step.items, before);
-  const next = visibleFields(step.items, after);
-  return Object.keys(errors).length > 0
-    || next.some((field) => !previous.some(({ id }) => id === field.id))
-    || previous.some((field) => removedValues(
-      activeValue(field, before),
-      next.some(({ id }) => id === field.id) ? activeValue(field, after) : undefined
-    ).length > 0);
+export function sectionValidity(step: Step, answers: Answers, badInputs: ReadonlySet<string>) {
+  const errors = validate(step.items, answers, badInputs);
+  return { errors, valid: !Object.keys(errors).length && (!step.preview || isAnswered(answers[step.preview.choice])) };
 }
 
-export function incompatibleFields(fields: readonly Field[], answers: Answers, before: Errors, after: Errors, source: string) {
-  return fields.filter((field) => field.id !== source && after[field.id]
-    && after[field.id] !== before[field.id] && isAnswered(activeValue(field, answers)))
+export function newRequirements(step: Step, before: Answers, after: Answers, errors: Errors) {
+  const previous = new Map(visibleFields(step.items, before).map((field) => [field.id, field]));
+  return visibleFields(step.items, after).filter((field) => errors[field.id] && applies(field.required, after)
+    && !applies(previous.get(field.id)?.required, before) && !isAnswered(activeValue(field, after)))
     .map(({ id }) => id);
+}
+
+export function dependentErrors(step: Step, answers: Answers, errors: Errors) {
+  return visibleFields(step.items, answers).filter((field) => {
+    if (!errors[field.id] || !isAnswered(activeValue(field, answers))) return false;
+    if (field.type === 'number' && field.maximumFrom) {
+      return errors[field.id] === dependencyErrors.trackCount;
+    }
+    return field.type === 'date' && field.from && errors[field.id] === dependencyErrors.dateOrder;
+  }).map(({ id }) => id);
 }
 
 export function sectionSummary(step: Step, answers: Answers) {

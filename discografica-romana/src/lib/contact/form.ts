@@ -1,7 +1,12 @@
 import type { Answers, Condition, Field, FieldItem, Option, Path } from './types';
+import { numericValue } from './numeric';
 
 export type Errors = Record<string, string>;
 export const unknownValue = 'unknown';
+export const dependencyErrors = {
+  trackCount: 'Il numero di brani per questo intervento non può superare il totale.',
+  dateOrder: 'La data di fine non può precedere quella di inizio.'
+};
 
 export function visibleFields(items: readonly FieldItem[], answers: Answers): Field[] {
   return items.filter((item) => !item.when || item.when(answers)).flatMap((item) =>
@@ -83,12 +88,12 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
   if (badInput && field.type === 'date') return 'Inserisci una data valida.';
   if (badInput && field.type === 'euro') return 'Inserisci un importo maggiore di zero.';
   if (field.type === 'number' && (badInput || text)) {
-    const number = badInput ? NaN : Number(text);
+    const number = badInput ? NaN : numericValue(text);
     switch (field.numeric) {
       case 'integer':
         if (!Number.isInteger(number) || number <= 0) return 'Inserisci un numero intero maggiore di zero.';
-        if (field.maximumFrom && number > Number(answers[field.maximumFrom])) {
-          return 'Il numero di brani per questo intervento non può superare il totale.';
+        if (field.maximumFrom && number > numericValue(answers[field.maximumFrom])) {
+          return dependencyErrors.trackCount;
         }
         return;
       case 'positive':
@@ -111,13 +116,13 @@ function validationError(field: Field, answers: Answers, badInput: boolean) {
       if (!isHttpUrl(text)) return invalidUrl;
       break;
     case 'euro':
-      if (!Number.isFinite(Number(text)) || Number(text) <= 0) return 'Inserisci un importo maggiore di zero.';
+      if (!Number.isFinite(numericValue(text)) || numericValue(text) <= 0) return 'Inserisci un importo maggiore di zero.';
       break;
     case 'date': {
       if (!isDate(text)) return 'Inserisci una data valida.';
       const start = field.from ? answers[field.from] : undefined;
       if (typeof start === 'string' && isDate(start) && text.padStart(start.length, '0') < start.padStart(text.length, '0')) {
-        return 'La data di fine non può precedere quella di inizio.';
+        return dependencyErrors.dateOrder;
       }
       break;
     }
@@ -177,7 +182,7 @@ export function displayAnswer(field: Field, answers: Answers) {
     return field.options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(', ');
   }
   if ('allowUnknown' in field && value === unknownValue) return 'Da definire';
-  if (field.type === 'euro') return euro.format(Number(value));
+  if (field.type === 'euro') return euro.format(numericValue(value));
   if (field.type === 'date' && typeof value === 'string') return value.split('-').reverse().join('/');
   if (field.type === 'urls' && typeof value !== 'string') return value?.join('\n') ?? '';
   return String(value ?? '').trim();

@@ -5,20 +5,17 @@
   const statuses = {
     pending: 'Da compilare',
     current: 'In compilazione',
-    confirmed: 'Completata',
-    revision: 'Da rivedere',
-    ready: 'Disponibile',
-    unavailable: 'Disponibile al termine della compilazione.'
+    valid: 'Completata',
+    revision: 'Da rivedere'
   };
 
-  let { id, title, status, open, current = false, locked = false, disabled = false, summary, ontoggle, children }: {
+  let { id, title, status, open, current = false, locked = false, summary, ontoggle, children }: {
     id: string;
     title: string;
     status: keyof typeof statuses;
     open: boolean;
     current?: boolean;
     locked?: boolean;
-    disabled?: boolean;
     summary?: string;
     ontoggle: () => void;
     children: Snippet;
@@ -32,16 +29,16 @@
   <h3>
     <button id={heading} class="contact-section-toggle" type="button" aria-expanded={open} aria-current={current ? 'step' : undefined}
       aria-controls={heading + '-body'} aria-labelledby={heading + '-label'}
-      aria-describedby={heading + '-status' + (showSummary ? ' ' + heading + '-summary' : '')} {disabled} onclick={ontoggle}>
+      aria-describedby={heading + '-status' + (showSummary ? ' ' + heading + '-summary' : '')} onclick={ontoggle}>
       <span class="contact-section-name">
-        {#if status === 'confirmed'}<Check class="contact-section-check" size={18} aria-hidden="true" />{/if}
+        {#if status === 'valid'}<Check class="contact-section-check" size={18} aria-hidden="true" />{/if}
         <span class="contact-section-label" id={heading + '-label'}>{title}</span>
       </span>
       <span class="contact-section-icons">
-        {#if locked || disabled}<Lock size={15} aria-hidden="true" />{/if}
-        {#if !disabled}<ChevronDown class="contact-section-chevron" size={20} aria-hidden="true" />{/if}
+        {#if locked}<Lock size={15} aria-hidden="true" />{/if}
+        <ChevronDown class="contact-section-chevron" size={20} aria-hidden="true" />
       </span>
-      <span id={heading + '-status'} class="contact-section-status" class:sr-only={status !== 'revision' && !disabled}>
+      <span id={heading + '-status'} class="contact-section-status" class:sr-only={status !== 'revision'}>
         {#if status === 'revision'}<RotateCcw size={15} aria-hidden="true" />{/if}
         {statuses[status]}
         {#if locked}<span class="sr-only">Sola consultazione.</span>{/if}

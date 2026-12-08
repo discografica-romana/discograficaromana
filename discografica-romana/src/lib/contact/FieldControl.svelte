@@ -1,14 +1,16 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import { applies, fieldLabel, unknownValue, visibleOptions } from './form';
-  import type { Answers, Field, Option } from './types';
+  import { numericInput } from './numeric';
+  import type { AnswerHandler, Answers, Field, Option } from './types';
   import VinylDisc from './VinylDisc.svelte';
 
-  let { field, answers, error, onanswer, feedback }: {
+  let { field, answers, error, onanswer, onleave, feedback }: {
     field: Field;
     answers: Answers;
     error?: string;
-    onanswer: (id: string, value: string | readonly string[], badInput?: boolean) => void;
+    onanswer: AnswerHandler;
+    onleave: (id: string) => void;
     feedback: Snippet<[string]>;
   } = $props();
 
@@ -20,20 +22,26 @@
   let required = $derived(applies(field.required, answers));
   let allowUnknown = $derived('allowUnknown' in field && applies(field.allowUnknown, answers));
   let unknown = $derived(allowUnknown && value === unknownValue);
+  let numeric = $derived(field.type === 'number' || field.type === 'euro');
   let description = $derived([
     field.help ? id + '-help' : '',
     error ? id + '-error' : ''
   ].filter(Boolean).join(' ') || undefined);
 
-  function input(event: Event & { currentTarget: HTMLInputElement }) {
+  function input(event: Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }) {
+    if (event instanceof InputEvent && event.isComposing) return;
     const control = event.currentTarget;
-    onanswer(field.id, control.value, control.validity.badInput);
+    const syntax = numeric ? numericInput(control.value) : undefined;
+    onanswer(field.id, control.value, {
+      badInput: control.validity.badInput,
+      report: syntax === 'invalid' || syntax === 'complete' || control.validity.badInput
+    });
   }
 
   function toggle(option: string, checked: boolean) {
     if (field.type !== 'checkbox') return;
     const others = selected.filter((item) => item !== option && (!checked || item !== field.exclusive));
-    onanswer(field.id, checked ? [...(option === field.exclusive ? [] : others), option] : others);
+    onanswer(field.id, checked ? [...(option === field.exclusive ? [] : others), option] : others, { report: true });
   }
 
   async function remove(option: string) {
@@ -55,7 +63,7 @@
 {/snippet}
 
 {#snippet validation()}
-  {#if error}<p class="contact-error" id={id + '-error'}>{error}</p>{/if}
+  <div aria-live="polite">{#if error}<p class="contact-error" id={id + '-error'}>{error}</p>{/if}</div>
 {/snippet}
 
 {#snippet optionControl(option: Option, index: number, controlId: string | undefined)}
@@ -90,7 +98,10 @@
 
 {#if field.type === 'radio' || field.type === 'checkbox'}
   {@const options = visibleOptions(field.options, answers)}
-  <fieldset class="contact-field" aria-describedby={description}>
+  <fieldset class="contact-field" aria-describedby={description}
+    onfocusout={(event) => {
+      if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) onleave(field.id);
+    }}>
     <legend>{@render question()}</legend>
     {@render help()}
     {#if field.categories}
@@ -143,23 +154,23 @@
     {#if field.type === 'textarea'}
       <textarea {id} rows="4" value={typeof value === 'string' ? value : ''} placeholder={field.placeholder}
         {required} aria-invalid={error ? true : undefined} aria-describedby={description}
-        oninput={(event) => onanswer(field.id, event.currentTarget.value)}></textarea>
+        oninput={input} oncompositionend={input} onblur={() => onleave(field.id)}></textarea>
     {:else if field.type === 'select'}
       <select {id} value={typeof value === 'string' ? value : ''} {required}
         aria-invalid={error ? true : undefined} aria-describedby={description}
-        onchange={(event) => onanswer(field.id, event.currentTarget.value)}>
+        onchange={(event) => onanswer(field.id, event.currentTarget.value, { report: true })}
+        onblur={() => onleave(field.id)}>
         <option value="">Seleziona un'opzione</option>
         {#each visibleOptions(field.options, answers) as option (option.value)}
           <option value={option.value}>{option.label}</option>
         {/each}
       </select>
     {:else}
-      <input {id} type={field.type === 'euro' ? 'number' : field.type}
-        step={field.type === 'number' && (field.numeric === 'integer' || field.numeric === 'seconds') ? '1'
-          : field.type === 'euro' || field.type === 'number' ? 'any' : undefined}
+      <input {id} type={numeric ? 'text' : field.type}
+        inputmode={numeric ? field.type === 'number' && (field.numeric === 'integer' || field.numeric === 'seconds') ? 'numeric' : 'decimal' : undefined}
         value={!unknown && typeof value === 'string' ? value : ''} placeholder={field.placeholder}
         disabled={unknown} {required} aria-invalid={error ? true : undefined} aria-describedby={description}
-        oninput={input} />
+        oninput={input} oncompositionend={input} onblur={() => onleave(field.id)} />
       {#if allowUnknown}
         <div class="contact-options">
           <label class="contact-option">

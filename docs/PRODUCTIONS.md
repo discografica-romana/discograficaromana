@@ -137,13 +137,13 @@ Per le residenze, il collettivo può contribuire secondo obiettivi e modalità c
 - Sulla pagina indice, `Contattaci` continua ad aprire `/contact` con l'identificativo esistente del percorso. Preservare `richiesta`, `attivita`, `tipo` e gli eventuali altri identificativi validi: i codici F01–F10 sono riferimenti documentali.
 - Nelle pagine di dettaglio, il percorso è determinato dalla pagina. La prima sezione è inizialmente aperta e le successive sono consultabili secondo le regole di [FORMS.md](FORMS.md). Nessun selettore delle dieci esigenze. Le CTA superiori portano al form già montato, senza navigazione a Contatti e senza reset.
 - Nessun salto automatico al form al caricamento normale della pagina. Un accesso diretto con `#richiesta` può portare al titolo del form.
-- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Mostrare una sola barra di avanzamento, tutte le intestazioni delle sezioni e il riepilogo in fondo.
+- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Mostrare tutte le intestazioni e la barra inferiore durante la compilazione. Il riepilogo si apre con il comando di revisione nella barra.
 - Mantenerne il focus e lo scroll sotto l'header fisso con la soluzione già corretta nel progetto. Nessun ritorno allo scroll fluido globale per i controlli del wizard.
 
 ### 7.2 Navigazione nel contesto incorporato
 
 - `Torna alle esigenze` resta invariato in Contatti e non compare nel form incorporato. È una differenza del contenitore, non un nuovo percorso.
-- L'accesso diretto alle sezioni, `Continua`, la modifica dal riepilogo e le conferme di abbandono seguono il comportamento comune. Scorrere la pagina o aprire una sezione informativa non abbandona né resetta la bozza.
+- L'accesso alle sezioni, lo sblocco automatico, la revisione esplicita e le conferme di abbandono seguono il comportamento comune. La barra inferiore resta nell'area di compilazione del form incorporato. Scorrere la pagina o aprire una sezione informativa conserva la bozza.
 - Navigare verso altre pagine, comprese Spazi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
 - Al completamento simulato, la sola area del form mostra la conclusione condivisa. Il resto della pagina rimane consultabile; non spostare l'utente su una route diversa automaticamente.
 - Conservare i testi finali approvati: `Richiesta inviata.`, ringraziamento e prossimi passi; `Torna alla home` va a `/`; `Invia un'altra richiesta` va a `/contact` senza preselezione. Entrambe le azioni azzerano la richiesta conclusa. Non creare una nuova semantica del secondo pulsante per il contesto incorporato.
@@ -159,7 +159,7 @@ Questa sezione introduce un'aggiunta circoscritta a F04 per rendere utilizzabile
 - Opzioni: **Quiet Chaos**; **Enisslab**; **Bimbo Records**; **Vorrei valutare insieme le alternative**.
 - Aiuto: **La preferenza ci aiuta a orientare il confronto. Lo studio e le modalità di lavoro saranno concordati insieme.**
 - Riepilogo: mostrare **Preferenza sullo studio** solo se compilata, con modifica della prima sezione.
-- `Preferisco questo studio` nella scheda valorizza soltanto questa risposta e porta al form, conservando lo stato di apertura delle sezioni, gli altri valori ed errori pertinenti. Se modifica la preferenza dopo la conferma della prima sezione, si applicano le regole comuni di riconferma.
+- `Preferisco questo studio` nella scheda valorizza soltanto questa risposta e porta al form, conservando lo stato di apertura delle sezioni, gli altri valori e gli errori pertinenti. La validità si aggiorna automaticamente.
 - Per rendere comprensibile la preselezione, sopra le sezioni mostrare **Preferenza sullo studio: [nome]** quando è impostata, con `Modifica` che apre la prima sezione mantenendo la bozza. In assenza di scelta, omettere la riga.
 - Cambiare preferenza non modifica attività, budget, domande, studio numerato o form. Non avvia assegnazioni, richieste esterne o prezzi automatici.
 - Se il codice contiene già un campo equivalente, riutilizzarlo e adeguarne il testo; non aggiungerne un duplicato.

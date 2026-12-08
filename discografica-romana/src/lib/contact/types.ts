@@ -1,6 +1,8 @@
 import type { ChoiceId } from './choices';
 
 export type Answers = Readonly<Partial<Record<string, string | readonly string[]>>>;
+export type AnswerOptions = { badInput?: boolean; report?: boolean; removedIndex?: number };
+export type AnswerHandler = (id: string, value: string | readonly string[], options?: AnswerOptions) => void;
 export type Option = { value: string; label: string; description?: string; diameter?: number; swatch?: string; ratio?: number; when?: Condition };
 export type Condition = (answers: Answers) => boolean;
 export type Field = {
