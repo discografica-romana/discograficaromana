@@ -1,6 +1,7 @@
 /* Public layout and navigation. The admin keeps its existing App.css styles. */
 :root {
   --dr-line: #303033;
+  --dr-header-background: #101012;
   --dr-raised: #18181b;
   --dr-soft: #c1c1c5;
   --dr-width: 77rem;
@@ -29,7 +30,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 80;
-  background: #101012;
+  background: var(--dr-header-background);
   border-bottom: 1px solid var(--dr-line);
 }
 

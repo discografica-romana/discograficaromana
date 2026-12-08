@@ -30,6 +30,7 @@
     dependencies: Record<number, { incompatible: string[]; required: string[] }>;
   };
   let opened = $state<Record<string, boolean>>(untrack(() => ({ [path.steps[0].id]: true })));
+  const manuallyClosed = new Set<string>();
   let exposed = $state<Record<string, boolean>>({});
   let notices = $state<Record<string, Notices>>({});
   let badInputs = $state.raw<ReadonlySet<string>>(new Set());
@@ -53,6 +54,12 @@
     const step = path.steps[index];
     opened[step.id] = true;
     void focus(error ? 'contact-field-' + error : sectionId(step.id));
+  }
+
+  function toggle(id: string) {
+    opened[id] = !opened[id];
+    if (opened[id]) manuallyClosed.delete(id);
+    else manuallyClosed.add(id);
   }
 
   export function preferStudio(value: string) {
@@ -86,8 +93,8 @@
     }
 
     const next = path.steps.map((candidate) => {
-      const { errors } = sectionValidity(candidate, after, nextBadInputs);
-      return { errors, fields: visibleFields(candidate.items, after), dependent: dependentErrors(candidate, after, errors) };
+      const { errors, valid } = sectionValidity(candidate, after, nextBadInputs);
+      return { errors, valid, fields: visibleFields(candidate.items, after), dependent: dependentErrors(candidate, after, errors) };
     });
     for (const [position, candidate] of path.steps.entries()) {
       const { errors, dependent } = next[position];
@@ -117,6 +124,18 @@
         dependency.incompatible = dependency.incompatible.filter((field) => dependent.includes(field));
         dependency.required = dependency.required.filter((field) => errors[field]);
         if (!dependency.incompatible.length && !dependency.required.length) delete entry.dependencies[Number(position)];
+      }
+    }
+    const pending = next.findIndex(({ valid }) => !valid);
+    const editableThrough = pending === -1 ? next.length - 1 : pending;
+    if (firstPending >= 0 && editableThrough > firstPending) {
+      // Several valid sections can be unlocked together after an earlier correction.
+      for (let position = firstPending + 1; position <= editableThrough; position += 1) {
+        const { id } = path.steps[position];
+        if (opened[id]) break;
+        if (next[position].valid && manuallyClosed.has(id)) continue;
+        opened[id] = true;
+        break;
       }
     }
     badInputs = nextBadInputs;
@@ -200,7 +219,7 @@
       : index === firstPending ? 'current' : 'pending'}
     <SectionDisclosure id={step.id} title={step.heading ?? step.title} {status} {locked} current={index === firstPending}
       summary={validities[index].valid ? sectionSummary(step, answers) : undefined} open={Boolean(opened[step.id])}
-      ontoggle={() => { opened[step.id] = !opened[step.id]; }}>
+      ontoggle={() => toggle(step.id)}>
       {#if blocker}
         <div class="contact-section-note">
           <p id={'contact-blocker-' + step.id}>Completa i campi richiesti in «{blocker.heading ?? blocker.title}» per compilare questa sezione.</p>

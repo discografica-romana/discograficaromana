@@ -90,7 +90,18 @@ async function belowHeader(locator) {
 async function barAtBottom(page) {
   const bar = page.locator('.contact-progress');
   await bar.locator('progress').waitFor();
-  assert.equal(await bar.evaluate((node) => Math.abs(node.getBoundingClientRect().bottom - innerHeight) <= 1), true);
+  assert.deepEqual(await bar.evaluate((node) => {
+    const { left, right, bottom } = node.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const track = node.querySelector('progress').getBoundingClientRect();
+    return {
+      bottom: Math.abs(bottom - innerHeight) <= 1,
+      fullWidth: Math.abs(left) < 1 && Math.abs(right - width) < 1,
+      noOverflow: document.documentElement.scrollWidth === width,
+      headerBackground: getComputedStyle(node).backgroundColor === getComputedStyle(document.querySelector('.dr-header')).backgroundColor,
+      track: track.left > left && track.right < right && track.width > width * .85
+    };
+  }), { bottom: true, fullWidth: true, noOverflow: true, headerBackground: true, track: true });
 }
 
 async function selectorLayout(page) {
@@ -188,7 +199,7 @@ test('one full-width list, immediate keyboard entry and clean return', () => sce
   await selectorLayout(page);
 }));
 
-test('guided sections unlock immediately without moving the viewport or focus', () => scenario(async (page) => {
+test('guided sections open on unlock without moving the viewport or focus', () => scenario(async (page) => {
   await open(page, project);
   const headers = page.locator('.contact-section-toggle');
   assert.deepEqual(await headers.evaluateAll((items) => items.map((item) => [
@@ -226,6 +237,7 @@ test('guided sections unlock immediately without moving the viewport or focus', 
   await absent(confirmation(page));
 
   await choice(page, 'progetto-musicale').press('Enter');
+  await focusIs(page.locator('#contact-path-title'));
   const solo = page.getByRole('radio', { name: 'Artista solista / interprete', exact: true });
   await solo.focus();
   const scroll = await page.evaluate(() => scrollY);
@@ -234,11 +246,13 @@ test('guided sections unlock immediately without moving the viewport or focus', 
   await focusIs(solo);
   assert.equal(await page.evaluate(() => scrollY), scroll);
   assert.equal(await sectionTitle(page, 'profile').getAttribute('aria-expanded'), 'true');
-  assert.equal(await sectionTitle(page, 'project').getAttribute('aria-expanded'), 'false');
-  await sectionTitle(page, 'project').press('Enter');
+  assert.equal(await sectionTitle(page, 'project').getAttribute('aria-expanded'), 'true');
   assert.equal(await field(page, 'idea').isEnabled(), true);
+  await sectionTitle(page, 'project').press('Enter');
   await field(page, 'stage-name').fill('Nome di prova');
   await progress(page, '1 di 3 sezioni completate');
+  assert.equal(await sectionTitle(page, 'project').getAttribute('aria-expanded'), 'false');
+  await sectionTitle(page, 'project').press('Enter');
   assert.equal(await field(page, 'idea').isEnabled(), true);
   await sectionTitle(page, 'profile').press('Enter');
   await page.locator('#contact-section-profile-summary').waitFor();
@@ -260,6 +274,28 @@ test('guided sections unlock immediately without moving the viewport or focus', 
   await field(page, 'band-name').fill('Band ripristinata');
   await absent(fieldError(page, 'band-name'));
   assert.equal(await field(page, 'idea').isEnabled(), true);
+  await choose(page, 'Ancora da definire');
+  await choose(page, "Ho un'idea da sviluppare");
+  await activity(page, 'Mix e mastering');
+  const idea = field(page, 'idea');
+  await idea.focus();
+  const projectScroll = await page.evaluate(() => scrollY);
+  await idea.fill('Idea di prova');
+  await panel(page, 'contact').waitFor();
+  await focusIs(idea);
+  assert.equal(await page.evaluate(() => scrollY), projectScroll);
+  await contact(page);
+  await button(page, 'Rivedi la richiesta').waitFor();
+  await sectionTitle(page, 'contact').press('Enter');
+  await sectionTitle(page, 'project').press('Enter');
+  await field(page, 'band-name').fill('');
+  await progress(page, '2 di 3 sezioni completate');
+  assert.equal(await field(page, 'idea').isDisabled(), true);
+  await field(page, 'band-name').fill('Band di prova');
+  await progress(page, '3 di 3 sezioni completate');
+  assert.equal(await sectionTitle(page, 'project').getAttribute('aria-expanded'), 'false');
+  assert.equal(await sectionTitle(page, 'contact').getAttribute('aria-expanded'), 'false');
+  await absent(panel(page, 'summary'));
   await flowLayout(page);
 }, 390));
 
@@ -1096,6 +1132,8 @@ test('residence minimum, keyboard focus, protected exit and clean reset on mobil
   await choose(page, 'Privato / Altro');
   await choose(page, 'Per me');
   await activity(page, 'Da definire');
+  await panel(page, 'project').waitFor();
+  await panel(page, 'profile').waitFor();
   await button(page, returnLabel).press('Enter');
   await heading(page, returnPrompt);
   await button(page, 'Continua la compilazione').click();
@@ -1409,6 +1447,8 @@ test('visit, gear and general information with their own fields and actions', ()
     await heading(page, 'La tua esigenza');
     assert.equal(await firstChecked(page, 'studio-purpose').count(), 0);
     await choose(page, purpose);
+    await panel(page, 'details').waitFor();
+    await panel(page, 'purpose').waitFor();
     await showSection(page, 'details');
     await absent(field(page, 'budget'));
     await absent(field(page, 'session-period-type'));
@@ -1700,7 +1740,7 @@ test('a keyboard-sized visual viewport change moves the progress bar into flow',
   await open(page, project);
   await choose(page, 'Artista solista / interprete');
   const bar = page.locator('.contact-progress');
-  await sectionTitle(page, 'project').press('Enter');
+  await panel(page, 'project').waitFor();
   await field(page, 'stage-name').focus();
   await barAtBottom(page);
   await page.evaluate(() => {
@@ -1792,6 +1832,8 @@ for (const width of [1440, 390]) {
     assert.equal(await bar.evaluate((node) => node.getBoundingClientRect().top >= innerHeight), true);
     await page.getByRole('link', { name: 'Raccontaci il tuo progetto', exact: true }).press('Enter');
     await focusIs(page.locator('#contact-path-title'));
+    await barAtBottom(page);
+    await page.evaluate(() => scrollBy(0, 100));
     await barAtBottom(page);
     await field(page, 'music-client').press('Tab');
     await belowProgress(page.locator(':focus'));
@@ -2036,6 +2078,8 @@ test('F04 all interventions in order, dependent validation and review with desel
   await open(page, music);
   const checkDraft = await observeDraft(page, ['Descrizione musicale di prova', 'referente@example.test', 'Strumento di prova']);
   await musicProject(page, '3');
+  await panel(page, 'production').waitFor();
+  await panel(page, 'project').waitFor();
   await field(page, 'materials').fill('https://example.test/recordings');
   await showSection(page, 'production');
   const interventions = ['Scrittura e preproduzione', 'Produzione musicale', 'Registrazione', 'Editing audio', 'Mix', 'Mastering'];

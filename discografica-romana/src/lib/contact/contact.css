@@ -62,9 +62,13 @@ html:has(.contact-confirmation:modal) { overflow: hidden; }
   grid-template-rows: minmax(2.75rem, auto) auto;
   align-items: center;
   gap: .3rem .6rem;
-  padding: .55rem .65rem calc(.75rem + env(safe-area-inset-bottom, 0px));
-  background: var(--dr-raised);
-  border: 1px solid var(--dr-line);
+  box-sizing: border-box;
+  inline-size: var(--contact-progress-width, 100%);
+  margin-inline: calc((100% - var(--contact-progress-width, 100%)) / 2);
+  padding-block: .55rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--dr-gutter), env(safe-area-inset-left, 0px)) max(var(--dr-gutter), env(safe-area-inset-right, 0px));
+  background: var(--dr-header-background);
+  border-block-start: 1px solid var(--dr-line);
   z-index: 1;
 }
 .contact-progress-floating { position: sticky; inset-block-end: 0; }

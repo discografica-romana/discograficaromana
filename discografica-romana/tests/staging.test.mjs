@@ -327,9 +327,9 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await button('Continua la compilazione').click();
         assert.equal(await field('idea').inputValue(), marker);
         assert.equal(await progress.getAttribute('aria-valuetext'), '1 di 2 sezioni completate');
-        assert.equal(await profile.getAttribute('aria-expanded'), 'false');
+        assert.equal(await profile.getAttribute('aria-expanded'), 'true');
         assert.equal(await field('email').isEnabled(), true);
-        await profile.press('Enter');
+        await profile.focus();
         await profile.and(page.locator(':focus')).waitFor();
         await field('name').fill(marker);
         await field('email').fill('staging-marker@example.test');

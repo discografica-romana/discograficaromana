@@ -25,6 +25,7 @@
     let inForm = false;
 
     function update() {
+      bar.style.setProperty('--contact-progress-width', `${root.clientWidth}px`);
       const active = document.activeElement;
       const typing = active instanceof HTMLElement && active.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="date"])');
       if (viewport && viewport.scale === 1) {
@@ -60,6 +61,7 @@
     if (panel) intersection.observe(panel);
     const resize = new ResizeObserver(update);
     resize.observe(bar);
+    resize.observe(root);
     viewport?.addEventListener('resize', update);
     keyboard?.addEventListener('geometrychange', update);
     window.addEventListener('resize', update);
