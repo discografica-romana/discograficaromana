@@ -1,25 +1,25 @@
 <script lang="ts">
-  import { summarySections } from './form';
+  import { prepareRequest } from './form';
   import type { Answers } from './types';
   import { vinylPath, vinylSwatch } from './vinyl';
   import VinylDisc from './VinylDisc.svelte';
 
-  let { answers, details = true }: { answers: Answers; details?: boolean } = $props();
+  let { answers }: { answers: Answers } = $props();
   const configurationIds = ['format', 'disc-count', 'pressing', 'custom-pressing', 'finish', 'color'];
-  let entries = $derived(summarySections(vinylPath, answers).find(({ id }) => id === 'disc')?.entries
+  let entries = $derived(prepareRequest(vinylPath, answers).sections.find(({ id }) => id === 'disc')?.entries
     .filter(({ id }) => configurationIds.includes(id)) ?? []);
   let discSize = $derived(({ '7': 4.2, '10': 6, '12': 7.2 })[String(answers.format) as '7' | '10' | '12'] ?? 6);
 </script>
 
 <div class="vinyl-summary">
-  {#if details}<h4>Configurazione del disco</h4>{/if}
+  <h4>Configurazione del disco</h4>
   <div class="vinyl-summary-content">
     <div class="vinyl-preview" aria-hidden="true">
       {#each (answers['disc-count'] === 'double' ? [1, 2] : [1]) as disc (disc)}
         <VinylDisc size={discSize} finish={String(answers.finish ?? '')} color={vinylSwatch(answers)} />
       {/each}
     </div>
-    {#if details && entries.length}
+    {#if entries.length}
       <dl>
         {#each entries as entry (entry.id)}
           <div><dt>{entry.label}</dt><dd>{entry.display}</dd></div>
@@ -27,7 +27,7 @@
       </dl>
     {/if}
   </div>
-  {#if details}<p class="contact-help">La configurazione esprime le tue preferenze. Disponibilità, compatibilità e costi saranno verificati dallo staff.</p>{/if}
+  <p class="contact-help">La configurazione esprime le tue preferenze. Disponibilità, compatibilità e costi saranno verificati dallo staff.</p>
 </div>
 
 <style>

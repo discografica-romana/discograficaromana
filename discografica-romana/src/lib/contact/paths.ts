@@ -73,7 +73,7 @@ export const projectPath = {
     { id: 'contact', title: 'I tuoi contatti', short: 'Contatti', heading: 'Come possiamo contattarti?', items: [contactFields('contact')] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Richiedi un primo incontro',
+    action: 'Richiedi un primo incontro',
     note: 'Un primo confronto per comprendere il progetto e individuare insieme il percorso più adatto.',
     sections: [
       { id: 'profile', title: 'Profilo', step: 'profile' },
@@ -159,7 +159,7 @@ export const orientationPath = {
     }
   ],
   summary: {
-    title: 'Rivedi il tuo messaggio', review: 'Rivedi il messaggio', action: 'Invia il tuo messaggio',
+    action: 'Invia il tuo messaggio',
     note: 'Un primo contatto per comprendere insieme le possibilità.',
     sections: [
       { id: 'reason', title: 'Motivo del contatto', step: 'request' },

@@ -142,7 +142,7 @@ export const vinylPath = {
     ] }
   ],
   summary: {
-    title: 'Riepilogo', review: 'Rivedi la richiesta', action: 'Richiedi un preventivo',
+    action: 'Richiedi un preventivo',
     note: 'Le specifiche saranno valutate dallo staff prima della formulazione di un preventivo. La richiesta non costituisce un ordine.',
     sections: [
       { id: 'profile', title: 'Profilo e artista', step: 'profile' },

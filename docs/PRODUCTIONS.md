@@ -133,17 +133,17 @@ Per le residenze, il collettivo può contribuire secondo obiettivi e modalità c
 
 ### 7.1 Comportamento condiviso
 
-- Riutilizzare motore, configurazioni, validazione, condizioni, riepilogo e conclusione di `src/lib/contact/`. Un componente Svelte condiviso, senza iframe, copie di domande o form riscritti.
+- Riutilizzare motore, configurazioni, validazione, condizioni, preparazione dei dati e conclusione di `src/lib/contact/`. Un componente Svelte condiviso, senza iframe, copie di domande o form riscritti.
 - Sulla pagina indice, `Contattaci` continua ad aprire `/contact` con l'identificativo esistente del percorso. Preservare `richiesta`, `attivita`, `tipo` e gli eventuali altri identificativi validi: i codici F01–F10 sono riferimenti documentali.
 - Nelle pagine di dettaglio, il percorso è determinato dalla pagina. La prima sezione è inizialmente aperta e le successive sono consultabili secondo le regole di [FORMS.md](FORMS.md). Nessun selettore delle dieci esigenze. Le CTA superiori portano al form già montato, senza navigazione a Contatti e senza reset.
 - Nessun salto automatico al form al caricamento normale della pagina. Un accesso diretto con `#richiesta` può portare al titolo del form.
-- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Mostrare tutte le intestazioni e la barra inferiore durante la compilazione. Il riepilogo si apre con il comando di revisione nella barra.
+- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Mostrare tutte le intestazioni. Superato il titolo del form, mostrare l’header contestuale con il nome del percorso e l’avanzamento. La CTA di completamento diretto compare in fondo al form quando tutte le sezioni sono valide.
 - Mantenerne il focus e lo scroll sotto l'header fisso con la soluzione già corretta nel progetto. Nessun ritorno allo scroll fluido globale per i controlli del wizard.
 
 ### 7.2 Navigazione nel contesto incorporato
 
 - `Torna alle esigenze` resta invariato in Contatti e non compare nel form incorporato. È una differenza del contenitore, non un nuovo percorso.
-- L'accesso alle sezioni, lo sblocco automatico, la revisione esplicita e le conferme di abbandono seguono il comportamento comune. La barra inferiore resta nell'area di compilazione del form incorporato. Scorrere la pagina o aprire una sezione informativa conserva la bozza.
+- L'accesso alle sezioni, lo sblocco automatico, il completamento diretto e le conferme di abbandono seguono il comportamento comune. L’header contestuale segue la visibilità del form incorporato e scompare nelle sezioni editoriali esterne. Scorrere la pagina o aprire una sezione informativa conserva la bozza.
 - Navigare verso altre pagine, comprese Spazi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
 - Al completamento simulato, la sola area del form mostra la conclusione condivisa. Il resto della pagina rimane consultabile; non spostare l'utente su una route diversa automaticamente.
 - Conservare i testi finali approvati: `Richiesta inviata.`, ringraziamento e prossimi passi; `Torna alla home` va a `/`; `Invia un'altra richiesta` va a `/contact` senza preselezione. Entrambe le azioni azzerano la richiesta conclusa. Non creare una nuova semantica del secondo pulsante per il contesto incorporato.

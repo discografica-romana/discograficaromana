@@ -79,7 +79,7 @@ export const residencyPath = {
     ] }
   ],
   summary: {
-    title: 'Riepilogo', review: 'Rivedi la richiesta', action: 'Richiedi la tua residenza',
+    action: 'Richiedi la tua residenza',
     note: 'La richiesta non costituisce una conferma di prenotazione.',
     sections: [
       { id: 'profile', title: 'Profilo e partecipanti', step: 'profile' },

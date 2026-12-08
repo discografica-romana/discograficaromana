@@ -310,11 +310,12 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
 
         await page.goto(new URL(ask, base).href);
         await page.locator('#contact-path-title:focus').waitFor();
-        const progress = page.getByRole('progressbar', { name: 'Avanzamento della compilazione' });
+        const progress = page.locator('.contact-header progress');
         const profile = page.locator('#contact-section-profile');
         const review = page.locator('#contact-section-summary');
+        await page.locator('.contact-header').waitFor({ state: 'hidden' });
         assert.equal(await progress.getAttribute('aria-valuetext'), '0 di 2 sezioni completate');
-        assert.equal(await button('Rivedi il messaggio').count(), 0);
+        assert.equal(await button('Invia il tuo messaggio').count(), 0);
         await profile.press('Enter');
         assert.equal(await field('email').isVisible(), true);
         assert.equal(await field('email').isDisabled(), true);
@@ -335,12 +336,12 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await field('email').fill('staging-marker@example.test');
         assert.equal(await progress.getAttribute('aria-valuetext'), '2 di 2 sezioni completate');
         assert.equal(await review.count(), 0);
-        await button('Rivedi il messaggio').click();
-        await review.and(page.locator(':focus')).waitFor();
-        assert.equal(await progress.count(), 0);
-        await page.locator('.contact-summary').getByText(marker, { exact: true }).first().waitFor();
-        await button('Invia il tuo messaggio').click();
+        await field('email').press('Enter');
+        assert.equal(await completion.count(), 0);
+        assert.equal(await field('idea').inputValue(), marker);
+        await button('Invia il tuo messaggio').press('Enter');
         await completion.and(page.locator(':focus')).waitFor();
+        assert.equal(await progress.count(), 0);
         await page.waitForURL(new URL('/contact', base).href);
         await page.getByRole('link', { name: 'Torna alla home', exact: true }).click();
         await page.waitForURL(base.href);

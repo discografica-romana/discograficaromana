@@ -161,7 +161,7 @@ export const eventsPath = {
     ] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Richiedi una proposta per il tuo evento',
+    action: 'Richiedi una proposta per il tuo evento',
     note: 'Valuteremo insieme fattibilità, risorse, modalità di collaborazione e costi.',
     sections: [
       { id: 'profile', title: 'Profilo e ruolo', step: 'profile' },

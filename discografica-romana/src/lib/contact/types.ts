@@ -42,8 +42,6 @@ export type Path = {
   steps: readonly Step[];
   transfer?: Partial<Record<ChoiceId, readonly string[]>>;
   summary: {
-    title: string;
-    review: string;
     sections: readonly { id: string; title: string; step: string }[];
     action: string | ((answers: Answers) => string);
     note?: string | ((answers: Answers) => string | undefined);

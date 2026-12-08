@@ -1,107 +1,68 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
 
-  let { completed, total, action, ready, onreview }: {
-    completed: number;
-    total: number;
-    action: string;
-    ready: boolean;
-    onreview: () => void;
-  } = $props();
+  let { name, completed, total }: { name: string; completed: number; total: number } = $props();
   let label = $derived(`${completed} di ${total} sezioni completate`);
   let bar: HTMLDivElement;
-  let slot: HTMLDivElement;
-  let floating = $state(false);
   let visible = $state(false);
 
   onMount(() => {
     const root = document.documentElement;
-    const viewport = window.visualViewport;
-    const touch = matchMedia('(any-pointer: coarse)');
-    const keyboard = (navigator as Navigator & {
-      virtualKeyboard?: EventTarget & { boundingRect: DOMRectReadOnly };
-    }).virtualKeyboard;
-    let viewportWidth = window.innerWidth;
-    let viewportHeight = viewport?.height ?? window.innerHeight;
-    const panel = slot.closest('.contact-panel');
-    const header = document.querySelector('.dr-header');
-    const footer = document.querySelector('.dr-footer');
-
-    function updateVisibility() {
-      const bounds = panel?.getBoundingClientRect();
-      const viewportBottom = root.clientHeight;
-      const formInView = bounds && bounds.top < viewportBottom
-        && bounds.bottom > (header?.getBoundingClientRect().bottom ?? 0);
-      const footerInView = footer && footer.getBoundingClientRect().top < viewportBottom;
-      visible = !floating || Boolean(formInView && !footerInView);
-      root.style.setProperty('--contact-progress-offset', floating && visible
-        ? `${bar.offsetHeight + 8}px` : '0px');
-    }
+    const panel = bar.closest('.contact-panel');
+    const title = panel?.querySelector('#contact-path-title');
+    const siteHeader = document.querySelector('.dr-header');
+    if (!panel || !title || !siteHeader) return;
 
     function update() {
-      bar.style.setProperty('--contact-progress-width', `${root.clientWidth}px`);
-      const active = document.activeElement;
-      const typing = active instanceof HTMLElement && active.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="date"])');
-      if (viewport && viewport.scale === 1) {
-        if (viewportWidth !== window.innerWidth) {
-          viewportWidth = window.innerWidth;
-          viewportHeight = viewport.height;
-        } else if (!typing || viewport.height > viewportHeight) {
-          viewportHeight = viewport.height;
-        }
-      }
-      // Browser chrome can change the viewport by a small amount without opening the keyboard.
-      const keyboardOpen = Boolean(keyboard?.boundingRect.height)
-        || Boolean(touch.matches && typing && viewport && viewport.scale === 1 && viewportHeight - viewport.height > 150);
-      floating = !keyboardOpen && (!touch.matches || Boolean(viewport || keyboard));
-      slot.style.setProperty('--contact-progress-height', `${bar.offsetHeight}px`);
-      updateVisibility();
+      if (!panel || !title || !siteHeader) return;
+      const top = siteHeader.getBoundingClientRect().bottom;
+      const height = bar.offsetHeight;
+      visible = title.getBoundingClientRect().bottom <= top
+        && panel.getBoundingClientRect().bottom > top + height;
+      bar.style.setProperty('--contact-header-top', `${top}px`);
+      root.style.setProperty('--contact-header-height', `${height}px`);
+      root.style.setProperty('--contact-site-header-bottom', `${top}px`);
     }
 
-    async function keepFocusVisible(event: FocusEvent) {
-      update();
+    let focusFrame = 0;
+    function keepFocusVisible(event: FocusEvent) {
       const target = event.target;
-      await tick();
-      if (floating && visible && target instanceof HTMLElement && panel?.contains(target) && !bar.contains(target)
-        && document.activeElement === target
-        && target.getBoundingClientRect().bottom > bar.getBoundingClientRect().top) {
-        target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      }
+      if (!(target instanceof HTMLElement) || !panel?.contains(target)) return;
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(() => {
+        if (visible && document.activeElement === target
+          && target.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
     }
 
-    const intersection = new IntersectionObserver(updateVisibility);
-    if (panel) intersection.observe(panel);
-    if (footer) intersection.observe(footer);
     const resize = new ResizeObserver(update);
-    resize.observe(bar);
-    resize.observe(root);
-    if (panel) resize.observe(panel);
-    viewport?.addEventListener('resize', update);
-    keyboard?.addEventListener('geometrychange', update);
+    for (const element of [bar, panel, title, siteHeader]) resize.observe(element);
+    const intersection = new IntersectionObserver(update);
+    intersection.observe(panel);
+    intersection.observe(title);
+    window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    window.addEventListener('scroll', updateVisibility, { passive: true });
     document.addEventListener('focusin', keepFocusVisible);
     update();
     return () => {
-      intersection.disconnect();
       resize.disconnect();
-      viewport?.removeEventListener('resize', update);
-      keyboard?.removeEventListener('geometrychange', update);
+      intersection.disconnect();
+      window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', updateVisibility);
       document.removeEventListener('focusin', keepFocusVisible);
-      root.style.removeProperty('--contact-progress-offset');
+      cancelAnimationFrame(focusFrame);
+      root.style.removeProperty('--contact-header-height');
+      root.style.removeProperty('--contact-site-header-bottom');
     };
   });
 </script>
 
-<div class="contact-progress-slot" class:contact-progress-reserved={floating} bind:this={slot}>
-  <div class="contact-progress" class:contact-progress-floating={floating} class:contact-progress-hidden={!visible}
-    bind:this={bar}>
-    <p>{label}</p>
-    {#if ready}
-      <button class="dr-button dr-button-primary" type="button" onclick={onreview}>{action}</button>
-    {/if}
+<div class="contact-header" class:contact-header-visible={visible} bind:this={bar}>
+  <div class="contact-header-content dr-wrap">
+    <p class="contact-header-name">{name}</p>
+    <p class="contact-header-count">{label}</p>
     <progress aria-label="Avanzamento della compilazione" aria-valuetext={label} max={total} value={completed}></progress>
   </div>
 </div>

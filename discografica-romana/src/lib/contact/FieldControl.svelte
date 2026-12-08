@@ -75,7 +75,7 @@
         aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
         onchange={() => onanswer(field.id, option.value)} />
     {:else}
-      <input id={controlId} type="checkbox" checked={selected.includes(option.value)}
+      <input id={controlId} type="checkbox" value={option.value} checked={selected.includes(option.value)}
         aria-invalid={error ? true : undefined} aria-label={option.description ? option.label : undefined}
         aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
         onchange={(event) => toggle(option.value, event.currentTarget.checked)} />
@@ -174,7 +174,7 @@
       {#if allowUnknown}
         <div class="contact-options">
           <label class="contact-option">
-            <input type="checkbox" checked={unknown} aria-describedby={id + '-label'}
+            <input type="checkbox" value={unknownValue} checked={unknown} aria-describedby={id + '-label'}
               onchange={(event) => onanswer(field.id, event.currentTarget.checked ? unknownValue : '')} />
             <span>Da definire</span>
           </label>

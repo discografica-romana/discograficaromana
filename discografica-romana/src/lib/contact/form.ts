@@ -188,24 +188,21 @@ export function displayAnswer(field: Field, answers: Answers) {
   return String(value ?? '').trim();
 }
 
-export function summarySections(path: Path, answers: Answers) {
+export function prepareRequest(path: Path, answers: Answers) {
   const active = activeAnswers(path, answers);
-  const steps = path.steps.map((step) => ({
-    id: step.id, title: step.title, fields: visibleFields(step.items, answers)
-  }));
-  const fields = steps.flatMap((step) => step.fields);
+  const fields = path.steps.flatMap((step) => visibleFields(step.items, answers));
   const headings = new Map(
     allItems(path).flatMap((item) => 'fields' in item && item.summarize
       ? item.fields.map(({ id }) => [id, { id: item.id, title: item.title }] as const)
       : [])
   );
 
-  return path.summary.sections.map((section) => ({
+  const sections = path.summary.sections.map((section) => ({
     ...section,
-    editSteps: steps.filter((step) => step.fields.some((field) => field.summary === section.id && Object.hasOwn(active, field.id))),
     entries: fields.filter((field) => field.summary === section.id && Object.hasOwn(active, field.id))
       .map((field) => ({
-        id: field.id, label: fieldLabel(field, answers), display: displayAnswer(field, answers), highlighted: field.highlight?.(answers)
+        id: field.id, label: fieldLabel(field, answers), value: active[field.id],
+        display: displayAnswer(field, answers), highlighted: field.highlight?.(answers)
       }))
   })).filter((section) => section.entries.length).map(({ entries, ...section }) => {
     const groups = new Map<string, { id: string; title?: string; entries: typeof entries }>();
@@ -218,4 +215,7 @@ export function summarySections(path: Path, answers: Answers) {
     }
     return { ...section, entries, groups: [...groups.values()] };
   });
+  return { path: path.id, values: active, sections };
 }
+
+export type PreparedRequest = ReturnType<typeof prepareRequest>;

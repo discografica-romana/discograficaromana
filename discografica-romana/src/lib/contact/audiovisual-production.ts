@@ -233,7 +233,7 @@ export const audiovisualProductionPath = {
     ] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Richiedi una proposta creativa',
+    action: 'Richiedi una proposta creativa',
     note: 'Definiremo insieme concept, modalità di produzione, materiali finali e costi.',
     sections: [
       { id: 'profile', title: 'Profilo', step: 'profile' },

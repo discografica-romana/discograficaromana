@@ -4,7 +4,8 @@ html:has(.contact-experience) {
   scroll-padding-block-start: calc(var(--topbar-height) + 1rem);
 }
 
-html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
+html:has(.contact-experience) #main-content,
+html:has(.contact-experience) .contact-experience [id] {
   scroll-margin-block-start: 0;
 }
 
@@ -55,49 +56,46 @@ html:has(.contact-experience) :is(#main-content, .contact-experience [id]) {
 html:has(.contact-confirmation:modal) { overflow: hidden; }
 
 .contact-progress-help { color: var(--dr-soft); font-size: .95rem; }
-.contact-experience.dr-page-body:has(.contact-progress-slot) {
-  min-block-size: calc(100dvh - var(--topbar-height) + 1px);
+.contact-header {
+  position: fixed;
+  inset: var(--contact-header-top, var(--topbar-height)) 0 auto;
+  margin: 0;
+  z-index: 79;
+  visibility: hidden;
+  background: var(--dr-header-background);
+  border-block-end: 1px solid var(--dr-line);
 }
-.contact-progress {
+.contact-header-visible { visibility: visible; }
+html:has(.contact-header-visible) {
+  scroll-padding-block-start: calc(var(--contact-site-header-bottom) + var(--contact-header-height) + 1rem);
+}
+html:not(:has(.contact-header-visible)) .contact-experience .contact-sections [id] {
+  scroll-margin-block-start: var(--contact-header-height, 0px);
+}
+.contact-header-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'count action' 'track track';
-  grid-template-rows: minmax(2.75rem, auto) auto;
-  align-items: center;
-  gap: .3rem .6rem;
-  box-sizing: border-box;
-  inline-size: var(--contact-progress-width, 100%);
-  margin-inline: calc((100% - var(--contact-progress-width, 100%)) / 2);
-  padding-block: .55rem calc(.75rem + env(safe-area-inset-bottom, 0px));
-  padding-inline: max(var(--dr-gutter), env(safe-area-inset-left, 0px)) max(var(--dr-gutter), env(safe-area-inset-right, 0px));
-  background: var(--dr-header-background);
-  border-block-start: 1px solid var(--dr-line);
-  z-index: 1;
+  gap: .35rem 1rem;
+  padding-block: .45rem .55rem;
+  align-items: baseline;
 }
-.contact-progress-reserved { min-block-size: var(--contact-progress-height); }
-.contact-progress-floating {
-  position: fixed;
-  inset: auto 0 0;
-  inline-size: auto;
-  margin: 0;
-}
-.contact-progress-hidden { visibility: hidden; }
-html:has(.contact-progress-floating) { scroll-padding-block-end: var(--contact-progress-offset, 0px); }
-.contact-progress p { grid-area: count; color: var(--dr-soft); font-size: .92rem; }
-.contact-progress button { grid-area: action; min-height: 2.75rem; padding: .4rem .7rem; font-size: .95rem; }
-.contact-progress progress {
-  grid-area: track;
+.contact-header-name { font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.contact-header-count { color: var(--dr-soft); font-size: .85rem; line-height: 1.2; }
+.contact-header progress {
+  grid-column: 1 / -1;
   display: block;
   width: 100%;
-  height: .4rem;
+  height: .3rem;
   appearance: none;
   border: 0;
   background: var(--dr-line);
   color: var(--accent);
 }
-.contact-progress progress::-webkit-progress-bar { background: var(--dr-line); }
-.contact-progress progress::-webkit-progress-value { background: var(--accent); }
-.contact-progress progress::-moz-progress-bar { background: var(--accent); }
+.contact-header progress::-webkit-progress-bar { background: var(--dr-line); }
+.contact-header progress::-webkit-progress-value { background: var(--accent); }
+.contact-header progress::-moz-progress-bar { background: var(--accent); }
+.contact-final { padding-block-start: .65rem; }
+.contact-final > p + p { margin-block-start: .5rem; }
 
 .contact-sections { border-top: 1px solid var(--dr-line); }
 .contact-section { border-bottom: 1px solid var(--dr-line); }
@@ -194,10 +192,8 @@ html:has(.contact-progress-floating) { scroll-padding-block-end: var(--contact-p
 .contact-option-art { display: grid; place-items: center; min-height: 4.1rem; }
 .contact-ratio { display: block; width: var(--ratio-width); aspect-ratio: var(--ratio); border: 1px solid currentColor; border-radius: .2rem; }
 .contact-tags { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
-.contact-summary-group { margin: 1rem 0 .45rem; }
 .contact-swatch { width: 1.2rem; height: 1.2rem; border: 1px solid #939398; border-radius: 50%; }
 .contact-field-group > :is(h4, p) { margin-block: .6rem; }
-.contact-summary-edits { display: flex; flex-wrap: wrap; gap: .25rem .85rem; }
 .contact-field :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
   display: block;
   width: 100%;
@@ -240,12 +236,6 @@ html:has(.contact-progress-floating) { scroll-padding-block-end: var(--contact-p
 .contact-return { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .65rem; }
 .contact-suggestion { margin-top: 1.45rem; border-inline-start: 2px solid var(--accent); padding-inline-start: 1rem; }
 .contact-suggestion .dr-actions { margin-top: .7rem; }
-.contact-summary { max-width: 42rem; border-top: 1px solid var(--dr-line); padding-top: .45rem; }
-.contact-summary header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.contact-summary dl { display: grid; gap: .55rem; }
-.contact-summary dt { color: var(--dr-soft); font-size: .93rem; }
-.contact-summary dd { white-space: pre-wrap; overflow-wrap: anywhere; }
-.contact-summary-highlight { color: var(--accent); }
 
 @media (max-width: 48rem) {
   .contact-options:not(.contact-visual-options) { display: grid; }

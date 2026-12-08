@@ -136,7 +136,6 @@ export const studiosPath = {
     ] }
   ],
   summary: {
-    title: 'Riepilogo', review: 'Rivedi la richiesta',
     action: (answers) => actions[answers['studio-purpose'] as keyof typeof actions] ?? actions.info,
     note: (answers) => answers['studio-purpose'] === 'use'
       ? 'Verificheremo insieme la disponibilità degli spazi e delle risorse richieste. La richiesta non costituisce una prenotazione.'

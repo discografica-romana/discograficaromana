@@ -142,7 +142,7 @@ export const collaborationPath = {
     ] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Invia la tua presentazione',
+    action: 'Invia la tua presentazione',
     note: 'La tua presentazione sarà un punto di partenza per valutare possibili collaborazioni.',
     sections: [
       { id: 'profile', title: 'Profilo e presentazione', step: 'profile' },

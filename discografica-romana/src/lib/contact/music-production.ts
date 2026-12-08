@@ -172,7 +172,7 @@ export const musicProductionPath = {
     ] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Richiedi una proposta di produzione',
+    action: 'Richiedi una proposta di produzione',
     note: 'Le attività, le tempistiche e i costi saranno definiti attraverso un confronto con il nostro team.',
     sections: [
       { id: 'profile', title: 'Profilo', step: 'profile' },

@@ -2,7 +2,7 @@
   import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
   import { untrack, type Snippet } from 'svelte';
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
-  import { transferAnswers } from './form';
+  import { transferAnswers, type PreparedRequest } from './form';
   import { focusContact as focus } from './focus';
   import { contactPrefill, getPath } from './paths';
   import type { MusicStudioId } from '$lib/productions/studios';
@@ -101,7 +101,8 @@
     else run();
   }
 
-  function finish() {
+  function finish(request: PreparedRequest) {
+    if (completed || selected !== request.path) return;
     // Staging only. In production, run this transition after a successful send.
     answers = {};
     edited = false;

@@ -172,7 +172,7 @@ export const releasePath = {
     ] }
   ],
   summary: {
-    title: 'Rivedi la tua richiesta', review: 'Rivedi la richiesta', action: 'Richiedi una proposta per la tua uscita',
+    action: 'Richiedi una proposta per la tua uscita',
     note: 'Valuteremo insieme materiali, modalità di pubblicazione, attività e condizioni.',
     sections: [
       { id: 'profile', title: 'Profilo', step: 'profile' },
