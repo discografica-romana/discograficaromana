@@ -55,7 +55,6 @@ html:has(.contact-experience) .contact-experience [id] {
 .contact-panel form { max-width: 42rem; }
 html:has(.contact-confirmation:modal) { overflow: hidden; }
 
-.contact-progress-help { color: var(--dr-soft); font-size: .95rem; }
 .contact-header {
   position: fixed;
   inset: var(--contact-header-top, var(--topbar-height)) 0 auto;

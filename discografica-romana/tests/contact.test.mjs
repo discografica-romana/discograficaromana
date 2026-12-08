@@ -219,7 +219,7 @@ test('guided sections open on unlock without moving the viewport or focus', () =
   ]);
   assert.equal(await page.locator('.contact-panel progress').count(), 1);
   await contextualHeader(page).waitFor({ state: 'hidden' });
-  await hasText(page, 'Puoi consultare tutte le sezioni. La compilazione si sblocca man mano che completi i campi richiesti.');
+  await page.locator('.contact-intro + .contact-sections').waitFor();
   await absent(page.locator('.contact-final button'));
   await absent(page.locator('.contact-error'));
   await absent(page.locator('.contact-progress-slot, .contact-progress-floating'));

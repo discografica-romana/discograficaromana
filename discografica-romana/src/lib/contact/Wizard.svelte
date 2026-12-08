@@ -192,7 +192,6 @@
   </div>
 {/if}
 
-<p class="contact-progress-help">Puoi consultare tutte le sezioni. La compilazione si sblocca man mano che completi i campi richiesti.</p>
 <div class="contact-sections">
   {#each path.steps as step, index (step.id)}
     {@const locked = firstPending >= 0 && index > firstPending}
