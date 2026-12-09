@@ -11,7 +11,7 @@ Questo registro raccoglie le informazioni sulle persone, sui progetti artistici 
 - DR è un collettivo musicale indipendente e orizzontale. Chi ne fa parte partecipa al progetto e alle decisioni secondo le proprie competenze e responsabilità. Non distinguere visivamente un team centrale dai professionisti.
 - Una persona può ricoprire più ruoli e partecipare a più realtà. Ruoli, competenze, incarichi, fondazione, affiliazione discografica e crediti di un lavoro sono informazioni distinte.
 - Gli artisti attraversano e frequentano gli spazi del collettivo mantenendo autonomia artistica, professionale e discografica. Possono appartenere ad altre etichette o collettivi. La qualifica di resident non implica di per sé rappresentanza, contratto discografico o esclusività.
-- MZK è un'etichetta discografica che opera all'interno di DR, non un sinonimo di DR. Leave Music è l'etichetta indicata per Yuman, non una realtà interna a DR.
+- MZK Lab opera all'interno di DR come etichetta discografica e si occupa di produzione discografica ed editoria musicale. Leave Music è l'etichetta esterna indicata per Yuman.
 - Non dedurre la partecipazione operativa di tutti i componenti di una band dalla presenza del progetto artistico nel registro. Non attribuire a DR pubblicazioni o crediti non confermati.
 - Gli studi sono realtà operative distinte dagli ambienti fisici numerati nel configuratore delle residenze. Non dedurre una corrispondenza uno a uno.
 - Muziki Factory è il luogo ospitante a Formello. AFG si trova direttamente accanto alla Factory e si occupa di produzione del vinile. La prossimità non stabilisce rapporti di proprietà o controllo. Le denominazioni e l'articolazione di AFG restano da confermare.
@@ -35,13 +35,13 @@ Le dieci persone di seguito sono state indicate come partecipanti a DR. Gli iden
 | ID persona | Nome | Alias | Ruoli / competenze dichiarati | Fonte |
 |---|---|---|---|---|
 | `p-cristian-buccioli` | Cristian Buccioli | Bimbo | Fondatore di Bimbo Records; il brief collega a Cristian le risorse analogiche, piano, Hammond, conversione su nastro e Dolby Atmos dello studio | U, V |
-| `p-marco-gargani` | Marco Gargani | Mark Fender | Fondatore di MZK e di Muziki (precisare la realtà cui si riferisce il nome) | U |
+| `p-marco-gargani` | Marco Gargani | Mark Fender | Fondatore di MZK Lab e di Muziki (precisare la realtà cui si riferisce il nome) | U |
 | `p-claudio-giordano` | Claudio Giordano | — | Musicista, tastierista; presidente di Muziki associazione culturale; membro di Quiet Chaos | U |
 | `p-michael-tonanzi` | Michael Tonanzi | Vong Drums | Batterista, percussionista, produttore; area comunicazione DR; fondatore di CTRL-Z; membro di Quiet Chaos | U |
 | `p-nicholas-rutigliano` | Nicholas Rutigliano | Freddo | Musicista, videomaker, tecnico del suono; fondatore di Quiet Chaos Studio | U |
 | `p-andrea-ferrari` | Andrea Ferrari | — | Fondatore di AFG | U |
 | `p-jacopo-mancini` | Jacopo Mancini | — | Regista, montatore, filmmaker; fondatore di Replay Film Studio | U |
-| `p-micol-salomone` | Micol Salomone | — | Designer digitale, visual designer; web design, accessibilità web e grafica; area comunicazione DR | U, V |
+| `p-micol-salomone` | Micol Salomone | — | Designer digitale e visual designer, specializzata in UI/UX design per siti web e applicazioni; grafica, accessibilità digitale e area comunicazione DR | U, V |
 | `p-luca-giordano` | Luca Giordano | — | Scenografo, macchinista teatrale | U |
 | `p-giuseppe-tillieci` | Giuseppe Tillieci | Neel | Artista; fondatore di Enisslab; produzione e post-produzione, mix e mastering; legami con AFG e distribuzione discografica. DJ, produttore e sound engineer secondo la biografia già discussa | U, V, R |
 
@@ -69,10 +69,10 @@ I progetti artistici sono separati dalle persone e dalle etichette. I quattro re
 
 | ID progetto | Nome pubblico | Relazione artistica con DR | Affiliazione discografica indicata | Persona collegata (se confermata) | Sito / riferimento |
 |---|---|---|---|---|---|
-| `a-quattordici` | Quattordici | Resident | MZK | Non indicata in questo registro | https://quattordici.wtf/ |
+| `a-quattordici` | Quattordici | Resident | MZK Lab | Non indicata in questo registro | https://quattordici.wtf/ |
 | `a-yuman` | Yuman | Resident | Leave Music | Non indicata in questo registro | https://yumanmusic.com/it |
-| `a-numa-e-i-numeri-a-caso` | Nùma e i Numeri a Caso | Resident | MZK | Non indicata in questo registro | https://www.numeriacaso.it/ |
-| `a-marco-russo` | Marco Russo | Resident | MZK | Non indicata in questo registro | https://www.marcorussomusic.it/ |
+| `a-numa-e-i-numeri-a-caso` | Nùma e i Numeri a Caso | Resident | MZK Lab | Non indicata in questo registro | https://www.numeriacaso.it/ |
+| `a-marco-russo` | Marco Russo | Resident | MZK Lab | Non indicata in questo registro | https://www.marcorussomusic.it/ |
 | `a-neel` | Neel | Artista; relazione artistica specifica da precisare | Non indicata; pubblicazioni e cofondazione di etichette sono relazioni distinte | `p-giuseppe-tillieci` | https://it.ra.co/dj/neel/biography |
 
 Fonte: U; per i dettagli biografici aggiuntivi di Neel, R. L'affiliazione discografica indicata non stabilisce termini contrattuali, diritti, durata, rappresentanza o esclusività. Per le band raccogliere i componenti e i loro eventuali ruoli nel collettivo. Le identità personali confermate sono riportate di seguito.
@@ -179,13 +179,13 @@ Il nome editoriale della scheda DR resta **Nùma e i Numeri a Caso**. Sulle piat
 **Riscontri e conferme necessarie:**
 
 - Instagram, Facebook, Spotify e YouTube sono collegati dal sito ufficiale.
-- Spotify è presente anche nella pagina dedicata al progetto sul sito MZK.
+- Spotify è presente anche nella pagina dedicata al progetto sul sito MZK Lab.
 - **YouTube:** il canale si chiama **Nùma - Topic**. È una destinazione di ascolto collegata dal sito, ma non va presentata come canale editoriale gestito direttamente dalla band.
 - **Apple Music:** la pagina contiene Chiacchiere da bar, Quando canta Simone Cristicchi, Cose strane e Metti La Cera, ma si presenta come **Numa!** e include anche Hakoniwa No Alice (feat. NUMA), non ricondotto al progetto durante la ricerca. Possibile commistione di cataloghi: far verificare la destinazione dall’artista o dal distributore prima di pubblicarla come pagina principale.
-- L’album [Chiacchiere da bar su Apple Music](https://music.apple.com/it/album/chiacchiere-da-bar/1614290301) è stato identificato separatamente, con credito ℗ 2022 Mzk Lab. Può essere registrato come `verificato_contenuto`.
+- L’album [Chiacchiere da bar su Apple Music](https://music.apple.com/it/album/chiacchiere-da-bar/1614290301) è stato identificato separatamente, con credito ℗ 2022 MZK Lab. Può essere registrato come `verificato_contenuto`.
 - SoundCloud, Bandcamp e TikTok: `non_individuato` con sufficiente certezza.
 
-**Fonti:** [sito ufficiale](https://www.numeriacaso.it/), [pagina del progetto su MZK](https://www.mzklab.com/numaeinumeriacaso), [Spotify incorporato da MZK](https://open.spotify.com/embed?uri=spotify:artist:4lO4u8xvX5QvoB9Zv2lW6h), [Amazon Music](https://music.amazon.it/artists/B084HPZ8N4/n%C3%B9ma), [pagina Apple Music da verificare](https://music.apple.com/us/artist/numa/156716146), [album Chiacchiere da bar](https://music.apple.com/us/album/chiacchiere-da-bar/1614290301).
+**Fonti:** [sito ufficiale](https://www.numeriacaso.it/), [pagina del progetto su MZK Lab](https://www.mzklab.com/numaeinumeriacaso), [Spotify incorporato da MZK Lab](https://open.spotify.com/embed?uri=spotify:artist:4lO4u8xvX5QvoB9Zv2lW6h), [Amazon Music](https://music.amazon.it/artists/B084HPZ8N4/n%C3%B9ma), [pagina Apple Music da verificare](https://music.apple.com/us/artist/numa/156716146), [album Chiacchiere da bar](https://music.apple.com/us/album/chiacchiere-da-bar/1614290301).
 
 #### Marco Russo
 
@@ -298,7 +298,7 @@ I nomi pubblici e i riferimenti tecnici non equivalgono a denominazioni legali. 
 | `o-dr` | Discografica Romana | Collettivo musicale indipendente | Identità condivisa | U, V |
 | `o-muziki-factory` | Muziki Factory | Spazi, sale prova, residenze e registrazione | Luogo ospitante a Formello; https://www.muziki.it/ | V, U |
 | `o-muziki-associazione` | Muziki associazione culturale | Associazione culturale | Realtà collegata; distinguere da Factory e verificare la denominazione ufficiale | U |
-| `o-mzk` | MZK | Etichetta discografica | Opera all'interno di DR; affiliazioni artistiche indicate nella sezione 4 | U |
+| `o-mzk` | MZK Lab | Etichetta discografica, produzione discografica ed editoria musicale | Fondata da Marco Gargani. Opera all'interno di DR. Affiliazioni artistiche indicate nella sezione 4 | U |
 | `o-enisslab` | Enisslab | Studio di produzione, post-produzione, mix e mastering | Realtà operativa | V, U |
 | `o-bimbo-records` | Bimbo Records | Studio con banco analogico, piano, Hammond, nastro e Dolby Atmos | Realtà operativa | V, U |
 | `o-quiet-chaos` | Quiet Chaos Studio | Arrangiamento, sound design, sperimentazione e costruzione di progetti | Realtà operativa; verificare grafia pubblica Quiet Chaos / Quiet Chaos Studio | V, U |
@@ -310,7 +310,7 @@ I nomi pubblici e i riferimenti tecnici non equivalgono a denominazioni legali. 
 | `o-leave-music` | Leave Music | Etichetta discografica | Esterna a DR; affiliazione indicata per Yuman | U |
 | `o-spazio-disponibile` | Spazio Disponibile | Etichetta discografica | Realtà esterna a DR, cofondata da Neel | U |
 
-Micol Salomone è una persona, non una società autonoma inventata per il database. La sua attività di design e accessibilità può essere mostrata nella rete operativa attraverso un riferimento al profilo `p-micol-salomone`. I «fornitori satellite» (home studio, cartotecniche, tipografie e venue culturali) costituiscono per ora una categoria di risorse, non un'unica organizzazione: creare record individuali quando i nomi saranno confermati.
+Micol Salomone esercita la propria attività professionale in autonomia attraverso una ditta individuale. La forma fiscale è registrata per uso interno. Nella rete operativa l'attività di design e accessibilità rimanda al profilo `p-micol-salomone`. Il profilo descrive la progettazione UI/UX di siti e interfacce per applicazioni. Le competenze di programmazione non sono censite. I «fornitori satellite» (home studio, cartotecniche, tipografie e venue culturali) costituiscono per ora una categoria di risorse, non un'unica organizzazione: creare record individuali quando i nomi saranno confermati.
 
 Non inserire I Love Karaoke o Romana Underground come realtà operative già consolidate: nel brief di Vong sono ipotesi commerciali da testare.
 
@@ -331,6 +331,18 @@ Non inserire I Love Karaoke o Romana Underground come realtà operative già con
 
 Predisporre in futuro episodi, ospiti, date, copertine, crediti e link ai singoli contenuti. Non inventarli. Memoriter è già previsto nella Home e in `docs/EDITORIAL.md`.
 
+### 5.3 Spazi produttivi
+
+I tre ambienti sono spazi fisici con denominazioni descrittive provvisorie. Gli identificativi restano stabili quando cambia il nome pubblico. Fonte U.
+
+| ID spazio | Denominazione | Competenze o possibilità di utilizzo |
+|---|---|---|
+| `studio-video-grafica-web` | Studio video, grafica e web | **Foto e video** (fotografia e shooting, concept e regia, riprese, montaggio e post-produzione). **Grafica e identità visiva** (visual design, progettazione grafica, identità visiva, comunicazione visiva). **Web e digital design** (UI design, UX design, progettazione di siti web e di interfacce per applicazioni, accessibilità digitale). |
+| `area-tecnica-multifunzione` | Area tecnica multifunzione | Teatro, eventi, performance, shooting fotografici, produzioni video, live session e podcast. |
+| `laboratorio-falegnameria-scenografia` | Laboratorio di falegnameria e scenografia | Realizzazione di elementi scenici e allestimenti. |
+
+Restano da definire fotografie e crediti, dotazioni tecniche e modalità di utilizzo. Da confermare per l'Area tecnica multifunzione anche capienza, configurazioni, condizioni di accesso e disponibilità. Per il laboratorio restano da censire eventuali attrezzature, materiali e lavorazioni specialistiche.
+
 ## 6. Registro delle relazioni confermate o da chiarire
 
 Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico, una fonte e uno stato. Non usare un campo testuale unico come sostituto di tutte le affiliazioni. Le partecipazioni delle dieci persone a DR sono indicate nella sezione 3 e possono essere registrate come dieci relazioni `partecipa_a` verso `o-dr`, senza introdurre gradi gerarchici.
@@ -349,6 +361,10 @@ Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico,
 | `p-andrea-ferrari` | `fondatore_di` | `o-afg` | Fondatore; perimetro societario da precisare | confermato | U |
 | `p-jacopo-mancini` | `fondatore_di` | `o-replay-film-studio` | Fondatore | confermato | U |
 | `o-replay-film-studio` | `possibile_identita_con` | `o-replay-filmmaker` | Verificare corrispondenza dei nomi | da_verificare | U, V |
+| `o-replay-filmmaker` | `contribuisce_a` | `studio-video-grafica-web` | Fotografia e filmmaking | confermato | U |
+| `p-jacopo-mancini` | `collabora_con` | `p-micol-salomone` | Produzione audiovisiva e comunicazione visiva nello Studio video, grafica e web. Micol opera in autonomia professionale. | confermato | U |
+| `p-nicholas-rutigliano` | `competenze_pertinenti_a` | `studio-video-grafica-web` | Videomaking e suono nel collettivo | confermato | U |
+| `p-luca-giordano` | `competenze_pertinenti_a` | `laboratorio-falegnameria-scenografia` | Scenografia e macchinistica teatrale | confermato | U |
 | `p-giuseppe-tillieci` | `fondatore_di` | `o-enisslab` | Fondatore | confermato | U |
 | `p-giuseppe-tillieci` | `direzione_di` | `o-enisslab` | Sala di produzione e post-produzione diretta da Giuseppe Tillieci | confermato | V |
 | `p-giuseppe-tillieci` | `coinvolgimento_in` | `o-afg` | Ruolo preciso non indicato | confermato | U |
@@ -363,7 +379,7 @@ Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico,
 | `a-numa-e-i-numeri-a-caso` | `affiliazione_discografica` | `o-mzk` | Termini non specificati | confermato | U |
 | `a-marco-russo` | `affiliazione_discografica` | `o-mzk` | Termini non specificati | confermato | U |
 | `a-yuman` | `affiliazione_discografica` | `o-leave-music` | Termini non specificati | confermato | U |
-| `o-mzk` | `opera_in` | `o-dr` | Etichetta all'interno del collettivo | confermato | U |
+| `o-mzk` | `opera_in` | `o-dr` | Etichetta, produzione discografica ed editoria musicale | confermato | U |
 | `o-muziki-factory` | `ospita` | `o-dr` | Spazi del collettivo | confermato | V |
 | `o-enisslab` | `contribuisce_a` | `i-memoriter` | Podcast | confermato | U |
 | Muziki (da risolvere) | `contribuisce_a` | `i-memoriter` | Podcast; denominazione organizzativa da precisare | da_verificare | U |
@@ -417,7 +433,7 @@ Il futuro database dovrebbe distinguere informazioni interne, informazioni valid
 4. Rapporto e denominazione pubblica di Replay Film Studio e Replay Filmmaker; evitare doppioni nella directory pubblica.
 5. Denominazioni e articolazione di AFG, AFG Media Company e AFG Record Manufacturing; ruolo preciso di Neel in AFG e nome della realtà di distribuzione cui partecipa.
 6. Denominazione ufficiale di CTRL+Z / CTRL-Z e di Quiet Chaos Studio.
-7. Relazione artistica di Neel con DR e affiliazioni discografiche attuali. Non assegnargli automaticamente la qualifica di resident o MZK come label.
+7. Relazione artistica di Neel con DR e affiliazioni discografiche attuali. Non assegnargli automaticamente la qualifica di resident o MZK Lab come label.
 8. Relazioni individuali con le band e i progetti artistici; non dedurre partecipazioni o incarichi da nomi condivisi.
 9. Verifica delle etichette e delle formulazioni pubbliche con gli artisti interessati, in particolare per tutelare le relazioni esterne (es. Yuman / Leave Music).
 10. Eventuali altri studi, professionisti, partner e fornitori; associazioni fra studi e ambienti numerati delle residenze.

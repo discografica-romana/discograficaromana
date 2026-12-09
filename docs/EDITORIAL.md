@@ -61,7 +61,7 @@ La Home e La discografica presentano il podcast con i riferimenti ufficiali. La 
 
 Discografica Romana è un collettivo musicale indipendente organizzato orizzontalmente. Le persone contribuiscono al lavoro e alle decisioni secondo competenze e responsabilità. I profili hanno pari rilevanza editoriale e possono documentare più ruoli, appartenenze, affiliazioni e progetti. Per i profili di gruppo si pubblicano le informazioni confermate sul progetto. L'appartenenza e il contributo alle decisioni di ciascun componente richiedono conferma individuale.
 
-Discografica Romana offre un punto di accesso condiviso alle possibilità produttive. MZK è un'etichetta discografica che opera all'interno di DR. Gli artisti mantengono autonomia e possono collaborare con altre etichette, collettivi e organizzazioni. Relazioni con DR, rappresentanza, contratti, esclusività e crediti produttivi richiedono conferme distinte. L'affiliazione di Yuman a Leave Music riguarda il suo profilo. La cofondazione di Spazio Disponibile riguarda il profilo di Neel.
+Discografica Romana offre un punto di accesso condiviso alle possibilità produttive. MZK Lab opera al suo interno come etichetta discografica e si occupa di produzione discografica ed editoria musicale. Usare la denominazione MZK Lab anche nelle affiliazioni, nei profili e nei collegamenti editoriali pertinenti. Gli artisti mantengono autonomia e possono collaborare con altre etichette, collettivi e organizzazioni. Relazioni con DR, rappresentanza, contratti, esclusività e crediti produttivi richiedono conferme distinte. L'affiliazione di Yuman a Leave Music riguarda il suo profilo. La cofondazione di Spazio Disponibile riguarda il profilo di Neel.
 
 ### Informazioni da raccogliere o confermare
 

@@ -43,7 +43,7 @@ export const artistLinks = {
     ],
     video: [{ label: 'YouTube — Nùma Topic', href: 'https://www.youtube.com/channel/UCWJOXPBm4rItdlQjuntK1bg' }],
     social: [{ label: 'Facebook', href: 'https://www.facebook.com/ilikenuma/' }],
-    references: [{ label: 'MZK — pagina del progetto', href: 'https://www.mzklab.com/numaeinumeriacaso' }]
+    references: [{ label: 'MZK Lab — pagina del progetto', href: 'https://www.mzklab.com/numaeinumeriacaso' }]
   },
   marcoRusso: {
     website: 'https://www.marcorussomusic.it/',

@@ -49,7 +49,9 @@ La pagina indice resta `/services`, con etichetta **Produzioni**. Presenta per p
 
 Spazi presenta Muziki Factory come luogo ospitante a Formello, Bimbo Records, Enisslab e Quiet Chaos come realtà produttive, e Studio 1, Studio 2 e Studio 3 come ambienti fisici già descritti in Residenze. Accanto a Muziki Factory si trova AFG, realtà dedicata alla produzione del vinile. La vicinanza fisica non stabilisce rapporti di proprietà o controllo.
 
-Gli studi rimandano alla Produzione musicale e ai profili della directory, AFG alla Produzione vinile e gli ambienti alle Residenze. `#oltre-la-factory` rimanda a `/about#rete`. `#strumenti-e-tecnologie` presenta categorie di strumentazione, `#lavora-con-noi` raccoglie i collegamenti alle tre produzioni pertinenti e `#vieni-a-conoscerci` offre i due accessi F08. Restano da confermare l'eventuale corrispondenza tra ambienti e realtà produttive, le dotazioni effettive e le condizioni di accesso.
+Dopo gli studi musicali, la Home presenta Studio video, grafica e web, Area tecnica multifunzione, Laboratorio di falegnameria e scenografia e AFG Record Manufacturing, con un collegamento per scheda alla sezione di Spazi corrispondente. In Spazi, `#studio-video-grafica-web` distingue Foto e video, Grafica e identità visiva e Web e digital design. `#area-tecnica-multifunzione` presenta gli utilizzi confermati e `#laboratorio-falegnameria-scenografia` presenta il lavoro su elementi scenici e allestimenti. Le competenze, gli utilizzi e le collaborazioni sono censiti in `COLLECTIVE.md`.
+
+Gli studi rimandano alla Produzione musicale e ai profili della directory, AFG alla Produzione vinile e gli ambienti alle Residenze. `#oltre-la-factory` rimanda a `/about#rete`. `#strumenti-e-tecnologie` comprende anche le categorie Produzione audiovisiva, Illuminazione e allestimenti e Lavorazione scenografica. `#lavora-con-noi` raccoglie i collegamenti alle tre produzioni pertinenti e `#vieni-a-conoscerci` offre i due accessi F08. Restano da confermare l'eventuale corrispondenza tra ambienti e realtà produttive, le dotazioni effettive e le condizioni di accesso.
 
 ## 3. Indice Produzioni
 
@@ -82,8 +84,8 @@ Sei accordion in una colonna, chiusi all'ingresso e apribili indipendentemente. 
 | Produzione musicale | Dalla scrittura alla finalizzazione del suono. | Scrittura e arrangiamento. Produzione e sound design. Registrazione ed editing. Mix e mastering. | Enisslab, Bimbo Records, Quiet Chaos. |
 | Residenze artistiche | Tempo, spazio e risorse da dedicare al proprio progetto. | Scrittura e sperimentazione. Preproduzione e registrazione. Preparazione del live. Spazi e supporto professionale. | Muziki Factory e professionalità del collettivo. |
 | Produzione vinile | Dalla preparazione dell'audio alla realizzazione del disco. | Preparazione dei master. Formato e tiratura. Produzione fisica. Grafiche e confezione. | AFG Record Manufacturing e competenze complementari della rete. |
-| Foto, video e live session | Tradurre l'identità musicale in un racconto visivo. | Concept e regia. Fotografia e videoclip. Live session. Montaggio e post-produzione. | Replay Filmmaker e competenze audiovisive del collettivo. |
-| Distribuzione e pubblicazione | Preparare e accompagnare l'uscita di un progetto musicale. | Materiali e metadati. Distribuzione fisica e digitale. Pianificazione dell'uscita. Contenuti e comunicazione. | Space Cadets per la distribuzione fisica. Altre risorse si individuano in funzione del progetto. |
+| Foto, video e live session | Tradurre l'identità musicale in un racconto visivo. | Concept e regia. Fotografia, shooting e videoclip. Live session e podcast. Montaggio e post-produzione. Grafica, identità visiva e progettazione UI/UX. | Replay Filmmaker, Jacopo Mancini, Micol Salomone e competenze audiovisive del collettivo. |
+| Distribuzione e pubblicazione | Preparare e accompagnare l'uscita di un progetto musicale. | Materiali e metadati. Distribuzione fisica e digitale. Pianificazione dell'uscita. Contenuti e comunicazione. | Space Cadets per la distribuzione fisica. MZK Lab per eventuali collaborazioni discografiche ed editoriali. |
 | Eventi e progetti culturali | Creare occasioni di incontro attraverso la musica. | Progettazione culturale. Programmazione artistica. Produzione tecnica. Live e attività partecipative. | CTRL+Z e competenze tecniche, audiovisive e scenografiche del collettivo. |
 
 ### Dopo gli accordion
@@ -102,12 +104,12 @@ Ritorno a Produzioni, H1 dell'ambito, introduzione e CTA verso `#richiesta`, fot
 | Sviluppo del progetto musicale | Tre esempi illustrativi di combinazioni: idee da sviluppare con residenza, arrangiamento e produzione; disco registrato con mix, mastering, vinile e distribuzione; uscita in preparazione con identità visiva, video e presentazione live. Link alle attività pertinenti. | Raccontaci il tuo progetto |
 | Produzione musicale | Scrittura e arrangiamento, preproduzione, produzione e sound design, registrazione, editing, mix, mastering. Tre studi con pari rilevanza, schede e preferenza F04. | Raccontaci il tuo progetto |
 | Residenze artistiche | Apertura «Una residenza è un tempo dedicato alla musica.» Spazio per sviluppare idee, sperimentare, confrontarsi, registrare e preparare il live. Modalità «Lavorare in autonomia» e «Lavorare insieme». Studio 1 senza booth, Studio 2 con booth, entrambi con backline a scelta. Studio 3 con regia SSL, registrazione e risorse analogiche. Periodo, strumentazione, supporto tecnico e artistico, alloggio e sopralluogo si discutono in funzione del progetto. Link agli ambienti in Spazi, a Muziki Factory e a Produzione musicale. | Organizza la tua residenza |
-| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link al sito di AFG, alle sezioni AFG e studi di produzione in Spazi, a Produzione musicale e a Distribuzione e pubblicazione. | Configura il tuo vinile |
-| Foto, video e live session | Fotografia, videoclip, live session e contenuti editoriali. Portfolio predisposto per video e showreel. | Raccontaci la tua idea |
-| Distribuzione e pubblicazione | Materiali e metadati, distribuzione fisica e digitale, eventuali collaborazioni discografiche, contenuti e presentazione. | Prepara la tua uscita |
-| Eventi e progetti culturali | Progettazione, programmazione artistica, produzione tecnica, scenografia, documentazione e partecipazione. Link `Scopri gli eventi` verso `/events`. | Progettiamo il tuo evento |
+| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link al sito di AFG, alla Produzione musicale, alla Distribuzione e pubblicazione e alle sezioni di Spazi pertinenti ad AFG, agli studi audio e alla grafica. | Configura il tuo vinile |
+| Foto, video e live session | Fotografia e shooting, videoclip, live session, contenuti editoriali e podcast, grafica e identità visiva, web e digital design. Link agli spazi e alla directory. Portfolio predisposto per video e showreel. | Raccontaci la tua idea |
+| Distribuzione e pubblicazione | Materiali e metadati, distribuzione fisica e digitale, eventuali collaborazioni discografiche ed editoriali con MZK Lab, contenuti e presentazione. | Prepara la tua uscita |
+| Eventi e progetti culturali | Progettazione, programmazione artistica e attività teatrali, produzione tecnica, scenografia e allestimenti, documentazione e partecipazione. Link alle risorse in Spazi, ai professionisti e al calendario pubblico tramite `Scopri gli eventi`. | Progettiamo il tuo evento |
 
-Le singole lavorazioni e i percorsi integrati sono accessibili a chi lavora fuori dal collettivo e a prescindere da una residenza o da un accordo con MZK. Le realtà mantengono identità e autonomia. Gli esempi non costituiscono pacchetti, fasi obbligatorie o portfolio.
+Le singole lavorazioni e i percorsi integrati sono accessibili a chi lavora fuori dal collettivo e a prescindere da una residenza o da un accordo con MZK Lab. Le realtà mantengono identità e autonomia. Gli esempi non costituiscono pacchetti, fasi obbligatorie o portfolio.
 
 ## 5. Associazioni confermate
 
@@ -118,15 +120,17 @@ Le singole lavorazioni e i percorsi integrati sono accessibili a chi lavora fuor
 - **Quiet Chaos** — Nicholas Rutigliano (fondatore), Claudio Giordano e Michael Tonanzi (membri). Arrangiamento, sound design, sperimentazione, costruzione di progetti, mix e mastering.
 - **Residenze** — Muziki Factory ospita gli ambienti. La numerazione degli studi identifica gli spazi fisici.
 - **Vinile** — AFG Record Manufacturing produce il supporto fisico. Andrea Ferrari è fondatore di AFG. Micol Salomone ha competenze di visual design e grafica. Space Cadets opera nella distribuzione fisica.
-- **Audiovisivo** — Jacopo Mancini si occupa di regia, montaggio e filmmaking ed è fondatore di Replay Film Studio. Nicholas Rutigliano ha competenze di videomaking e suono. Replay Filmmaker resta la denominazione usata per la realtà audiovisiva della rete. Le due registrazioni restano distinte in attesa di conferma. I crediti di Memoriter seguono `EDITORIAL.md`.
-- **Uscite** — MZK è un'etichetta interna a DR, con propria identità e propri progetti. I profili di Quattordici, Nùma e i Numeri a Caso e Marco Russo documentano l'affiliazione confermata. Le collaborazioni discografiche si valutano singolarmente nel rispetto dei percorsi già avviati.
-- **Eventi** — CTRL+Z opera fra live, jam e scena romana. Michael Tonanzi è fondatore di CTRL+Z. Luca Giordano ha competenze di scenografia e macchinistica teatrale.
+- **Audiovisivo** — Lo Studio video, grafica e web mette in relazione Replay Filmmaker, Jacopo Mancini e Micol Salomone. Jacopo cura regia, montaggio e filmmaking ed è fondatore di Replay Film Studio. Micol collabora con Jacopo nella produzione audiovisiva e nella comunicazione visiva e contribuisce con grafica, identità visiva, UI/UX design per siti e applicazioni e accessibilità digitale. Nicholas Rutigliano ha competenze di videomaking e suono. Replay Film Studio e Replay Filmmaker restano registrazioni distinte in attesa di conferma. I crediti di Memoriter seguono `EDITORIAL.md`.
+- **Uscite** — MZK Lab, fondata da Marco Gargani, opera all'interno di DR come etichetta discografica e si occupa di produzione discografica ed editoria musicale. I profili di Quattordici, Nùma e i Numeri a Caso e Marco Russo documentano l'affiliazione confermata. Le collaborazioni discografiche si valutano singolarmente nel rispetto dei percorsi già avviati.
+- **Eventi** — CTRL+Z opera fra live, jam e scena romana. Michael Tonanzi è fondatore di CTRL+Z. L'Area tecnica multifunzione può accogliere teatro, eventi e performance, oltre alle configurazioni audiovisive censite. Il Laboratorio di falegnameria e scenografia è una risorsa per elementi scenici e allestimenti. Luca Giordano ha competenze di scenografia e macchinistica teatrale.
 
 Le competenze riportate per gli studi descrivono le realtà. I ruoli dei singoli e i crediti di una produzione richiedono un'associazione specifica.
 
 ## 6. Possibilità di collaborazione
 
-Per le residenze, il collettivo può contribuire secondo obiettivi e modalità condivisi. Per il vinile, si valutano lavorazioni audio con gli studi, grafica, distribuzione fisica e contributi di cartotecniche e tipografie. Per gli eventi, si individuano risorse tecniche, audiovisive e scenografiche quando pertinenti. Space Cadets riguarda la distribuzione fisica. Per quella digitale si individuano modalità e risorse in base all'uscita. MZK resta una possibile collaborazione discografica.
+Per le residenze, il collettivo può contribuire secondo obiettivi e modalità condivisi. Per il vinile, si valutano lavorazioni audio con gli studi, grafica, distribuzione fisica e contributi di cartotecniche e tipografie. Per audiovisivi ed eventi, si individuano risorse tecniche, set e competenze scenografiche secondo il progetto. L'Area tecnica multifunzione può ospitare anche shooting, produzioni video, live session e podcast. Space Cadets riguarda la distribuzione fisica. Per quella digitale si individuano modalità e risorse in base all'uscita. Le eventuali collaborazioni con MZK Lab si valutano separatamente dalla distribuzione.
+
+Lo Studio video, grafica e web è collegato a Foto, video e live session e richiamato quando servono materiali visivi per il vinile o per un'uscita. L'Area tecnica multifunzione e il Laboratorio di falegnameria e scenografia sono collegati a Foto, video e live session e a Eventi e progetti culturali. Gli spazi e le competenze ampliano i contenuti dei percorsi esistenti.
 
 
 ## 7. Form incorporati e preferenza dello studio
@@ -245,5 +249,6 @@ Non aggiungere ora una CTA inattiva `Configurazione avanzata`, un iframe, una co
 
 - Materiali fotografici, diritti d'uso, ritagli e crediti. Progetti, edizioni, video e showreel da pubblicare.
 - Eventuale relazione fra Replay Film Studio e Replay Filmmaker. Denominazioni definitive di CTRL+Z e Quiet Chaos.
+- Fotografie e crediti, dotazioni tecniche e modalità di utilizzo dei tre nuovi ambienti censiti in `COLLECTIVE.md`. In Home sono previsti quattro ingombri 16:9, compreso AFG. Nella pagina Spazi i tre nuovi ambienti hanno rispettivamente due, tre e due ingombri 4:3.
 - Corrispondenza fra ambienti numerati e realtà operative, responsabilità sui singoli lavori e risorse effettivamente disponibili.
 - Partner e modalità per la distribuzione digitale, condizioni commerciali e futura integrazione del configuratore con Marco.

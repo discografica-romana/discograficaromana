@@ -1,5 +1,5 @@
 import type { ChoiceId } from '$lib/contact/choices';
-import { ctrlZ, host, replayFilmmaker, spaceCadets, vinylManufacturer } from '$lib/demo/places';
+import { ctrlZ, host, mzk, replayFilmmaker, spaceCadets, vinylManufacturer } from '$lib/demo/places';
 import type { HomeImage } from '$lib/home/media';
 import { homeStudios } from './studios';
 
@@ -55,7 +55,7 @@ export const [project, music, residencies, vinyl, audiovisual, release, cultural
         { label: "Mix e mastering", area: "produzione" }, { label: "Produzione vinile", area: "vinile" }, { label: "Distribuzione e pubblicazione", area: "uscita" }
       ] },
       { title: "Sto preparando un'uscita", text: "Sviluppare l'identità visiva e il video del progetto e immaginarne una presentazione live.", activities: [
-        { label: "Foto e video", area: "audiovisivo" }, { label: "Presentazione live", area: "evento" }
+        { label: "Foto, video e identità visiva", area: "audiovisivo" }, { label: "Presentazione live", area: "evento" }
       ] },
     ],
     related: ["produzione","uscita"]
@@ -131,15 +131,17 @@ export const [project, music, residencies, vinyl, audiovisual, release, cultural
     preview: {
       summary: "Tradurre l'identità musicale in un racconto visivo.",
       description: "Videoclip, fotografia, live session e altri contenuti possono nascere da un'idea definita o da un concept da costruire insieme. La richiesta aiuta a mettere a fuoco obiettivi, formati e produzione.",
-      topics: ["Concept e regia.", "Fotografia e videoclip.", "Live session.", "Montaggio e post-produzione."],
-      network: replayFilmmaker.title + " e competenze audiovisive del collettivo."
+      topics: ["Concept e regia.", "Fotografia e videoclip.", "Live session.", "Montaggio e post-produzione.", "Grafica e identità visiva.", "Web e digital design."],
+      network: replayFilmmaker.title + " e competenze audiovisive, grafiche e digitali del collettivo."
     },
     sectionPhotoRatio: '16/9',
     sections: [
       { title: "Fotografia", text: "Ritratti, shooting e immagini per i progetti musicali." },
       { title: "Videoclip", text: "Concept, regia, riprese e montaggio." },
       { title: "Live session", text: "Documentazione audiovisiva delle performance musicali." },
-      { title: "Contenuti editoriali", text: "Interviste, documentari e racconto dei processi creativi." },
+      { title: "Contenuti editoriali", text: "Interviste, documentari, podcast e racconto dei processi creativi." },
+      { title: "Grafica e identità visiva", text: "Visual design, progettazione grafica e comunicazione visiva a complemento delle immagini e dei video di un progetto musicale." },
+      { title: "Web e digital design", text: "Progettazione UI/UX per siti web e interfacce di applicazioni, con attenzione all'accessibilità digitale." },
     ],
     related: ["produzione","uscita"]
   },
@@ -152,7 +154,7 @@ export const [project, music, residencies, vinyl, audiovisual, release, cultural
       summary: "Preparare e accompagnare l'uscita di un progetto musicale.",
       description: "Partiamo dallo stato del progetto, dai materiali disponibili e dalle attività richieste per valutare distribuzione, preparazione dell'uscita e coordinamento delle competenze.",
       topics: ["Materiali e metadati.", "Distribuzione fisica e digitale.", "Pianificazione dell'uscita.", "Contenuti e comunicazione."],
-      network: spaceCadets.title + " per la distribuzione fisica. Altre risorse si individuano in funzione del progetto."
+      network: spaceCadets.title + " per la distribuzione fisica. " + mzk.title + " per eventuali collaborazioni discografiche ed editoriali."
     },
     sections: [
       { title: "Preparazione dell'uscita", text: "Master, materiali grafici e metadati." },
@@ -176,9 +178,9 @@ export const [project, music, residencies, vinyl, audiovisual, release, cultural
     },
     sections: [
       { title: "Progettazione", text: "Concept e obiettivi culturali." },
-      { title: "Programmazione artistica", text: "Artisti, performance e contenuti." },
+      { title: "Programmazione artistica", text: "Artisti, performance, attività teatrali e contenuti." },
       { title: "Produzione tecnica", text: "Suono, spazi e risorse tecniche." },
-      { title: "Scenografia", text: "Allestimenti e organizzazione degli ambienti." },
+      { title: "Scenografia", text: "Elementi scenici, allestimenti e organizzazione degli ambienti." },
       { title: "Documentazione", text: "Fotografia, video e racconto dell'evento." },
       { title: "Partecipazione", text: "Jam, incontri e attività collettive." },
     ],

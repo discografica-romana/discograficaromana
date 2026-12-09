@@ -6,10 +6,10 @@ import { chromium } from 'playwright';
 const base = process.env.ABOUT_TEST_URL ?? 'http://127.0.0.1:4178';
 const screenshotDir = process.env.ABOUT_SCREENSHOTS;
 const residents = {
-  'quattordici': 'MZK',
+  'quattordici': 'MZK Lab',
   'yuman': 'Leave Music',
-  'numa-e-i-numeri-a-caso': 'MZK',
-  'marco-russo': 'MZK'
+  'numa-e-i-numeri-a-caso': 'MZK Lab',
+  'marco-russo': 'MZK Lab'
 };
 const neel = 'Neel';
 const artistSlugs = ['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman'];
@@ -59,15 +59,28 @@ for (const width of [1440, 390]) {
         '/services', ...artistSlugs.map((slug) => '/artists/' + slug),
         '/studios#muziki-factory', '/artists', '/magazine', '/events', ...entrances.map(([href]) => href)
       ];
-      assert.deepEqual(links, expected);
+      assert.deepEqual(links.filter((href) => !href.startsWith('/studios#') || href === '/studios#muziki-factory')
+        .filter((href) => href !== '/about#micol-salomone'), expected);
       for (const href of links.filter((value) => !value.startsWith('/contact'))) {
         assert.equal((await page.request.get(new URL(href, base).href)).status(), 200, href);
       }
 
       await open(page, '/about#rete');
       const network = page.locator('#rete');
-      assert.equal(await network.getByRole('listitem').count(), 11);
-      await network.getByRole('heading', { name: 'MZK', exact: true }).waitFor();
+      assert.equal(await network.locator('.dr-resource-list').getByRole('listitem').count(), 11);
+      await network.getByRole('heading', { name: 'MZK Lab', exact: true }).waitFor();
+      await network.getByText('Etichetta discografica, produzione discografica ed editoria musicale.').waitFor();
+      await page.locator('#marco-gargani').getByText('Fondatore · MZK Lab').waitFor();
+      const micol = page.locator('#micol-salomone');
+      assert.match(await micol.innerText(), /UI\/UX design per siti web e applicazioni.*accessibilità digitale.*grafica/s);
+      assert.doesNotMatch(await micol.innerText(), /Replay|ditta individuale/i);
+      assert.equal(await micol.getByRole('link', { name: 'Studio video, grafica e web' }).getAttribute('href'),
+        '/studios#studio-video-grafica-web');
+      assert.deepEqual(await network.locator('a[href^="/studios#"]').evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('href'))), [
+        '/studios#studio-video-grafica-web', '/studios#area-tecnica-multifunzione',
+        '/studios#laboratorio-falegnameria-scenografia', '/studios#muziki-factory'
+      ]);
       assert.doesNotMatch(await network.innerText(), /Leave Music|Spazio Disponibile/);
       const anchorTop = (await network.boundingBox()).y;
       const header = await page.locator('.dr-header').boundingBox();
@@ -194,7 +207,7 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
       links.map((link) => link.getAttribute('href'))), artistSlugs.map((slug) => '/artists/' + slug));
     assert.equal(await homeArtists.locator(`a[href="${yumanInstagram}"]`).count(), 1);
     assert.equal(await homeArtists.locator('a[href^="https://"]:not([href*="instagram.com/"])').count(), 0);
-    await page.getByRole('heading', { name: 'MZK', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'MZK Lab', exact: true }).waitFor();
   } finally {
     await page.close();
   }

@@ -47,7 +47,7 @@ const members: readonly Omit<CollectiveProfile, 'kind' | 'legalName'>[] = [
   },
   {
     slug: 'micol-salomone', title: 'Micol Salomone', roles: ['digital-designer', 'visual-designer'],
-    skills: ['Web design', 'accessibilità web', 'grafica'], activities: ['Comunicazione DR'],
+    skills: ['UI/UX design per siti web e applicazioni', 'accessibilità digitale', 'grafica'], activities: ['Comunicazione DR'],
     links: [
       { label: 'LinkedIn', href: 'https://it.linkedin.com/in/micolsalomone' },
       { label: 'Instagram', href: 'https://www.instagram.com/micolsalomone/' }

@@ -6,12 +6,25 @@ import { chromium } from 'playwright';
 const base = process.env.SPACES_TEST_URL ?? 'http://127.0.0.1:4178';
 const screenshotDir = process.env.SPACES_SCREENSHOTS;
 const menuLabels = ['La discografica', 'Artisti', 'Residenze', 'Produzioni', 'Spazi', 'Magazine', 'Eventi'];
+const video = ['studio-video-grafica-web', 'Studio video, grafica e web', 2];
+const technical = ['area-tecnica-multifunzione', 'Area tecnica multifunzione', 3];
+const workshop = ['laboratorio-falegnameria-scenografia', 'Laboratorio di falegnameria e scenografia', 2];
+const newSpaces = [video, technical, workshop];
+const homeSpaces = [...newSpaces, ['afg', 'AFG Record Manufacturing']];
+const audiovisual = '/services/foto-video-live-session';
+const culturalEvents = '/services/eventi-progetti-culturali';
+const release = '/services/distribuzione-uscita';
 const contextualLinks = [
   ['/', 'Esplora gli spazi', 'muziki-factory'],
   ['/about', 'Conosci gli spazi', 'muziki-factory'],
   ['/services/produzione-musicale', 'Esplora gli studi', 'studi-di-produzione'],
   ['/residencies', 'Scopri gli ambienti', 'ambienti-di-lavoro'],
-  ['/services/vinile', 'Conosci AFG', 'afg']
+  ['/services/vinile', 'Conosci AFG', 'afg'],
+  ...homeSpaces.map(([id, name]) => ['/', name, id]),
+  [audiovisual, video[1], video[0]],
+  [audiovisual, technical[1], technical[0]],
+  [culturalEvents, technical[1], technical[0]],
+  [culturalEvents, workshop[1], workshop[0]]
 ];
 
 let browser;
@@ -24,6 +37,12 @@ async function open(page, path) {
   assert.equal(response.status(), 200, path);
 }
 
+async function screenshot(page, name, width) {
+  if (!screenshotDir) return;
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(screenshotDir, `${name}-${width}.png`), fullPage: true });
+}
+
 for (const width of [1440, 390]) {
   test(`Spazi a ${width} px: navigazione, contenuti condivisi e accessi F08`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -31,6 +50,16 @@ for (const width of [1440, 390]) {
     page.on('pageerror', (error) => errors.push(error.message));
     try {
       await open(page, '/');
+      const home = page.getByRole('main').locator('section').filter({
+        has: page.getByRole('heading', { name: 'Gli spazi. Le competenze.', exact: true })
+      });
+      assert.deepEqual(await home.getByRole('heading', { level: 4 }).allTextContents(),
+        ['Enisslab', 'Bimbo Records', 'Quiet Chaos', ...homeSpaces.map(([, title]) => title)]);
+      assert.deepEqual(await home.locator('.dr-grid-two .placeholder').evaluateAll((nodes) =>
+        nodes.map((node) => getComputedStyle(node).aspectRatio)), Array(4).fill('16 / 9'));
+      assert.equal(await home.locator('.dr-grid-two').evaluate((node) =>
+        getComputedStyle(node).gridTemplateColumns.split(' ').length), width === 1440 ? 2 : 1);
+      await screenshot(page, 'home', width);
       const menu = page.getByRole('navigation', { name: 'Navigazione principale' });
       if (width === 390) await page.getByRole('button', { name: 'Menu' }).press('Enter');
       await menu.waitFor();
@@ -47,17 +76,29 @@ for (const width of [1440, 390]) {
       if (width === 390) assert.equal(await menu.isVisible(), false);
       assert.deepEqual(await page.getByRole('navigation', { name: 'Navigazione nel footer' }).getByRole('link').allTextContents(), menuLabels);
       assert.deepEqual(await main.getByRole('heading', { level: 2 }).allTextContents(), [
-        'Muziki Factory', 'Gli studi di produzione', 'AFG', 'Gli ambienti di lavoro',
+        'Muziki Factory', 'Gli studi di produzione', ...newSpaces.map(([, title]) => title), 'AFG', 'Gli ambienti di lavoro',
         'Strumenti e tecnologie', 'Oltre la Factory', 'Lavora con noi', 'Vieni a conoscerci'
       ]);
       assert.deepEqual(await main.locator('.placeholder').evaluateAll((nodes) =>
         nodes.map((node) => getComputedStyle(node).aspectRatio)),
-      ['21 / 9', ...Array(5).fill('4 / 3'), '16 / 9', ...Array(9).fill('4 / 3')]);
+      ['21 / 9', ...Array(12).fill('4 / 3'), '16 / 9', ...Array(12).fill('4 / 3')]);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      if (screenshotDir) {
-        await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({ path: join(screenshotDir, `spazi-${width}.png`), fullPage: true });
+      await screenshot(page, 'spazi', width);
+      for (const [id, , photos] of newSpaces) {
+        assert.deepEqual(await main.locator('#' + id + ' .placeholder').evaluateAll((nodes) =>
+          nodes.map((node) => getComputedStyle(node).aspectRatio)), Array(photos).fill('4 / 3'));
       }
+      const videoSection = main.locator('#' + video[0]);
+      await videoSection.getByText('Uno spazio dedicato alla produzione audiovisiva, alla comunicazione visiva e alla progettazione digitale, in cui le competenze di Replay Filmmaker e Micol Salomone si incontrano per sviluppare immagini, video, identità visive ed esperienze digitali.', { exact: true }).waitFor();
+      assert.deepEqual(await videoSection.getByRole('heading', { level: 3 }).allTextContents(),
+        ['Foto e video', 'Grafica e identità visiva', 'Web e digital design']);
+      assert.deepEqual(await videoSection.getByRole('listitem').allTextContents().then((items) => items.slice(-13)), [
+        'Fotografia e shooting', 'Concept e regia', 'Riprese', 'Montaggio e post-produzione',
+        'Visual design', 'Progettazione grafica', 'Identità visiva', 'Comunicazione visiva',
+        'UI design', 'UX design', 'Progettazione di siti web', 'Progettazione di interfacce per applicazioni', 'Accessibilità digitale'
+      ]);
+      assert.deepEqual(await main.locator('#' + technical[0] + ' .dr-bullets').getByRole('listitem').allTextContents(),
+        ['Teatro', 'Eventi', 'Performance', 'Shooting fotografici', 'Produzioni video', 'Live session', 'Podcast']);
 
       const studios = main.locator('#studi-di-produzione');
       const rooms = main.locator('#ambienti-di-lavoro');
@@ -67,6 +108,9 @@ for (const width of [1440, 390]) {
         ['#muziki-factory', ['https://www.muziki.it/']],
         ['#studi-di-produzione', ['/about#cristian-buccioli', '/about#neel', '/about#nicholas-rutigliano',
           '/about#claudio-giordano', '/about#michael-tonanzi', '/services/produzione-musicale']],
+        ['#' + video[0], ['/about#jacopo-mancini', '/about#micol-salomone', '/about#nicholas-rutigliano', audiovisual]],
+        ['#' + technical[0], [audiovisual, culturalEvents]],
+        ['#' + workshop[0], ['/about#luca-giordano', culturalEvents, audiovisual]],
         ['#afg', ['/about#andrea-ferrari', '/services/vinile', 'https://afgmediacompany.com/it/']],
         ['#ambienti-di-lavoro', ['/residencies']],
         ['#oltre-la-factory', ['/about#rete']],
@@ -78,13 +122,31 @@ for (const width of [1440, 390]) {
 
       for (const [source, label, fragment] of contextualLinks) {
         await open(page, source);
-        await main.getByRole('link', { name: label, exact: true }).press('Enter');
+        await main.getByRole('link', { name: label, exact: true })
+          .and(main.locator(`a[href="/studios#${fragment}"]`)).press('Enter');
         await page.waitForURL(new URL('/studios#' + fragment, base).href);
         await page.waitForFunction((id) => {
           const top = document.getElementById(id)?.getBoundingClientRect().top;
           return top >= document.querySelector('.dr-header').getBoundingClientRect().bottom && top < innerHeight;
         }, fragment);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      }
+
+      for (const [path, name, headings] of [
+        [audiovisual, 'foto-video-live-session', ['Grafica e identità visiva', 'Web e digital design', 'Replay Filmmaker']],
+        [culturalEvents, 'eventi-progetti-culturali', ['Scenografia', 'CTRL+Z']],
+        [release, 'distribuzione-uscita', ['Distribuzione fisica', 'Distribuzione digitale', 'MZK Lab']],
+        ['/services/vinile', 'vinile', ['Grafica e confezione']],
+        ['/services/project-development', 'sviluppo-progetto-musicale', ["Sto preparando un'uscita"]]
+      ]) {
+        await open(page, path);
+        for (const heading of headings) await main.getByRole('heading', { name: heading, exact: true }).waitFor();
+        if (path === release) {
+          assert.deepEqual(await main.getByRole('list', { name: 'Artisti affiliati a MZK Lab' }).getByRole('link').allTextContents(),
+            ['Marco Russo', 'Nùma e i Numeri a Caso', 'Quattordici']);
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        await screenshot(page, name, width);
       }
 
       for (const [label, purpose] of [['Richiedi uno spazio', 'use'], ['Organizza una visita', 'visit']]) {

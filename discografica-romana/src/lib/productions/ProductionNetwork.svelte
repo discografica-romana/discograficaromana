@@ -2,6 +2,7 @@
   import { ctrlZ, host, mzk, replayFilmmaker, spaceCadets, vinylManufacturer } from '$lib/demo/places';
   import { artistProfiles, collectiveProfiles, organizationText, profileTitle, roleNames, type CollectiveProfile } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
+  import { sceneryWorkshop, spaceHref, technicalArea, videoDesign } from '$lib/spaces/production-spaces';
   import type { ProductionId } from './catalog';
   import { musicStudios, type MusicStudioId } from './studios';
 
@@ -13,7 +14,7 @@
     'quiet-chaos': 'Arrangiamento, sound design, sperimentazione, costruzione di progetti, mix e mastering.'
   };
   const labelArtists = artistProfiles.filter((artist) => artist.affiliations?.some(({ label }) => label === mzk.id));
-  const audiovisualPeople = collectiveProfiles.filter(({ slug }) => ['jacopo-mancini', 'nicholas-rutigliano'].includes(slug));
+  const audiovisualPeople = collectiveProfiles.filter(({ slug }) => videoDesign.people.includes(slug));
   const eventPeople = collectiveProfiles.filter(({ slug }) => ['michael-tonanzi', 'luca-giordano'].includes(slug));
   const vinylPeople = collectiveProfiles.filter(({ slug }) => ['andrea-ferrari', 'micol-salomone'].includes(slug));
 </script>
@@ -72,32 +73,38 @@
           <li>Fornitori della rete — cartotecnica, tipografia e confezione.</li>
         </ul>
         <p><a class="dr-text-link" href="/studios#afg">Conosci AFG</a></p>
+        <p>Per le grafiche dell'edizione, esplora lo <a class="dr-text-link" href={spaceHref(videoDesign)}>{videoDesign.title}</a>.</p>
       {:else if area === 'audiovisivo'}
         <h3><a class="dr-text-link" href="/about#rete">{replayFilmmaker.title}</a></h3>
         <p>Fotografia e filmmaking, live session e videoclip.</p>
+        <p>Nello <a class="dr-text-link" href={spaceHref(videoDesign)}>{videoDesign.title}</a> si incontrano le competenze di Replay Filmmaker e di Micol Salomone. Jacopo Mancini e Micol Salomone collaborano nella produzione audiovisiva e nella comunicazione visiva.</p>
         <ul class="dr-bullets">
           {#each audiovisualPeople as person (person.slug)}
             <li>
               {@render personLinks(person)}
               — {person.roles.map((role) => roleNames[role]).join(', ')}.
+              {#if person.skills}{person.skills.join(', ')}.{/if}
               {#each person.organizations ?? [] as affiliation (affiliation.organization.id)}
                 {organizationText(affiliation)}.
               {/each}
             </li>
           {/each}
         </ul>
+        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere shooting, live session e podcast. Per eventuali elementi scenici, il riferimento è il <a class="dr-text-link" href={spaceHref(sceneryWorkshop)}>{sceneryWorkshop.title}</a>.</p>
       {:else if area === 'uscita'}
         <h3><a class="dr-text-link" href="/about#rete">{mzk.title}</a></h3>
-        <p>{mzk.title} è un'etichetta discografica che opera all'interno di Discografica Romana, mantenendo la propria identità e i propri progetti artistici. Le collaborazioni discografiche vengono valutate singolarmente, nel rispetto delle relazioni e dei percorsi già intrapresi dagli artisti.</p>
-        <ul class="dr-bullets" aria-label="Artisti affiliati a MZK">
+        <p>{mzk.summary} Fondata da <a class="dr-text-link" href="/about#marco-gargani">Marco Gargani</a>, opera all'interno di Discografica Romana con la propria identità e i propri progetti artistici. Le collaborazioni si valutano caso per caso. È possibile lavorare con il collettivo anche senza un accordo con {mzk.title}.</p>
+        <ul class="dr-bullets" aria-label={'Artisti affiliati a ' + mzk.title}>
           {#each labelArtists as artist (artist.slug)}
             <li><a class="dr-text-link" href={'/artists/' + artist.slug}>{artist.title}</a></li>
           {/each}
         </ul>
         <p><a class="dr-text-link" href="/about#rete">{spaceCadets.title}</a> può contribuire alla distribuzione fisica.</p>
+        <p>Per i materiali visivi dell'uscita, esplora lo <a class="dr-text-link" href={spaceHref(videoDesign)}>{videoDesign.title}</a>.</p>
       {:else if area === 'evento'}
         <h3><a class="dr-text-link" href="/about#rete">{ctrlZ.title}</a></h3>
         <p>{ctrlZ.summary} La rete può coinvolgere competenze tecniche e audiovisive per la produzione e la documentazione dell'evento.</p>
+        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere attività teatrali, eventi e performance. Il <a class="dr-text-link" href={spaceHref(sceneryWorkshop)}>{sceneryWorkshop.title}</a> è una risorsa per elementi scenici e allestimenti.</p>
         <ul class="dr-bullets">
           {#each eventPeople as person (person.slug)}
             {@const affiliation = person.organizations?.find(({ organization }) => organization.id === ctrlZ.id)}

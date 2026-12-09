@@ -23,7 +23,7 @@ export const vinylManufacturer = {
   href: 'https://afgmediacompany.com/it/'
 };
 
-export const mzk = { id: 'mzk', title: 'MZK', summary: 'Etichetta discografica.' } as const;
+export const mzk = { id: 'mzk', title: 'MZK Lab', summary: 'Etichetta discografica, produzione discografica ed editoria musicale.' } as const;
 export const spaceCadets = { id: 'space-cadets', title: 'Space Cadets', summary: 'Distribuzione fisica.' } as const;
 export const replayFilmmaker = { id: 'replay-filmmaker', title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' } as const;
 export const ctrlZ = { id: 'ctrl-z', title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' } as const;
@@ -34,7 +34,7 @@ export const productionNetwork: readonly NetworkEntry[] = [
   spaceCadets,
   replayFilmmaker,
   ctrlZ,
-  { id: 'micol-salomone', title: 'Micol Salomone', summary: 'Web design, accessibilità e grafica.' },
+  { id: 'micol-salomone', title: 'Micol Salomone', summary: 'UI/UX design per siti web e applicazioni, grafica e accessibilità digitale.', href: '/about#micol-salomone' },
   { id: 'suppliers', title: 'Rete di fornitori', summary: 'Home studio, cartotecniche, tipografie e spazi culturali.' }
 ];
 

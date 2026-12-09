@@ -10,6 +10,7 @@
   import { productionPhotos, studioPhotos } from '$lib/home/media';
   import { music, productionAreas, project, residencies, vinyl } from '$lib/productions/catalog';
   import { homeStudios } from '$lib/productions/studios';
+  import { otherProductionSpaces, spaceHref } from '$lib/spaces/production-spaces';
   import { contactHref } from '$lib/contact/choices';
   import { projectPath } from '$lib/contact/paths';
 
@@ -64,11 +65,24 @@
         <a class="dr-text-link" href={host.href}>Sito di {host.title}</a>
       </div>
     </article>
+    <h3>Studi di produzione musicale</h3>
     <div class="dr-grid dr-grid-three">
       {#each homeStudios as studio (studio.id)}
         <article class="dr-panel">
           <HomeMedia image={studioPhotos[studio.id]} ratio="4/3" />
-          <div class="studio-copy"><h3>{studio.title}</h3><p>{studio.overview}</p></div>
+          <div class="studio-copy"><h4>{studio.title}</h4><p>{studio.overview}</p></div>
+        </article>
+      {/each}
+    </div>
+    <h3>Altri spazi produttivi</h3>
+    <div class="dr-grid dr-grid-two">
+      {#each otherProductionSpaces as space (space.id)}
+        <article class="dr-panel">
+          <HomeMedia image={space.homePhoto} ratio="16/9" />
+          <div class="studio-copy">
+            <h4><a class="dr-text-link" href={spaceHref(space)}>{space.title}</a></h4>
+            <p>{space.summary}</p>
+          </div>
         </article>
       {/each}
     </div>
@@ -129,6 +143,8 @@
     .artist-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .studio-copy { margin-top: 1rem; }
+  .studio-copy h4 { margin: 0; font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 400; line-height: 1.08; }
+  .studio-copy h4 a { margin-top: 0; }
   .network-logo {
     display: block;
     max-width: min(100%, 10rem);

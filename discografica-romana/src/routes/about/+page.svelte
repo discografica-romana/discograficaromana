@@ -8,6 +8,7 @@
   import { collectiveProfiles } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { memoriter } from '$lib/home/previews';
+  import { productionSpaceDetails, spaceHref } from '$lib/spaces/production-spaces';
 
   const introduction = 'Discografica Romana è un collettivo musicale indipendente che mette in relazione artisti, studi e professionisti.';
 </script>
@@ -85,6 +86,9 @@
           {#each profile.links ?? [] as link (link.href)}
             <a class="dr-text-link" href={link.href} aria-label={link.label + ' — ' + profile.title}>{link.label}</a>
           {/each}
+          {#each productionSpaceDetails.filter((space) => space.people.includes(profile.slug)) as space (space.id)}
+            <a class="dr-text-link" href={spaceHref(space)}>{space.title}</a>
+          {/each}
         </article>
       {/each}
     </div>
@@ -94,7 +98,12 @@
     <SectionHeading title="Il luogo e la rete" />
     <div class="dr-prose">
       <h3>Da Formello a Roma.</h3>
-      <p>Gli spazi di Muziki Factory ospitano il lavoro del collettivo. Da qui si sviluppa una rete di studi, professionisti e realtà indipendenti che mette in relazione la musica con l'immagine, la produzione discografica e il mondo degli eventi.</p>
+      <p>Gli spazi di Muziki Factory ospitano il lavoro del collettivo. Da qui si sviluppa una rete di studi, professionisti e realtà indipendenti che mette in relazione la musica con la produzione audiovisiva, il design, la produzione discografica, l'editoria musicale, il teatro e gli eventi.</p>
+      <ul class="dr-bullets">
+        {#each productionSpaceDetails as space (space.id)}
+          <li><a class="dr-text-link" href={spaceHref(space)}>{space.title}</a></li>
+        {/each}
+      </ul>
     </div>
     <div class="dr-spaced"><HomeMedia image={host.photo} ratio="21/9" /></div>
     <div class="dr-spaced"><NetworkCards /></div>

@@ -30,5 +30,8 @@ export const equipment: readonly { id: string; label: string; photo?: HomeImage 
   { id: 'synths', label: 'Sintetizzatori' },
   { id: 'outboard', label: 'Outboard' },
   { id: 'monitoring', label: 'Ascolto e mix' },
-  { id: 'analog', label: 'Tecnologie analogiche' }
+  { id: 'analog', label: 'Tecnologie analogiche' },
+  { id: 'audiovisual', label: 'Produzione audiovisiva' },
+  { id: 'lighting-staging', label: 'Illuminazione e allestimenti' },
+  { id: 'scenery', label: 'Lavorazione scenografica' }
 ];

@@ -1,12 +1,13 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import { host, vinylManufacturer } from '$lib/demo/places';
-  import { profileTitle } from '$lib/demo/profiles';
+  import { collectiveProfiles, profileTitle } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { studioPhotos } from '$lib/home/media';
-  import { music, residencies, vinyl } from '$lib/productions/catalog';
+  import { music, productionById, residencies, vinyl } from '$lib/productions/catalog';
   import { residencySpaces } from '$lib/productions/studios';
   import { afgFounders, equipment, productionStudios, spacesPhotos } from '$lib/spaces/content';
+  import { productionSpaceDetails, videoDesign } from '$lib/spaces/production-spaces';
   import { contactHref } from '$lib/contact/choices';
   import { studiosPath } from '$lib/contact/studios';
 </script>
@@ -61,6 +62,54 @@
     </div>
     <div class="dr-actions"><a class="dr-button dr-button-outline" href={music.href}>{music.label}</a></div>
   </section>
+
+  {#each productionSpaceDetails as space (space.id)}
+    <section id={space.id} class="dr-section dr-section-line">
+      <div class="dr-content-split">
+        <h2>{space.title}</h2>
+        <div class="dr-prose">
+          <p>{space.description}</p>
+          {#if space.uses}
+            <ul class="dr-bullets">
+              {#each space.uses as use (use)}<li>{use}</li>{/each}
+            </ul>
+          {/if}
+          {#if space.id === videoDesign.id}
+            <p>Jacopo Mancini e Micol Salomone collaborano nella produzione audiovisiva e nella comunicazione visiva. Per il videomaking e il suono, il collettivo può coinvolgere anche Nicholas Rutigliano.</p>
+          {/if}
+          {#if space.people.length}
+            <ul class="people">
+              {#each collectiveProfiles.filter((person) => space.people.includes(person.slug)) as person (person.slug)}
+                <li><a class="dr-text-link" href={'/about#' + person.slug}>{profileTitle(person)}</a></li>
+              {/each}
+            </ul>
+          {/if}
+          <ul class="dr-link-list dr-spaced">
+            {#each space.productions as id (id)}
+              <li><a href={productionById[id].href}>{productionById[id].label}</a></li>
+            {/each}
+          </ul>
+        </div>
+      </div>
+      {#if space.groups}
+        <div class="dr-grid dr-grid-three dr-spaced">
+          {#each space.groups as group (group.id)}
+            <div class="dr-prose">
+              <h3>{group.title}</h3>
+              <ul class="dr-bullets">
+                {#each group.items as item (item)}<li>{item}</li>{/each}
+              </ul>
+            </div>
+          {/each}
+        </div>
+      {/if}
+      <div class="dr-grid dr-spaced" class:dr-grid-two={space.photos.length === 2} class:dr-grid-three={space.photos.length === 3}>
+        {#each space.photos as photo}
+          <HomeMedia image={photo} ratio="4/3" />
+        {/each}
+      </div>
+    </section>
+  {/each}
 
   <section id="afg" class="dr-section dr-section-line">
     <div class="dr-content-split">
