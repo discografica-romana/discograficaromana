@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
 
 const excluded = /\/contact\/(?:choices|paths|operational-entry|ContactExperience|Wizard|vinyl|VinylDisc|VinylSummary|residency|music-production|audiovisual-production|release|events|studios|collaboration)\.(?:ts|svelte)(?:$|\?)/;
+const operationalConfirmation = /Richiesta inviata\.|Grazie per averci contattato\.|Il nostro team valuter|Invia un\\?'altra richiesta/;
 for (const [name, output] of [
   ['standard', new URL('../.svelte-kit/output/', import.meta.url)],
   ['staging', new URL('../src/staging/.svelte-kit/output/', import.meta.url)]
@@ -16,6 +17,10 @@ for (const [name, output] of [
         assert.ok((await stat(new URL(item.file, root))).isFile(), item.file);
       }
       const files = await readdir(root, { recursive: true });
+      for (const file of files.filter((file) => file.endsWith('.js'))) {
+        const code = await readFile(new URL(file.replaceAll('\\', '/'), root), 'utf8');
+        assert.equal(operationalConfirmation.test(code), false, `Operational confirmation in ${kind}/${file}`);
+      }
       const chunks = files.filter((file) => file.endsWith('.js') && files.includes(file + '.map'));
       assert.ok(chunks.length > 10, 'Build with --sourcemap before running this check');
       const sources = new Set();

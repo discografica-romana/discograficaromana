@@ -158,7 +158,7 @@
 <div id={embedded ? 'richiesta' : undefined} tabindex="-1"
   class="contact-experience" class:dr-wrap={!embedded} class:dr-page-body={!embedded}>
   {#if completed}
-    <Completion simulatedConfirmation={false} onnewrequest={embedded ? undefined : newRequest} />
+    <Completion onnewrequest={embedded ? undefined : newRequest} />
   {:else}
     <div class="contact-flow">
       <section class="contact-panel" aria-labelledby="contact-path-title" hidden={alternatives}>

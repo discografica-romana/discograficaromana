@@ -29,6 +29,12 @@
   let path = $derived(getPath(selected));
   let wizard: Wizard | undefined = $state();
   const studioPreference = { field: musicStudioPreference, step: 0, options: musicStudioPreferenceOptions };
+  const completionCopy = {
+    title: 'Richiesta inviata.',
+    message: 'Grazie per averci contattato.',
+    detail: 'Il nostro team valuterà la tua richiesta e ti ricontatterà per definire insieme i prossimi passi.',
+    newRequestLabel: "Invia un'altra richiesta"
+  };
 
   function orientationSuggestion(values: Answers) {
     return getChoice(suggestedPath(values) ?? null);
@@ -206,7 +212,7 @@
 <div id={embedded ? 'richiesta' : undefined} tabindex="-1"
   class="contact-experience" class:dr-wrap={!embedded} class:dr-page-body={!embedded}>
   {#if completed}
-    <Completion onnewrequest={embedded ? undefined : startNewRequest} />
+    <Completion copy={completionCopy} onnewrequest={embedded ? undefined : startNewRequest} />
   {:else if path}
     <div class="contact-flow">
       {#if !embedded}<button type="button" class="dr-text-link contact-link contact-return" onclick={returnToChoices}>

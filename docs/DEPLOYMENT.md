@@ -13,13 +13,23 @@ Il sito pubblico e lo staging usano ambienti distinti. I comandi di questo docum
 
 ## Perimetro dello staging v02
 
-Lo staging serve alla revisione interna del team e alla consulenza con Xonex. Include Home (`/`), La discografica (`/about`), Artisti (`/artists` e profili esistenti), Produzioni (`/services` e approfondimenti), Residenze (`/residencies`), Spazi (`/studios`), Magazine ed Eventi con i dettagli esistenti, e Contatti (`/contact`). La navigazione desktop e mobile, il footer, le ancore, gli ingombri fotografici e i contenuti provengono dall'applicazione principale.
+Lo staging serve alla revisione interna del team e alla consulenza con Xonex. La build locale riprende la navigazione, il footer e i contenuti dell'applicazione corrente. L'inventario comprende 30 destinazioni con risposta `200`, escluse le varianti con parametri dei form.
 
-Il codice della Fase 03 monta l'esperienza modulare di [PUBLIC_FORMS.md](PUBLIC_FORMS.md) in Contatti e nei sette dettagli. Le risposte vivono nella memoria della pagina. La conclusione locale dichiara che la richiesta non è stata inviata. I dieci brief di [FORMS.md](FORMS.md) restano nel repository con una suite locale isolata. La Fase 03 non aggiorna il Worker distribuito.
+| Destinazioni | Percorsi |
+| --- | --- |
+| Nove pagine principali | Home `/`, La discografica `/about`, Artisti `/artists`, Produzioni `/services`, Residenze `/residencies`, Spazi `/studios`, Magazine `/magazine`, Eventi `/events` e Contatti `/contact` |
+| Sei approfondimenti sotto `/services/` | `project-development`, `produzione-musicale`, `vinile`, `foto-video-live-session`, `distribuzione-uscita`, `eventi-progetti-culturali` |
+| Sette profili sotto `/artists/` | `marco-russo`, `neel`, `numa-e-i-numeri-a-caso`, `quattordici`, `yuman`, `ospite-a`, `collaborazione-a` |
+| Quattro dettagli sotto `/magazine/` | `memoriter`, `artisti-resident`, `residenze`, `dentro-gli-spazi` |
+| Quattro dettagli sotto `/events/` | `ctrl-z-tempo-sotterraneo-ritmo-umano`, `punto-critico-quattordici-castelletto-art-fest`, `discografica-romana`, `arrakis` |
 
-L'inventario comprende 30 destinazioni con risposta `200` prima delle varianti dei form. Sono nove pagine principali, sei approfondimenti di Produzioni oltre a Residenze, sette URL di profilo esistenti, quattro dettagli Magazine (`memoriter`, `artisti-resident`, `residenze`, `dentro-gli-spazi`) e quattro dettagli Eventi (`ctrl-z-tempo-sotterraneo-ritmo-umano`, `punto-critico-quattordici-castelletto-art-fest`, `discografica-romana`, `arrakis`). Gli otto URL dimostrativi ritirati rispondono con `301` verso il rispettivo indice e sono elencati in [EDITORIAL.md](EDITORIAL.md).
+Gli otto URL dimostrativi ritirati rispondono con `301` verso il rispettivo indice. L'elenco è in [EDITORIAL.md](EDITORIAL.md).
 
-`src/staging/prepare.mjs` prepara le route elencate esplicitamente come riferimenti ai moduli pubblici e seleziona gli asset statici necessari. SvelteKit compila questa radice con l'hook dedicato di staging. Login, registrazione, backoffice, API private, client e hook Supabase, documenti interni e asset non selezionati restano fuori dall'artefatto. Il Worker serve richieste `GET` e `HEAD` e restituisce `405` per gli altri metodi. I form non effettuano upload, invii, analytics o persistenza delle risposte.
+Home e Spazi includono lo Studio video, grafica e web e l'Area tecnica multifunzione. Le pagine pertinenti descrivono la collaborazione tra Replay Filmmaker, Jacopo Mancini e Micol Salomone, che contribuisce con il design UI/UX per siti e applicazioni. MZK Lab compare come etichetta discografica e per le attività di produzione discografica ed editoria musicale. Falegnameria e scenografia compaiono come competenze produttive con Cristian Buccioli e Luca Giordano come referenti. Il laboratorio fisico, i suoi link e ingombri e le relative informazioni interne sono esclusi.
+
+Contatti, Residenze e i sei approfondimenti di Produzioni condividono l'esperienza di [PUBLIC_FORMS.md](PUBLIC_FORMS.md), con autovalutazione, attività facoltative e moduli specialistici. I recapiti sono accessibili anche con «Preferisco parlarne direttamente» o aprendo la sezione senza rispondere all'autovalutazione. Le risposte vivono nella memoria della pagina, la bozza è protetta dalla conferma di abbandono e la schermata finale dichiara che la richiesta non è stata inviata. I dieci brief di [FORMS.md](FORMS.md), compreso il loro testo di completamento, sono esclusi dai bundle pubblici e si collaudano con il runner locale isolato.
+
+`src/staging/prepare.mjs` prepara le route elencate esplicitamente come riferimenti ai moduli pubblici e seleziona gli asset statici necessari. SvelteKit compila questa radice con l'hook dedicato di staging. Autenticazione, registrazione, backoffice, API private, Supabase, analytics, documenti interni e asset non selezionati restano fuori dall'artefatto. Il Worker serve richieste `GET` e `HEAD` e restituisce `405` per gli altri metodi. La build è priva di Formspree, upload, invii e persistenza delle risposte.
 
 ## Configurazione Cloudflare
 
@@ -51,11 +61,22 @@ Remove-Item Env:CONTACT_TEST_URL, Env:ABOUT_TEST_URL, Env:SPACES_TEST_URL
 git diff --check
 ```
 
-Per la suite Contatti del sito completo, avviare l'anteprima Vite della build standard sulla porta 4178 e lanciare `node --test tests/public-form-browser.test.mjs` da un altro terminale. Per verificare l'esclusione dei brief eseguire le due build locali con `-- --sourcemap` e poi `node --test tests/public-form-build.test.mjs`. Le mappe sono destinate al controllo locale. Per la suite storica dei brief eseguire `node tests/run-operational-tests.mjs`, che monta le fixture della revisione `9aa7a54` su un server Vite effimero vincolato a localhost.
+Per la suite Contatti del sito completo, avviare l'anteprima Vite della build standard sulla porta 4178 e lanciare i test da un altro terminale. La suite del registro copre i moduli pubblici e quella dello schema controlla il catalogo operativo.
 
 ```powershell
 npm.cmd run preview -- --host 127.0.0.1 --port 4178 --strictPort
-node --test tests/public-form-browser.test.mjs tests/public-forms.test.mjs tests/operational-schema.test.mjs
+node --test --experimental-strip-types tests/public-form-browser.test.mjs tests/public-forms.test.mjs tests/operational-schema.test.mjs
+```
+
+Per l'isolamento dei brief, arrestare i server locali e generare entrambe le build con mappe. Rigenerare la build di staging senza mappe dopo il controllo, prima del dry run finale. La suite storica monta le fixture della revisione `9aa7a54` in un ambiente temporaneo su localhost.
+
+```powershell
+npm.cmd run build -- --sourcemap
+npm.cmd run build:staging -- --sourcemap
+node --test tests/public-form-build.test.mjs
+node tests/run-operational-tests.mjs
+npm.cmd run build:staging
+npm.cmd run staging:dry-run
 ```
 
 Le suite verificano bundle e binding, route pubbliche, ricaricamento e ancore, menu e footer, asset, accordioni, directory e profili, Spazi e flussi dei form a 1440 e 390 px. Verificare al collaudo la modale anche risalendo fino al menu con il form fuori dal viewport. In rete devono comparire solo richieste di navigazione e asset locali senza valori compilati.
@@ -111,7 +132,7 @@ npm.cmd exec -- wrangler deploy --config src/staging/wrangler.jsonc
 
 - Ripetere i controlli Cloudflare Access con sessione anonima, email autorizzata e non autorizzata. Provare `/`, `/contact`, una route di dettaglio, `/robots.txt` e un asset di `/_app/immutable/` sull'hostname principale. In dashboard confermare binding, Version URL e Previews.
 - Da una sessione autorizzata verificare Home su `/` con `200`, `X-Robots-Tag: noindex` su pagine e asset, `Disallow: /` in `/robots.txt`, assenza della sitemap e risposte `404` per `/login`, `/register`, `/admin`, `/auth/callback` e `/api/contact`.
-- A 1440 e 390 px percorrere menu e footer, aprire dettagli e profili anche da URL diretto con ricaricamento, provare gli accordion di Produzioni e i collegamenti di Spazi. Provare una preselezione su Contatti e un form incorporato. Con dati sintetici verificare annullamento e conferma della modale dal menu, simulazione e reset. Controllare in DevTools che le risposte non compaiano nelle richieste o nello storage.
+- A 1440 e 390 px percorrere menu e footer, aprire dettagli e profili anche da URL diretto con ricaricamento, provare gli accordion di Produzioni e i collegamenti di Spazi. Provare una preselezione, l'apertura dei recapiti senza autovalutazione, «Preferisco parlarne direttamente» e un form incorporato. Con dati sintetici verificare annullamento e conferma della modale dal menu, simulazione e reset. Controllare in DevTools che le risposte non compaiano nelle richieste o nello storage.
 - Dalla Home verificare Memoriter e le anteprime dei due appuntamenti più recenti. Aprire Magazine ed Eventi, verificare i filtri e la presenza di Arrakis sia sotto AFG sia sotto Enisslab, e provare un URL ritirato per ciascun indice.
 - Informare i tester della natura simulata delle richieste al di fuori dell'interfaccia. Condividere l'URL solo dopo esito positivo dei controlli, inclusi Access e non indicizzazione.
 
