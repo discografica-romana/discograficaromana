@@ -38,8 +38,8 @@ export function choosePublicPhase(draft: PublicDraft, phase: PublicPhase | undef
 
 export function skipPublicPhase(draft: PublicDraft): PublicDraft {
   if (requestKind(draft) !== 'project') return draft;
-  if (draft.skippedPhase && !draft.phase) return draft;
-  return { ...draft, phase: undefined, skippedPhase: true, edited: true };
+  if (draft.skippedPhase) return draft;
+  return { ...draft, skippedPhase: true, edited: true };
 }
 
 export function choosePublicSpace(draft: PublicDraft, purpose: PublicSpacePurpose | undefined): PublicDraft {

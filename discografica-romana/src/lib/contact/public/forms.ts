@@ -33,19 +33,18 @@ const moduleFields: readonly Field[] = publicModules.flatMap((module) => 'field'
 
 export function publicProjectForm(requirePhase: boolean, includeStudioPreference: boolean) {
   const steps: readonly Step[] = [
-    { id: 'project', title: 'Il tuo progetto', items: [
+    { id: 'project', title: 'Stato di avanzamento', items: [
       { id: publicPhaseField, type: 'radio', label: 'A che punto si trova il tuo progetto musicale?',
-        help: 'Scegli la situazione che descrive meglio il progetto di cui vorresti parlarci.',
         summary: 'project', options: publicPhases, required: requirePhase }
     ] },
     { id: 'possibilities', title: 'Esplora le possibilità', items: [
-      { id: publicModulesField, type: 'checkbox', label: 'Quali possibilità vorresti approfondire?',
-        help: 'Puoi scegliere più attività oppure proseguire senza selezionarne nessuna.',
+      { id: publicModulesField, type: 'checkbox', label: 'Quali attività ti interessano?',
+        help: 'Puoi anche non selezionare alcuna attività.',
         summary: 'possibilities', options: publicModules },
       ...moduleFields,
       ...(includeStudioPreference ? [studioPreferenceField] : [])
     ] },
-    { id: 'contact', title: 'Parliamone', items: [
+    { id: 'contact', title: 'I tuoi recapiti', items: [
       { id: 'public-project-info', fields: projectInfo },
       ...contactFields
     ] }
@@ -120,8 +119,8 @@ export function publicAlternativeForm(kind: AlternativeKind): RequestDefinition<
           required: kind === 'information', summary: 'request' },
         { id: 'public-' + kind + '-link', type: 'url', label: 'Link', summary: 'request' }
       ] },
-      { id: 'contact', title: 'Parliamone', items: contactFields }
+      { id: 'contact', title: 'I tuoi recapiti', items: contactFields }
     ],
-    summary: { sections: [{ id: 'request', title, step: 'request' }, { id: 'contact', title: 'Parliamone', step: 'contact' }] }
+    summary: { sections: [{ id: 'request', title, step: 'request' }, { id: 'contact', title: 'I tuoi recapiti', step: 'contact' }] }
   };
 }

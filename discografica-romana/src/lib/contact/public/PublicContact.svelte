@@ -158,7 +158,7 @@
     <div class="contact-flow">
       <section class="contact-panel" aria-labelledby="contact-path-title" hidden={alternatives}>
         {#key formVersion}
-          <PublicForm bind:this={form} {draft} {view} onupdate={update} oncomplete={complete}
+          <PublicForm bind:this={form} {draft} {view} {embedded} onupdate={update} oncomplete={complete}
             onalternative={!embedded || draft.entry.kind === 'project' ? () => {
               alternatives = true;
               void focus('public-alternative-title');

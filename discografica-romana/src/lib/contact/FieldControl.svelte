@@ -4,7 +4,7 @@
   import { numericInput } from './numeric';
   import type { AnswerHandler, Answers, Field, Option } from './types';
 
-  let { field, answers, error, onanswer, onleave, feedback, disc, radioGroups, afterFirstGroup, markOptional = false }: {
+  let { field, answers, error, onanswer, onleave, feedback, disc, radioGroups, beforeOptions, markOptional = false }: {
     field: Field;
     answers: Answers;
     error?: string;
@@ -13,7 +13,7 @@
     feedback?: Snippet<[string]>;
     disc?: Snippet<[Field, Option]>;
     radioGroups?: readonly { label: string; values: readonly string[] }[];
-    afterFirstGroup?: Snippet;
+    beforeOptions?: Snippet;
     markOptional?: boolean;
   } = $props();
 
@@ -107,6 +107,7 @@
     }}>
     <legend>{@render question()}</legend>
     {@render help()}
+    {@render beforeOptions?.()}
     {#if radioGroups}
       {#each radioGroups as group, groupIndex (group.label)}
         <div class="contact-phase-group" role="group" aria-label={group.label}>
@@ -117,7 +118,6 @@
             {/each}
           </div>
         </div>
-        {#if groupIndex === 0}{@render afterFirstGroup?.()}{/if}
       {/each}
     {:else if field.categories}
       {#each field.categories as category, index (category.id)}

@@ -69,6 +69,12 @@ test('assessment requires a choice or explicit skip only for exploratory entries
   assert.ok(skipped.request);
   assert.equal(skipped.request.values[publicPhaseField], undefined);
   assert.deepEqual(skipped.suggestedModules, []);
+  const withPhase = choosePublicPhase(generic, 'demo');
+  const withModule = setPublicModule(withPhase, 'video', true);
+  const direct = inspectPublicDraft(skipPublicPhase(setPublicAnswer(withModule, videoInterestsField, ['live-session'])));
+  assert.equal(direct.request.values[publicPhaseField], 'demo');
+  assert.deepEqual(direct.request.values[publicModulesField], ['video']);
+  assert.deepEqual(direct.request.values[videoInterestsField], ['live-session']);
   const vinyl = inspectPublicDraft(withContacts(start('/services/vinile#richiesta')));
   assert.deepEqual(vinyl.request.values[publicModulesField], ['vinyl']);
   assert.equal(vinyl.request.values[publicPhaseField], undefined);

@@ -7,6 +7,6 @@
 
 <PublicContact initial={data.entry}>
   {#snippet intro()}
-    <PageIntro title="Contatti" intro="Raccontaci il tuo progetto. Ti aiuteremo a individuare gli spazi, le competenze e le risorse necessarie per realizzarlo." />
+    <PageIntro title="Contatti" intro="Ti aiutiamo a individuare gli spazi, le competenze e le risorse di cui hai bisogno." />
   {/snippet}
 </PublicContact>

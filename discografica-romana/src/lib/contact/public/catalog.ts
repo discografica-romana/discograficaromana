@@ -10,17 +10,17 @@ export const phaseGroups = {
 
 export const publicPhases = [
   { value: 'idea', group: 'development', label: "Ho un'idea da sviluppare", description: 'Non ho ancora del materiale musicale definito.' },
-  { value: 'writing', group: 'development', label: 'Sto scrivendo i brani', description: 'Ho testi, composizioni o bozze ancora da completare.' },
+  { value: 'writing', group: 'development', label: 'Sto scrivendo i brani' },
   { value: 'written', group: 'development', label: 'Ho già scritto i brani', description: 'Devo ancora svilupparne arrangiamenti e sonorità.' },
   { value: 'demo', group: 'production', label: 'Ho delle demo o delle preproduzioni', description: 'Ho già iniziato a definire la forma sonora dei brani.' },
-  { value: 'recording', group: 'production', label: 'Ho iniziato a registrare', description: 'Le registrazioni sono ancora da completare.' },
+  { value: 'recording', group: 'production', label: 'Ho iniziato a registrare' },
   { value: 'recorded', group: 'production', label: 'Ho completato le registrazioni', description: 'Ho il materiale audio da rifinire o missare.' },
   { value: 'mixed', group: 'release', label: 'Ho già i mix definitivi', description: 'Il materiale è pronto per il mastering.' },
   { value: 'mastered', group: 'release', label: 'Ho già i master definitivi', description: 'Il materiale audio è pronto per la pubblicazione.' },
-  { value: 'published', group: 'release', label: 'Ho già pubblicato il progetto', description: 'Vorrei valorizzarlo o svilupparlo ulteriormente.' },
-  { value: 'varied', group: 'other', label: 'I brani sono in fasi differenti', description: "Il progetto non si trova in un'unica fase." },
-  { value: 'unknown', group: 'other', label: 'Non saprei definire la fase', description: 'Preferirei confrontarmi con qualcuno.' }
-] as const satisfies readonly { value: string; group: keyof typeof phaseGroups; label: string; description: string }[];
+  { value: 'published', group: 'release', label: 'Ho già pubblicato il progetto' },
+  { value: 'varied', group: 'other', label: 'I brani sono in fasi differenti' },
+  { value: 'unknown', group: 'other', label: 'Non saprei definire la fase' }
+] as const satisfies readonly { value: string; group: keyof typeof phaseGroups; label: string; description?: string }[];
 
 export type PublicPhase = (typeof publicPhases)[number]['value'];
 
@@ -96,8 +96,8 @@ export function suggestPublicModules(phase: PublicPhase | undefined): readonly P
 }
 
 export const publicNavigationCopy = {
-  skipPhase: 'So già cosa vorrei approfondire',
+  directContact: 'Preferisco parlarne direttamente',
   alternative: 'La mia richiesta non riguarda un progetto musicale',
-  otherPossibilities: 'Esplora altre possibilità',
-  addProjectInfo: 'Aggiungi informazioni sul progetto'
+  otherPossibilities: 'Esplora altre attività',
+  addProjectInfo: 'Aggiungi informazioni'
 } as const;

@@ -16,7 +16,7 @@ const artistSlugs = ['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordi
 const coFounder = 'Cofondatore · Spazio Disponibile';
 const yumanInstagram = 'https://www.instagram.com/yumanmusic/';
 const entrances = [
-  ['/contact?richiesta=progetto-musicale', 'Parliamo del tuo progetto'],
+  ['/contact?richiesta=progetto-musicale', 'Parliamone'],
   ['/contact?richiesta=collaborazione', 'Collaborazioni']
 ];
 

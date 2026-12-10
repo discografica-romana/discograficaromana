@@ -63,6 +63,12 @@ for (const width of [1440, 390]) {
     await group.waitFor();
     assert.deepEqual(await group.getByRole('radio').evaluateAll((items) => items.map(({ value }) => value)), phases);
     assert.equal(await group.getByRole('radio', { checked: true }).count(), 0);
+    for (const label of ['Preferisco parlarne direttamente', 'La mia richiesta non riguarda un progetto musicale']) {
+      assert.equal(await group.getByRole('button', { name: label }).evaluate((shortcut) => {
+        const firstAnswer = shortcut.closest('fieldset').querySelector('input[type="radio"]');
+        return Boolean(shortcut.compareDocumentPosition(firstAnswer) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }), true);
+    }
     for (const name of ['Sviluppo', 'Produzione', 'Finalizzazione e uscita', 'Altre situazioni']) {
       assert.equal(await group.getByRole('group', { name, exact: true }).count(), 1);
     }
@@ -80,13 +86,28 @@ for (const width of [1440, 390]) {
     await section(page, 'possibilities').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
     await screenshot(page, 'possibilita-master-' + width + '.png');
 
-    await page.getByText('Esplora altre possibilità', { exact: true }).click();
+    await page.getByText('Esplora altre attività', { exact: true }).click();
     await module(page, 'mix').check();
+    await module(page, 'mix').and(page.locator(':focus')).waitFor();
     await module(page, 'design').check();
     await module(page, 'video').check();
+    await module(page, 'distribution').check();
     await page.getByRole('checkbox', { name: 'Live session', exact: true }).check();
+    const headings = page.locator('.public-module h4');
+    assert.deepEqual(await headings.allTextContents(), ['Grafica e identità visiva', 'Video e live session', 'Pubblicazione e distribuzione']);
+    await headings.first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+    await screenshot(page, 'approfondimenti-' + width + '.png');
+    await contacts(page);
+    await button(page, 'Preferisco parlarne direttamente').click();
+    await section(page, 'contact').and(page.locator(':focus')).waitFor();
+    assert.equal(await field(page, 'contact-name').inputValue(), 'DrSyntheticMarker');
+    assert.equal(await section(page, 'project').getAttribute('aria-expanded'), 'false');
+    assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
+    assert.equal(await stage(page, 'mastered').isChecked(), true);
+    await section(page, 'project').click();
+    await section(page, 'possibilities').click();
     await stage(page, 'writing').check();
-    assert.deepEqual(await selected(page), ['mix', 'design', 'video']);
+    assert.deepEqual(await selected(page), ['mix', 'design', 'video', 'distribution']);
     await module(page, 'video').uncheck();
     assert.equal(await page.getByRole('checkbox', { name: 'Live session', exact: true }).count(), 0);
     await module(page, 'video').check();
@@ -98,9 +119,17 @@ for (const width of [1440, 390]) {
     await completion(page).and(page.locator(':focus')).waitFor();
     assert.equal(await page.getByText('La richiesta non è stata inviata.', { exact: true }).count(), 1);
     await button(page, 'Compila una nuova richiesta').click();
-    await button(page, 'So già cosa vorrei approfondire').click();
-    await section(page, 'possibilities').and(page.locator(':focus')).waitFor();
+    await button(page, 'Preferisco parlarne direttamente').click();
+    await section(page, 'contact').and(page.locator(':focus')).waitFor();
     assert.deepEqual(await selected(page), []);
+    assert.equal(await stage(page, 'idea').isVisible(), false);
+    assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
+    await screenshot(page, 'recapiti-diretti-' + width + '.png');
+    await section(page, 'project').click();
+    await stage(page, 'idea').waitFor();
+    await section(page, 'possibilities').click();
+    await page.getByText('Esplora altre attività', { exact: true }).waitFor();
+    await section(page, 'possibilities').click();
     await field(page, 'contact-email').waitFor();
     assert.equal(await field(page, 'contact-email').inputValue(), '');
     await contacts(page);

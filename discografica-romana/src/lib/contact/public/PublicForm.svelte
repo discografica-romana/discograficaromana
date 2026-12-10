@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { productions } from '$lib/productions/catalog';
   import { focusContact as focus } from '../focus';
   import FieldControl from '../FieldControl.svelte';
   import Progress from '../Progress.svelte';
@@ -12,9 +13,10 @@
   import { publicStudioPreferences } from './entry';
   import { publicModulesField, publicPhaseField, publicSpacePurposes, publicStudioField } from './forms';
 
-  let { draft, view, onupdate, oncomplete, onalternative }: {
+  let { draft, view, embedded, onupdate, oncomplete, onalternative }: {
     draft: PublicDraft;
     view: ReturnType<typeof inspectPublicDraft>;
+    embedded: boolean;
     onupdate: (draft: PublicDraft) => void;
     oncomplete: () => void;
     onalternative?: () => void;
@@ -31,8 +33,11 @@
   let phaseRequired = $derived(Boolean(view.sections[0]?.errors[publicPhaseField]));
   let project = $derived(view.form.id === 'project');
   let action = $derived('action' in view.form.summary ? view.form.summary.action : 'Completa la richiesta');
-  let title = $derived(project ? 'Parliamo del tuo progetto' : view.form.steps[0].title);
   let context = $derived(draft.entry.kind === 'project' ? draft.entry : undefined);
+  let contextualTitle = $derived(context?.source === 'studi' || draft.entry.kind === 'spaces'
+    ? 'Utilizzo degli studi'
+    : productions.find(({ id }) => id === context?.source && (id !== 'progetto-musicale' || embedded))?.label);
+  let title = $derived(project ? contextualTitle ?? 'Parliamone' : view.form.steps[0].title);
   let shortcutsInAssessment = $derived(project && !draft.skippedPhase && context?.start === 'assessment' && isOpen('project'));
   let preferred = $derived.by(() => {
     if (draft.phase) return view.suggestedModules;
@@ -72,10 +77,14 @@
   }
 
   async function toggleModule(id: PublicModule, selected: boolean) {
+    const controlId = 'public-module-' + id;
+    const focused = document.activeElement?.id === controlId;
     if (!selected && !preferred.includes(id)) browse = true;
     onupdate(setPublicModule(draft, id, selected));
     await tick();
-    document.getElementById('public-module-' + id)?.focus({ preventScroll: true });
+    if (focused && document.activeElement === document.body) {
+      document.getElementById(controlId)?.focus({ preventScroll: true });
+    }
   }
 
   function chooseSpace(purpose: (typeof publicSpacePurposes)[number]['value'] | undefined) {
@@ -110,7 +119,7 @@
   });
 </script>
 
-<h2 id="contact-path-title" tabindex="-1">{title}</h2>
+<h2 id="contact-path-title" class="public-title" tabindex="-1">{title}</h2>
 
 {#snippet alternativeLink()}
   {#if onalternative}
@@ -121,11 +130,13 @@
 {/snippet}
 
 {#snippet assessmentShortcuts()}
-  <div class="dr-actions public-switch">
+  <div class="public-shortcuts">
     <button type="button" class="dr-text-link contact-link" onclick={() => {
       onupdate(skipPublicPhase(draft));
-      reach('possibilities');
-    }}>{publicNavigationCopy.skipPhase}</button>
+      opened.project = false;
+      opened.possibilities = false;
+      reach('contact');
+    }}>{publicNavigationCopy.directContact}</button>
     {@render alternativeLink()}
   </div>
 {/snippet}
@@ -138,10 +149,10 @@
   <button type="button" class="dr-text-link contact-link public-switch" onclick={() => chooseSpace(undefined)}>Cambia esigenza</button>
 {/if}
 
-{#snippet control(field: (typeof view.sections)[number]['fields'][number], errors: Record<string, string>)}
-  <FieldControl {field} answers={view.visibleAnswers} markOptional={field.id !== publicPhaseField}
+{#snippet control(field: (typeof view.sections)[number]['fields'][number], errors: Record<string, string>, markOptional = field.id !== publicPhaseField)}
+  <FieldControl {field} answers={view.visibleAnswers} {markOptional}
     radioGroups={field.id === publicPhaseField ? groups : undefined}
-    afterFirstGroup={field.id === publicPhaseField && shortcutsInAssessment ? assessmentShortcuts : undefined}
+    beforeOptions={field.id === publicPhaseField && shortcutsInAssessment ? assessmentShortcuts : undefined}
     error={touched[field.id] || tried ? errors[field.id] : undefined}
     onanswer={updateAnswer} onleave={(id) => { if (errors[id]) touched[id] = true; }} />
 {/snippet}
@@ -164,7 +175,7 @@
     {/each}
   </ul>
 {:else}
-  <form method="dialog" novalidate autocomplete="off" onsubmit={complete}>
+  <form class="public-form" method="dialog" novalidate autocomplete="off" onsubmit={complete}>
     <div class="contact-sections">
       {#each view.form.steps as step, index (step.id)}
         {@const section = view.sections[index]}
@@ -177,15 +188,16 @@
           summary={summary?.slice(0, 2).map(({ display }) => display).join(' · ')}
           ontoggle={() => { opened[step.id] = !isOpen(step.id); }}>
           {#if locked}
-            <p class="contact-help">Scegli una fase oppure passa direttamente alle possibilità.</p>
-            <button type="button" class="dr-text-link contact-link" onclick={() => reach('project')}>Vai a Il tuo progetto</button>
+            <p class="contact-help">Scegli una fase o passa ai recapiti.</p>
+            <button type="button" class="dr-text-link contact-link" onclick={() => reach('project')}>Vai a Stato di avanzamento</button>
           {:else if step.id === 'possibilities'}
             {@const question = section.fields.find(({ id }) => id === publicModulesField)}
+            {@const studio = section.fields.find(({ id }) => id === publicStudioField)}
             <fieldset class="contact-field">
               <legend>{question?.label}</legend>
               <p class="contact-help">{question?.help}</p>
               {#if view.selectedModules.length}
-                <p class="public-label">Attività selezionate</p>
+                <p class="public-label">Le tue attività</p>
                 <div class="contact-options">
                   {#each publicModules.filter(({ value }) => view.selectedModules.includes(value)) as module (module.value)}
                     {@render moduleChoice(module)}
@@ -195,15 +207,18 @@
               {#if preferred.some((id) => !view.selectedModules.includes(id))}
                 {#if context?.areas?.length && !draft.phase}
                   {#each context.areas as area (area)}
+                    {@const modules = publicModules.filter((module) => module.area === area && !view.selectedModules.includes(module.value))}
+                    {#if modules.length}
                     <p class="public-label">{publicAreas[area]}</p>
                     <div class="contact-options">
-                      {#each publicModules.filter((module) => module.area === area && !view.selectedModules.includes(module.value)) as module (module.value)}
+                      {#each modules as module (module.value)}
                         {@render moduleChoice(module)}
                       {/each}
                     </div>
+                    {/if}
                   {/each}
                 {:else}
-                  {#if draft.phase}<p class="public-label">Possibilità suggerite</p>{/if}
+                  {#if draft.phase}<p class="public-label">Suggerite per questa fase</p>{/if}
                   <div class="contact-options">
                     {#each preferred.filter((id) => !view.selectedModules.includes(id)) as id (id)}
                       {@const module = publicModules.find(({ value }) => value === id)}
@@ -228,18 +243,27 @@
               {/if}
             </fieldset>
 
-            {#each section.fields.filter(({ id }) => id !== publicModulesField) as field (field.id)}
-              {@render control(field, section.errors)}
-              {#if field.id === publicStudioField && view.visibleAnswers[publicStudioField]}
-                <button type="button" class="dr-text-link contact-link" onclick={() => void clearStudio()}>Rimuovi preferenza sullo studio</button>
+            {#each publicModules as module (module.value)}
+              {@const field = 'field' in module && section.fields.find(({ id }) => id === module.field.id)}
+              {#if field}
+                <section class="public-module" aria-labelledby={'public-detail-' + module.value}>
+                  <h4 id={'public-detail-' + module.value}>{module.label}</h4>
+                  {@render control(field, section.errors)}
+                </section>
               {/if}
             {/each}
+            {#if studio}
+              {@render control(studio, section.errors)}
+              {#if view.visibleAnswers[publicStudioField]}
+                <button type="button" class="dr-text-link contact-link" onclick={() => void clearStudio()}>Rimuovi preferenza sullo studio</button>
+              {/if}
+            {/if}
           {:else if step.id === 'contact' && project}
             {@const optionalIds = new Set(step.items.flatMap((item) => 'fields' in item ? item.fields.map(({ id }) => id) : []))}
             <details class="contact-category public-disclosure" bind:open={projectInfo}>
-              <summary>{publicNavigationCopy.addProjectInfo}</summary>
+              <summary>{publicNavigationCopy.addProjectInfo} <span class="public-optional">(facoltativo)</span></summary>
               {#each section.fields.filter(({ id }) => optionalIds.has(id)) as field (field.id)}
-                {@render control(field, section.errors)}
+                {@render control(field, section.errors, false)}
               {/each}
             </details>
             {#each section.fields.filter(({ id }) => !optionalIds.has(id)) as field (field.id)}
@@ -279,13 +303,28 @@
 {/if}
 
 <style>
-  .public-switch { margin-block: .75rem 1.25rem; }
-  .public-label { font-weight: 700; margin-block: 1rem .25rem; }
-  .public-disclosure { margin-block: 1rem; }
-  .public-active { border-color: var(--accent); }
+  .public-title { margin-bottom: .85rem; }
+  .public-switch { margin-block: .5rem .85rem; }
+  .public-shortcuts { display: flex; flex-wrap: wrap; gap: .15rem 1.25rem; margin-block: .25rem .75rem; }
+  .public-shortcuts button { min-height: 2.75rem; text-align: start; }
+  .public-label { font-weight: 700; margin-block: .85rem .25rem; }
+  .public-disclosure { margin-block: .75rem 1rem; }
+  .public-optional { font-weight: 400; }
+  .public-module { margin-block: 1.25rem; padding-inline-start: .85rem; border-inline-start: 2px solid var(--dr-line); }
+  .public-module h4,
+  .public-review h3 {
+    margin: 0 0 .45rem;
+    font: 700 1.25rem/1.2 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .public-form :global(.contact-field > legend),
+  .public-form :global(.contact-field > label) { line-height: 1.3; }
   .public-review { margin-block: 1rem; overflow-wrap: anywhere; }
   .public-review dt { font-weight: 600; }
   .public-review dd { margin: 0 0 .45rem; }
-  :global(.contact-phase-group) { margin-block: .9rem; }
-  :global(.contact-phase-group > p) { font-weight: 700; }
+  .public-form :global(.contact-phase-group) { margin-block: .7rem 1rem; }
+  .public-form :global(.contact-phase-group > p) { font-weight: 700; }
+  .public-form :global(.contact-option small) { line-height: 1.35; }
+  @media (max-width: 40rem) { .public-shortcuts { flex-direction: column; align-items: flex-start; } }
 </style>

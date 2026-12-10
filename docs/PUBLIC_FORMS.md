@@ -1,5 +1,7 @@
 # PUBLIC_FORMS.md — Discografica Romana
 
+La Fase 04 aggiorna nel codice testi, gerarchia e accesso diretto ai recapiti. I contesti storici, la matrice dei suggerimenti e i brief operativi conservano le regole della Fase 03. Il collaudo di questa revisione è locale.
+
 La Fase 03 integra il percorso modulare in Contatti e nei sette dettagli del codice sorgente. I dieci brief storici rimangono in [FORMS.md](FORMS.md) e nella suite operativa isolata. La conferma locale dichiara che la richiesta non è stata inviata. La migrazione nel codice non implica un aggiornamento degli ambienti distribuiti.
 
 **Versione:** 0.1 — proposta operativa per revisione e successiva implementazione.  
@@ -16,37 +18,37 @@ Il nuovo sistema comprende un unico percorso modulare per il progetto artistico 
 
 ## 2. Percorso artistico pubblico
 
-Tre sezioni progressive: **Il tuo progetto** → **Esplora le possibilità** → **Parliamone**. Mantenere la presentazione a sezioni espandibili riscontrata dall'audit, non ripristinare il wizard a schermate della documentazione storica. Una sola istanza del form per pagina.
+La pagina si intitola **Contatti** e apre con «Ti aiutiamo a individuare gli spazi, le competenze e le risorse di cui hai bisogno.» Il form generico si intitola **Parliamone**. I form specialistici usano il titolo pertinente al servizio. Una sola istanza per pagina, con tre sezioni progressive ed espandibili nell'ordine **Stato di avanzamento**, **Esplora le possibilità**, **I tuoi recapiti**.
 
-Nell'accesso generico il primo contenuto interattivo è l'autovalutazione, senza un passaggio obbligatorio di profilazione né il vecchio selettore a dieci voci. Rendere visibili due accessi secondari: «So già cosa vorrei approfondire» (apre direttamente le possibilità senza obbligare a dichiarare una fase) e «La mia richiesta non riguarda un progetto musicale» (apre le esigenze alternative del §7). L'accesso da servizio entra direttamente nella sezione delle possibilità con il contesto appropriato; l'autovalutazione è sempre recuperabile, ma non richiesta per proseguire.
+Mostrare subito l'autovalutazione. Appena sotto la domanda e prima del gruppo Sviluppo, collocare i pulsanti «Preferisco parlarne direttamente» e «La mia richiesta non riguarda un progetto musicale». Il primo richiude le sezioni precedenti, apre **I tuoi recapiti** e mette a fuoco la sua intestazione sotto l'header sticky. Consente di completare con nome ed email, senza dedurre fase o interessi. Le risposte e selezioni già espresse restano disponibili. Le sezioni saltate si possono riaprire, anche per esplorare le attività senza indicare una fase. Il secondo pulsante apre le richieste alternative del §7. Gli accessi specialistici conservano il contesto e le preselezioni già definiti.
 
 ### 2.1 Autovalutazione
 
-Domanda: **A che punto si trova il tuo progetto musicale?**  
-Aiuto: «Scegli la situazione che descrive meglio il progetto di cui vorresti parlarci.»
+Domanda **A che punto si trova il tuo progetto musicale?**. Conservare descrizioni soltanto quando chiariscono stati vicini o termini tecnici, senza ripetere l'etichetta.
 
 Scelta singola, nessuna preselezione. Nell'ingresso esplorativo scegliere una fase (incluso `unknown` o `varied`) oppure usare l'esplicita azione di salto. Il salto non equivale a `unknown`: il riepilogo non inventa una risposta. Nessuna seconda domanda tecnica obbligatoria. I gruppi sono etichette visive, non passaggi o scelte aggiuntive.
 
 | ID proposto | Gruppo | Etichetta | Descrizione |
 |---|---|---|---|
 | `idea` | Sviluppo | Ho un'idea da sviluppare | Non ho ancora del materiale musicale definito. |
-| `writing` | Sviluppo | Sto scrivendo i brani | Ho testi, composizioni o bozze ancora da completare. |
+| `writing` | Sviluppo | Sto scrivendo i brani | — |
 | `written` | Sviluppo | Ho già scritto i brani | Devo ancora svilupparne arrangiamenti e sonorità. |
 | `demo` | Produzione | Ho delle demo o delle preproduzioni | Ho già iniziato a definire la forma sonora dei brani. |
-| `recording` | Produzione | Ho iniziato a registrare | Le registrazioni sono ancora da completare. |
+| `recording` | Produzione | Ho iniziato a registrare | — |
 | `recorded` | Produzione | Ho completato le registrazioni | Ho il materiale audio da rifinire o missare. |
 | `mixed` | Finalizzazione e uscita | Ho già i mix definitivi | Il materiale è pronto per il mastering. |
 | `mastered` | Finalizzazione e uscita | Ho già i master definitivi | Il materiale audio è pronto per la pubblicazione. |
-| `published` | Finalizzazione e uscita | Ho già pubblicato il progetto | Vorrei valorizzarlo o svilupparlo ulteriormente. |
-| `varied` | Altre situazioni | I brani sono in fasi differenti | Il progetto non si trova in un'unica fase. |
-| `unknown` | Altre situazioni | Non saprei definire la fase | Preferirei confrontarmi con qualcuno. |
+| `published` | Finalizzazione e uscita | Ho già pubblicato il progetto | — |
+| `varied` | Altre situazioni | I brani sono in fasi differenti | — |
+| `unknown` | Altre situazioni | Non saprei definire la fase | — |
 
 La fase riguarda il progetto in questione, non la carriera dell'utente. Non interpretare la scelta come certificazione tecnica o prova che tutte le fasi precedenti siano concluse. Non inferire generi, materiali, disponibilità, necessità o servizi da un testo libero.
 
 ## 3. Catalogo dei moduli pubblici
 
-Titolo: **Quali possibilità vorresti approfondire?**  
-Aiuto: «Puoi scegliere più attività oppure proseguire senza selezionarne nessuna.»
+Domanda **Quali attività ti interessano?**. Aiuto «Puoi anche non selezionare alcuna attività.»
+
+Mostrare **Le tue attività**, **Suggerite per questa fase** ed **Esplora altre attività** come gruppi distinti. Grafica e identità visiva, Video e live session e Pubblicazione e distribuzione hanno un'intestazione propria quando attivi, seguita dalle domande facoltative con i relativi controlli. I moduli senza domande restano semplici selezioni. Usare il font display per i titoli principali e la gerarchia di pesi e spaziature per distinguere sezioni, macroaree, moduli, domande, aiuti ed errori.
 
 I moduli sono interessi, non ordini di lavorazione. Selezione multipla, reversibile, nessuna selezione automatica in accesso generico. Tutte le eventuali domande interne sono facoltative. Moduli senza approfondimento sono validi: la sola selezione costituisce la manifestazione di interesse. Le quattro macroaree e la sezione trasversale non sono altrettanti form.
 
@@ -75,7 +77,7 @@ Non chiedere all'utente di distinguere necessariamente fra un servizio da inizia
 
 ## 4. Suggerimenti, attivazione e stato
 
-Le seguenti sono priorità di presentazione, non regole di compatibilità tecnica. Non nascondere in modo definitivo le possibilità non suggerite; raggrupparle sotto «Esplora altre possibilità». Non mostrare la lista completa per default nell'accesso esplorativo. Per la fase `varied`, `unknown` o saltata, non dedurre una sequenza: mostrare un gruppo iniziale breve e l'accesso a tutto il catalogo. Non selezionare automaticamente alcuna attività sulla base della fase.
+La matrice stabilisce l'ordine di presentazione. Lasciare tutte le altre attività accessibili in «Esplora altre attività». Nell'ingresso esplorativo mostrare inizialmente solo i suggerimenti pertinenti. Con `varied` o `unknown` mostrare il gruppo breve previsto dalla matrice. Senza fase, consentire l'esplorazione per macroarea o mostrare il contesto di provenienza quando disponibile. Le attività suggerite non sono preselezionate.
 
 | Fase | Moduli suggeriti in ordine (ID) |
 |---|---|
@@ -105,7 +107,7 @@ Regole di stato:
 
 ## 5. Informazioni essenziali e contatti
 
-Sezione **Parliamone**. Non riproporre l'intera profilazione comune. Raccolta minima:
+Sezione **I tuoi recapiti**. La raccolta minima comprende:
 
 | Campo | Tipo | Obbligo |
 |---|---|---|
@@ -121,7 +123,7 @@ Sezione **Parliamone**. Non riproporre l'intera profilazione comune. Raccolta mi
 
 Nessuna biografia, descrizione obbligatoria, budget obbligatorio, scelta di professionista, quantità di brani, tracce, specifica tecnica o data obbligatoria. Per questa bozza non inserire campi dedicati a budget o scadenze: l'utente può indicare eventuali vincoli nella nota facoltativa. Il genere è facoltativo nonostante la richiesta di Freddy/R001 di renderlo obbligatorio: scelta progettuale proposta per rispettare il nuovo obiettivo di basso attrito. Non imporre categorie commerciali o generi musicali predefiniti.
 
-I campi conoscitivi e il profilo facoltativo devono poter essere saltati, con etichette inequivocabili (es. «facoltativo»), eventualmente raccolti in un gruppo espandibile «Aggiungi informazioni sul progetto». I recapiti non vanno nascosti dietro tale gruppo. Non richiedere la stessa informazione in più moduli.
+Raccogliere i campi conoscitivi e il profilo nel gruppo espandibile «Aggiungi informazioni (facoltativo)». Indicare la facoltatività una volta nel titolo del gruppo. Tenere nome, email e telefono direttamente visibili, indicando nome ed email obbligatori e telefono facoltativo.
 
 CTA: **Richiedi un primo confronto**. Riepilogo leggero in linea delle sole risposte attive, con possibilità di modifica, senza schermata o conferma supplementare obbligatoria. Preservare protezione della bozza, reset, focus e accessibilità; non presentare una richiesta simulata come realmente inviata in un ambiente pubblico operativo. La conferma simulata rimane ammessa soltanto nello staging privato con tester informati, secondo le regole esistenti. Non implementare nuovi invii o raccolta dati effettiva in questa fase.
 

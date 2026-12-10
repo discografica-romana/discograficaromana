@@ -292,10 +292,10 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await page.goto(new URL(ask, base).href);
         await page.locator('#contact-path-title:focus').waitFor();
         const progress = page.locator('.contact-header progress');
-        const skip = button('So già cosa vorrei approfondire');
+        const skip = button('Preferisco parlarne direttamente');
         await skip.focus();
         await page.keyboard.press('Enter');
-        await page.locator('#contact-section-possibilities:focus').waitFor();
+        await page.locator('#contact-section-contact:focus').waitFor();
         assert.equal(await progress.getAttribute('aria-valuetext'), '2 di 3 sezioni completate');
         await field('public-contact-name').fill(marker);
         const home = page.locator('header .dr-logo');
@@ -316,7 +316,7 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
 
         assert.equal(await completion.count(), 0);
         await page.goto(new URL(ask, base).href, { waitUntil: 'networkidle' });
-        await button('So già cosa vorrei approfondire').click();
+        await button('Preferisco parlarne direttamente').click();
         assert.equal(await field('public-contact-name').inputValue(), '');
         for (const request of requests) {
           assert.equal(new URL(request.url()).origin, base.origin);
