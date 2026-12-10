@@ -42,7 +42,7 @@ export function skipPublicPhase(draft: PublicDraft): PublicDraft {
   return { ...draft, phase: undefined, skippedPhase: true, edited: true };
 }
 
-export function choosePublicSpace(draft: PublicDraft, purpose: PublicSpacePurpose): PublicDraft {
+export function choosePublicSpace(draft: PublicDraft, purpose: PublicSpacePurpose | undefined): PublicDraft {
   if (draft.entry.kind !== 'spaces' || draft.spacePurpose === purpose) return draft;
   return { ...draft, spacePurpose: purpose, edited: true };
 }
@@ -100,7 +100,8 @@ function currentForm(draft: PublicDraft): {
     [publicStudioField]: studio ?? undefined,
     [videoInterestsField]: draft.fieldAnswers[videoInterestsField] ?? projectEntry?.videoInterests
   };
-  return { form: publicProjectForm(requirePhase, Boolean(studio || projectEntry?.studioPreference)), answers, selectedModules };
+  return { form: publicProjectForm(requirePhase, draft.studioPreference !== undefined || Boolean(projectEntry?.studioPreference)),
+    answers, selectedModules };
 }
 
 export function inspectPublicDraft(draft: PublicDraft) {

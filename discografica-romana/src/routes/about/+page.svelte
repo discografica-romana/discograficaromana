@@ -1,6 +1,6 @@
 <script lang="ts">
   import { aboutPhotos } from '$lib/about/media';
-  import { contactHref } from '$lib/contact/choices';
+  import { publicContactHref } from '$lib/contact/public/entry';
   import NetworkCards from '$lib/demo/NetworkCards.svelte';
   import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
@@ -145,12 +145,12 @@
       <article class="dr-panel">
         <h3>Hai un progetto musicale?</h3>
         <p>Raccontaci la tua idea e scopriamo come svilupparla.</p>
-        <div class="dr-actions"><a class="dr-button dr-button-primary" href={contactHref('progetto-musicale')}>Raccontaci il tuo progetto</a></div>
+        <div class="dr-actions"><a class="dr-button dr-button-primary" href={publicContactHref('progetto-musicale')}>Raccontaci il tuo progetto</a></div>
       </article>
       <article class="dr-panel">
         <h3>Vuoi collaborare con noi?</h3>
         <p>Presentaci il tuo lavoro e le tue competenze.</p>
-        <div class="dr-actions"><a class="dr-button dr-button-primary" href={contactHref('collaborazione')}>Presentati</a></div>
+        <div class="dr-actions"><a class="dr-button dr-button-primary" href={publicContactHref('collaborazione')}>Presentati</a></div>
       </article>
     </div>
   </section>

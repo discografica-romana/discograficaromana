@@ -15,7 +15,7 @@ Il sito pubblico e lo staging usano ambienti distinti. I comandi di questo docum
 
 Lo staging serve alla revisione interna del team e alla consulenza con Xonex. Include Home (`/`), La discografica (`/about`), Artisti (`/artists` e profili esistenti), Produzioni (`/services` e approfondimenti), Residenze (`/residencies`), Spazi (`/studios`), Magazine ed Eventi con i dettagli esistenti, e Contatti (`/contact`). La navigazione desktop e mobile, il footer, le ancore, gli ingombri fotografici e i contenuti provengono dall'applicazione principale.
 
-I dieci percorsi di Contatti e i sette form incorporati usano il motore condiviso, comprese le preselezioni URL, la preferenza dello studio, l’header contestuale, il completamento diretto e la modale di abbandono. Le risposte vivono nella memoria della pagina. Il completamento è simulato e riservato ai tester informati prima dell'accesso.
+Il codice della Fase 03 monta l'esperienza modulare di [PUBLIC_FORMS.md](PUBLIC_FORMS.md) in Contatti e nei sette dettagli. Le risposte vivono nella memoria della pagina. La conclusione locale dichiara che la richiesta non è stata inviata. I dieci brief di [FORMS.md](FORMS.md) restano nel repository con una suite locale isolata. La Fase 03 non aggiorna il Worker distribuito.
 
 L'inventario comprende 30 destinazioni con risposta `200` prima delle varianti dei form. Sono nove pagine principali, sei approfondimenti di Produzioni oltre a Residenze, sette URL di profilo esistenti, quattro dettagli Magazine (`memoriter`, `artisti-resident`, `residenze`, `dentro-gli-spazi`) e quattro dettagli Eventi (`ctrl-z-tempo-sotterraneo-ritmo-umano`, `punto-critico-quattordici-castelletto-art-fest`, `discografica-romana`, `arrakis`). Gli otto URL dimostrativi ritirati rispondono con `301` verso il rispettivo indice e sono elencati in [EDITORIAL.md](EDITORIAL.md).
 
@@ -46,16 +46,16 @@ Se Chromium non è installato, eseguire `npm.cmd exec -- playwright install chro
 $env:CONTACT_TEST_URL = 'http://127.0.0.1:8787'
 $env:ABOUT_TEST_URL = $env:CONTACT_TEST_URL
 $env:SPACES_TEST_URL = $env:CONTACT_TEST_URL
-node --test --experimental-strip-types tests/staging.test.mjs tests/contact.test.mjs tests/about.test.mjs tests/spaces.test.mjs tests/magazine.test.mjs tests/events.test.mjs
+node --test --experimental-strip-types tests/staging.test.mjs tests/public-form-browser.test.mjs tests/public-forms.test.mjs tests/about.test.mjs tests/spaces.test.mjs tests/magazine.test.mjs tests/events.test.mjs
 Remove-Item Env:CONTACT_TEST_URL, Env:ABOUT_TEST_URL, Env:SPACES_TEST_URL
 git diff --check
 ```
 
-Per la suite Contatti del sito completo, avviare l'anteprima Vite della build standard sulla porta 4178 e lanciare il test da un altro terminale.
+Per la suite Contatti del sito completo, avviare l'anteprima Vite della build standard sulla porta 4178 e lanciare `node --test tests/public-form-browser.test.mjs` da un altro terminale. Per verificare l'esclusione dei brief eseguire le due build locali con `-- --sourcemap` e poi `node --test tests/public-form-build.test.mjs`. Le mappe sono destinate al controllo locale. Per la suite storica dei brief eseguire `node tests/run-operational-tests.mjs`, che monta le fixture della revisione `9aa7a54` su un server Vite effimero vincolato a localhost.
 
 ```powershell
 npm.cmd run preview -- --host 127.0.0.1 --port 4178 --strictPort
-node --test tests/contact.test.mjs
+node --test tests/public-form-browser.test.mjs tests/public-forms.test.mjs tests/operational-schema.test.mjs
 ```
 
 Le suite verificano bundle e binding, route pubbliche, ricaricamento e ancore, menu e footer, asset, accordioni, directory e profili, Spazi e flussi dei form a 1440 e 390 px. Verificare al collaudo la modale anche risalendo fino al menu con il form fuori dal viewport. In rete devono comparire solo richieste di navigazione e asset locali senza valori compilati.

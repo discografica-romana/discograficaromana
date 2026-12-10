@@ -8,6 +8,8 @@
   } from './sections';
   import type { AnswerOptions, Answers, Path } from './types';
   import FieldGroup from './FieldGroup.svelte';
+  import VinylDisc from './VinylDisc.svelte';
+  import type { Field, Option } from './types';
   import Progress from './Progress.svelte';
   import SectionDisclosure from './SectionDisclosure.svelte';
 
@@ -223,7 +225,7 @@
         aria-labelledby={sectionId(step.id) + '-label'}>
         <fieldset class="contact-section-fields" disabled={locked}>
           {#each step.items as item (item.id)}
-            <FieldGroup {item} {answers} {errors}
+            <FieldGroup {item} {answers} {errors} {disc}
               onanswer={(id, value, options) => { if (!locked) answer(index, id, value, options); }}
               onleave={(id) => { if (!locked && validities[index].errors[id]) exposed[id] = true; }}>
               {#snippet feedback(id)}
@@ -288,3 +290,7 @@
 {/if}
 <Progress name={progressName}
   completed={validities.filter(({ valid }) => valid).length} total={path.steps.length} />
+
+{#snippet disc(field: Field, option: Option)}
+  <VinylDisc size={(option.diameter ?? 0) * .34} finish={field.id === 'finish' ? option.value : undefined} />
+{/snippet}

@@ -11,8 +11,7 @@
   import { music, productionAreas, project, residencies, vinyl } from '$lib/productions/catalog';
   import { homeStudios } from '$lib/productions/studios';
   import { otherProductionSpaces, spaceHref } from '$lib/spaces/production-spaces';
-  import { contactHref } from '$lib/contact/choices';
-  import { projectPath } from '$lib/contact/paths';
+  import { publicContactHref } from '$lib/contact/public/entry';
 
   const featuredProductions = [music, residencies, vinyl];
   const otherProductions = productionAreas.filter((production) => !featuredProductions.includes(production));
@@ -128,7 +127,7 @@
       <h2>Hai un progetto in mente?</h2>
       <p>Scegli il percorso di contatto più adatto alla tua idea.</p>
     </div>
-    <a class="dr-button dr-button-primary" href={contactHref(projectPath.id)}>{projectPath.access}</a>
+    <a class="dr-button dr-button-primary" href={publicContactHref('progetto-musicale')}>Raccontaci il tuo progetto</a>
   </div>
 </section>
 

@@ -3,15 +3,16 @@
   import FieldControl from './FieldControl.svelte';
   import ReferenceFields from './ReferenceFields.svelte';
   import { visibleFields, type Errors } from './form';
-  import type { AnswerHandler, Answers, FieldItem } from './types';
+  import type { AnswerHandler, Answers, Field, FieldItem, Option } from './types';
 
-  let { item, answers, errors, onanswer, onleave, feedback }: {
+  let { item, answers, errors, onanswer, onleave, feedback, disc }: {
     item: FieldItem;
     answers: Answers;
     errors: Errors;
     onanswer: AnswerHandler;
     onleave: (id: string) => void;
     feedback: Snippet<[string]>;
+    disc?: Snippet<[Field, Option]>;
   } = $props();
 </script>
 
@@ -20,7 +21,7 @@
     {#if field.type === 'urls'}
       <ReferenceFields id={field.id} {answers} {errors} {onanswer} {onleave} {feedback} />
     {:else}
-      <FieldControl {field} {answers} error={errors[field.id]} {onanswer} {onleave} {feedback} />
+      <FieldControl {field} {answers} error={errors[field.id]} {onanswer} {onleave} {feedback} {disc} />
     {/if}
   {/each}
 {/snippet}

@@ -153,8 +153,8 @@ for (const width of [1440, 390]) {
         await open(page, '/studios#vieni-a-conoscerci');
         await main.getByRole('link', { name: label, exact: true }).press('Enter');
         await page.waitForURL(new URL('/contact?richiesta=studi&esigenza=' + purpose, base).href);
-        const selected = main.locator('input[name="contact-field-studio-purpose"]:checked');
-        assert.equal(await selected.inputValue(), purpose);
+        if (purpose === 'use') assert.equal(await main.locator('#public-module-studio').isChecked(), true);
+        else await main.getByRole('heading', { name: 'Sopralluogo', exact: true }).first().waitFor();
       }
       assert.deepEqual(errors, []);
     } finally {

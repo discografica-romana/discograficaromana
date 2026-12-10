@@ -1,8 +1,6 @@
 import type { PageLoad } from './$types';
-import { getChoice } from '$lib/contact/choices';
-import { contactPrefill } from '$lib/contact/paths';
+import { resolvePublicEntry } from '$lib/contact/public/entry';
 
 export const load: PageLoad = ({ url }) => ({
-  kind: getChoice(url.searchParams.get('richiesta'))?.id,
-  prefill: contactPrefill(url.searchParams)
+  entry: resolvePublicEntry(url)
 });

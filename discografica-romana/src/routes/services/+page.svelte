@@ -1,6 +1,6 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
-  import { contactHref } from '$lib/contact/choices';
+  import { publicContactHref } from '$lib/contact/public/entry';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { productionAreas, productionSpaces, productionsIntro, project, projectPreview } from '$lib/productions/catalog';
   import ProductionPortfolio from '$lib/productions/ProductionPortfolio.svelte';
@@ -22,7 +22,7 @@
     <div class="dr-prose">
       <h2 id="production-project">Sviluppa il tuo progetto musicale.</h2>
       {#each projectPreview.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
-      {@render actions(project.href, contactHref(project.id))}
+      {@render actions(project.href, publicContactHref(project.id))}
     </div>
     <HomeMedia image={projectPreview.photo} ratio="16/9" />
   </section>
@@ -46,7 +46,7 @@
                 {#each preview.topics as topic (topic)}<li>{topic}</li>{/each}
               </ul>
               <p><strong>Realtà coinvolgibili</strong><br />{preview.network}</p>
-              {@render actions(href, contactHref(id))}
+              {@render actions(href, publicContactHref(id))}
             </div>
             <HomeMedia image={preview.photo} ratio="4/3" />
           </div>
@@ -81,7 +81,7 @@
     <h2>Non sai da dove iniziare?</h2>
     <div class="dr-prose">
       <p>Raccontaci la tua idea: possiamo aiutarti a individuare il percorso più adatto.</p>
-      <a class="dr-text-link" href={contactHref('orientamento')}>Iniziamo a parlarne</a>
+      <a class="dr-text-link" href={publicContactHref('orientamento')}>Iniziamo a parlarne</a>
     </div>
   </section>
 </div>

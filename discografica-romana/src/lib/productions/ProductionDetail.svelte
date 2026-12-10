@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ContactExperience from '$lib/contact/ContactExperience.svelte';
+  import PublicContact from '$lib/contact/public/PublicContact.svelte';
   import { focusContact } from '$lib/contact/focus';
   import PageIntro from '$lib/demo/PageIntro.svelte';
   import RelatedLinks from '$lib/demo/RelatedLinks.svelte';
@@ -10,7 +10,7 @@
   import { residencySpaces } from './studios';
 
   let { production }: { production: Production } = $props();
-  let experience: ContactExperience;
+  let experience: PublicContact;
   const related = $derived(production.related.map((id) => {
     const area = productionById[id];
     return { href: area.href, label: area.label };
@@ -89,7 +89,7 @@
   <ProductionPortfolio area={production.id} />
 
   <div class="dr-section dr-section-line">
-    <ContactExperience bind:this={experience} initial={production.id} embedded />
+    <PublicContact bind:this={experience} embedded />
   </div>
 
   <div class="dr-detail-links dr-section-line">

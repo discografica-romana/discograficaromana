@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { contactHref } from '$lib/contact/choices';
-  import { eventsPath } from '$lib/contact/events';
+  import { publicContactHref } from '$lib/contact/public/entry';
 </script>
 
 <section class="dr-section dr-section-line dr-callout">
@@ -8,5 +7,5 @@
     <h2>Vuoi proporre un evento?</h2>
     <p>Raccontaci l’idea e le competenze che stai cercando.</p>
   </div>
-  <a class="dr-button dr-button-outline" href={contactHref(eventsPath.id)}>Parliamone</a>
+  <a class="dr-button dr-button-outline" href={publicContactHref('evento')}>Parliamone</a>
 </section>

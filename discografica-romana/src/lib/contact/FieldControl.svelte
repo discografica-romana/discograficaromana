@@ -3,15 +3,18 @@
   import { applies, fieldLabel, unknownValue, visibleOptions } from './form';
   import { numericInput } from './numeric';
   import type { AnswerHandler, Answers, Field, Option } from './types';
-  import VinylDisc from './VinylDisc.svelte';
 
-  let { field, answers, error, onanswer, onleave, feedback }: {
+  let { field, answers, error, onanswer, onleave, feedback, disc, radioGroups, afterFirstGroup, markOptional = false }: {
     field: Field;
     answers: Answers;
     error?: string;
     onanswer: AnswerHandler;
     onleave: (id: string) => void;
-    feedback: Snippet<[string]>;
+    feedback?: Snippet<[string]>;
+    disc?: Snippet<[Field, Option]>;
+    radioGroups?: readonly { label: string; values: readonly string[] }[];
+    afterFirstGroup?: Snippet;
+    markOptional?: boolean;
   } = $props();
 
   let id = $derived('contact-field-' + field.id);
@@ -56,6 +59,7 @@
 {#snippet question()}
   {label}
   {#if required}<span class="contact-required"> (obbligatorio)</span>{/if}
+  {#if !required && markOptional}<span class="contact-help"> (facoltativo)</span>{/if}
 {/snippet}
 
 {#snippet help()}
@@ -80,9 +84,8 @@
         aria-describedby={[description, option.description ? id + '-option-' + index : ''].filter(Boolean).join(' ') || undefined}
         onchange={(event) => toggle(option.value, event.currentTarget.checked)} />
     {/if}
-    {#if option.diameter}
-      <span class="contact-option-art"><VinylDisc size={option.diameter * .34}
-        finish={field.id === 'finish' ? option.value : undefined} /></span>
+    {#if option.diameter && disc}
+      <span class="contact-option-art">{@render disc(field, option)}</span>
     {:else if option.swatch}
       <span class="contact-swatch" style:background={option.swatch} aria-hidden="true"></span>
     {:else if option.ratio}
@@ -104,7 +107,19 @@
     }}>
     <legend>{@render question()}</legend>
     {@render help()}
-    {#if field.categories}
+    {#if radioGroups}
+      {#each radioGroups as group, groupIndex (group.label)}
+        <div class="contact-phase-group" role="group" aria-label={group.label}>
+          <p>{group.label}</p>
+          <div class="contact-options">
+            {#each options.filter(({ value }) => group.values.includes(value)) as option, index (option.value)}
+              {@render optionControl(option, options.indexOf(option), groupIndex === 0 && index === 0 ? id : undefined)}
+            {/each}
+          </div>
+        </div>
+        {#if groupIndex === 0}{@render afterFirstGroup?.()}{/if}
+      {/each}
+    {:else if field.categories}
       {#each field.categories as category, index (category.id)}
         <details class="contact-category"
           bind:open={() => openCategories[category.id] ?? index === 0, (open) => { openCategories[category.id] = open; }}>
@@ -145,7 +160,7 @@
       </div>
     {/if}
     {@render validation()}
-    {@render feedback(field.id)}
+    {@render feedback?.(field.id)}
   </fieldset>
 {:else}
   <div class="contact-field">
@@ -182,6 +197,6 @@
       {/if}
     {/if}
     {@render validation()}
-    {@render feedback(field.id)}
+    {@render feedback?.(field.id)}
   </div>
 {/if}

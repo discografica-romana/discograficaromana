@@ -144,7 +144,7 @@ for (const width of [1440, 390]) {
 
       await main.getByRole('link', { name: 'Parliamone' }).press('Enter');
       await page.waitForURL(new URL('/contact?richiesta=evento', base).href);
-      await main.getByRole('heading', { name: 'Creiamo occasioni per incontrarci.' }).waitFor();
+      await main.getByRole('heading', { name: 'Eventi e progetti culturali', exact: true }).waitFor();
       assert.equal((await page.goto(base)).status(), 200);
       assert.deepEqual(await hrefs(main.locator('a[href^="/events/"]')), [recent, arrakis]);
       assert.deepEqual(errors, []);

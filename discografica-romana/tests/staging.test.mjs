@@ -83,7 +83,7 @@ test('Worker serves public routes with noindex and rejects private routes and wr
   assert.equal(contact.status, 200);
   assert.match(contact.headers.get('x-robots-tag') ?? '', /\bnoindex\b/);
   assert.equal(contact.headers.get('cache-control'), 'no-store');
-  assert.match(await contact.text(), /Raccontaci/);
+  assert.match(await contact.text(), /A che punto si trova il tuo progetto musicale/);
 
   const robots = await request('/robots.txt');
   assert.equal(robots.status, 200);
@@ -264,16 +264,11 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
       page.on('pageerror', (error) => errors.push(error.message));
       const button = (name) => page.getByRole('button', { name, exact: true });
       const field = (name) => page.locator('#contact-field-' + name);
-      const selector = page.getByRole('navigation', { name: 'Che cosa vuoi realizzare?' });
-      const completion = page.getByRole('heading', { name: 'Richiesta inviata.', exact: true });
+      const completion = page.getByRole('heading', { name: 'Compilazione completata.', exact: true });
       const marker = 'StagingTestMarker';
       try {
         await page.goto(new URL('/contact', base).href, { waitUntil: 'networkidle' });
         assert.equal(new URL(page.url()).pathname, '/contact');
-        const links = selector.getByRole('link');
-        assert.deepEqual(await links.evaluateAll((items) => items.map((item) =>
-          new URL(item.href).searchParams.get('richiesta')
-        )), choices);
         assert.equal(await page.locator('header a[href]').count(), 10);
         const logoImage = page.locator('header .dr-logo img');
         assert.equal(await logoImage.evaluate((img) => img.complete && img.naturalWidth > 0), true);
@@ -288,58 +283,30 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await page.keyboard.press('Enter');
         await page.locator('#main-content:focus').waitFor();
         for (const id of choices) {
-          const choice = page.locator('#contact-choice-' + id);
-          await choice.focus();
-          await page.keyboard.press('Enter');
-          await page.locator('#contact-path-title:focus').waitFor();
-          assert.equal(await selector.count(), 0, id);
-          assert.equal(new URL(page.url()).searchParams.get('richiesta'), id);
-          assert.equal(await page.evaluate(() => {
-            const title = document.querySelector('#contact-path-title').getBoundingClientRect();
-            const header = document.querySelector('.dr-header').getBoundingClientRect();
-            return title.top >= header.bottom && document.documentElement.scrollWidth <= innerWidth;
-          }), true, id);
-          await button('Torna alle esigenze').click();
-          await choice.and(page.locator(':focus')).waitFor();
-          const direct = await page.goto(new URL(`/contact?richiesta=${id}`, base).href);
+          const direct = await page.goto(new URL('/contact?richiesta=' + id, base).href);
           assert.equal(direct.status(), 200, id);
           await page.locator('#contact-path-title:focus').waitFor();
-          await button('Torna alle esigenze').click();
-          await choice.and(page.locator(':focus')).waitFor();
+          assert.equal(await page.locator('.contact-selector').count(), 0);
         }
 
         await page.goto(new URL(ask, base).href);
         await page.locator('#contact-path-title:focus').waitFor();
         const progress = page.locator('.contact-header progress');
-        const profile = page.locator('#contact-section-profile');
-        const review = page.locator('#contact-section-summary');
-        await page.locator('.contact-header').waitFor({ state: 'hidden' });
-        assert.equal(await progress.getAttribute('aria-valuetext'), '0 di 2 sezioni completate');
-        assert.equal(await button('Invia il tuo messaggio').count(), 0);
-        await profile.press('Enter');
-        assert.equal(await field('email').isVisible(), true);
-        assert.equal(await field('email').isDisabled(), true);
-        assert.equal(await page.locator('#contact-section-profile-body button[type="submit"]').count(), 0);
-        assert.equal(await page.locator('#contact-section-request').getAttribute('aria-expanded'), 'true');
-        await profile.press('Enter');
-        await page.getByRole('radio', { name: "Ho un'altra richiesta", exact: true }).check();
-        await field('idea').fill(marker);
-        await button('Torna alle esigenze').click();
-        await button('Continua la compilazione').click();
-        assert.equal(await field('idea').inputValue(), marker);
-        assert.equal(await progress.getAttribute('aria-valuetext'), '1 di 2 sezioni completate');
-        assert.equal(await profile.getAttribute('aria-expanded'), 'true');
-        assert.equal(await field('email').isEnabled(), true);
-        await profile.focus();
-        await profile.and(page.locator(':focus')).waitFor();
-        await field('name').fill(marker);
-        await field('email').fill('staging-marker@example.test');
-        assert.equal(await progress.getAttribute('aria-valuetext'), '2 di 2 sezioni completate');
-        assert.equal(await review.count(), 0);
-        await field('email').press('Enter');
-        assert.equal(await completion.count(), 0);
-        assert.equal(await field('idea').inputValue(), marker);
-        await button('Invia il tuo messaggio').press('Enter');
+        const skip = button('So già cosa vorrei approfondire');
+        await skip.focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#contact-section-possibilities:focus').waitFor();
+        assert.equal(await progress.getAttribute('aria-valuetext'), '2 di 3 sezioni completate');
+        await field('public-contact-name').fill(marker);
+        const home = page.locator('header .dr-logo');
+        await home.click();
+        await page.getByRole('dialog').waitFor();
+        await button('Continua a compilare').click();
+        await home.and(page.locator(':focus')).waitFor();
+        assert.equal(await field('public-contact-name').inputValue(), marker);
+        await field('public-contact-email').fill('staging-marker@example.test');
+        assert.equal(await progress.getAttribute('aria-valuetext'), '3 di 3 sezioni completate');
+        await button('Richiedi un primo confronto').press('Enter');
         await completion.and(page.locator(':focus')).waitFor();
         assert.equal(await progress.count(), 0);
         await page.waitForURL(new URL('/contact', base).href);
@@ -349,7 +316,8 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
 
         assert.equal(await completion.count(), 0);
         await page.goto(new URL(ask, base).href, { waitUntil: 'networkidle' });
-        assert.equal(await field('idea').inputValue(), '');
+        await button('So già cosa vorrei approfondire').click();
+        assert.equal(await field('public-contact-name').inputValue(), '');
         for (const request of requests) {
           assert.equal(new URL(request.url()).origin, base.origin);
           assert.equal(request.method(), 'GET');

@@ -11,6 +11,15 @@ const detailSources = {
   '/services/eventi-progetti-culturali': 'evento'
 } as const;
 
+export type PublicDetailSource = (typeof detailSources)[keyof typeof detailSources];
+type PublicContactSource = PublicDetailSource | 'studi' | 'collaborazione' | 'orientamento';
+
+export function publicContactHref(...[source, purpose]: [PublicContactSource] | ['studi', 'use' | 'visit']) {
+  const params = new URLSearchParams({ richiesta: source });
+  if (purpose) params.set('esigenza', purpose);
+  return '/contact?' + params;
+}
+
 export const publicStudioPreferences = musicStudios.map(({ id, title }) => ({ value: id, label: title }));
 export type PublicStudioPreference = MusicStudioId;
 type VideoInterest = (typeof publicVideoInterests)[number]['value'];

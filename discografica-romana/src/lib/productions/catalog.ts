@@ -1,11 +1,11 @@
-import type { ChoiceId } from '$lib/contact/choices';
+import type { PublicDetailSource } from '$lib/contact/public/entry';
 import { ctrlZ, host, mzk, replayFilmmaker, spaceCadets, vinylManufacturer } from '$lib/demo/places';
 import type { HomeImage } from '$lib/home/media';
 import { homeStudios } from './studios';
 
 type Editorial = { title: string; text: string; photo?: HomeImage; activities?: readonly { label: string; area: ProductionId }[] };
 
-export type ProductionId = Extract<ChoiceId, 'progetto-musicale' | 'produzione' | 'residenza' | 'vinile' | 'audiovisivo' | 'uscita' | 'evento'>;
+export type ProductionId = PublicDetailSource;
 
 export type Production = {
   id: ProductionId;
@@ -107,7 +107,7 @@ export const [project, music, residencies, vinyl, audiovisual, release, cultural
     id: "vinile", href: "/services/vinile",
     label: "Produzione vinile",
     intro: "Dal suono al supporto, ogni disco racconta una scelta artistica. Realizza il tuo vinile attraverso le competenze e le risorse della rete di Discografica Romana.",
-    action: "Configura il tuo vinile",
+    action: "Parliamo del tuo vinile",
     preview: {
       summary: "Dalla preparazione dell'audio alla realizzazione del disco.",
       description: "Audio, formato, tiratura, grafiche e confezione contribuiscono alla realizzazione del disco. Raccogliamo le tue esigenze per valutare insieme le possibilità produttive.",

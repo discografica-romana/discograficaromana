@@ -8,8 +8,7 @@
   import { residencySpaces } from '$lib/productions/studios';
   import { afgFounders, equipment, productionStudios, spacesPhotos } from '$lib/spaces/content';
   import { productionSpaceDetails, videoDesign } from '$lib/spaces/production-spaces';
-  import { contactHref } from '$lib/contact/choices';
-  import { studiosPath } from '$lib/contact/studios';
+  import { publicContactHref } from '$lib/contact/public/entry';
 </script>
 
 <PageIntro title="Spazi" intro="Luoghi, strumenti e infrastrutture in cui le idee musicali prendono forma."
@@ -175,8 +174,8 @@
   <section id="vieni-a-conoscerci" class="dr-section dr-section-line">
     <h2>Vieni a conoscerci</h2>
     <div class="dr-actions">
-      <a class="dr-button dr-button-primary" href={contactHref(studiosPath.id, 'use')}>Richiedi uno spazio</a>
-      <a class="dr-button dr-button-outline" href={contactHref(studiosPath.id, 'visit')}>Organizza una visita</a>
+      <a class="dr-button dr-button-primary" href={publicContactHref('studi', 'use')}>Richiedi uno spazio</a>
+      <a class="dr-button dr-button-outline" href={publicContactHref('studi', 'visit')}>Organizza una visita</a>
     </div>
   </section>
 </div>

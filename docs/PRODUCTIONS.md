@@ -19,7 +19,7 @@ Decisioni espresse dalla referente:
 - Presentazione delle realtà che possono occuparsi del lavoro, anche quando più studi offrono lo stesso intervento.
 - Integrazione successiva del configuratore di Marco come configurazione avanzata delle residenze.
 
-Applicare `AGENTS.md` e le sezioni pertinenti di `docs/FORMS.md`. Questa specifica autorizza la revisione delle pagine Produzioni e Residenze, degli accessi contestuali e del contesto incorporato dei form. La revisione editoriale 1.1 conserva il funzionamento dei brief e la preferenza facoltativa dello studio già implementata in F04 (§7).
+Applicare `AGENTS.md` e `docs/PUBLIC_FORMS.md` per l'esperienza pubblica. `docs/FORMS.md` conserva i brief storici. Questa specifica autorizza la revisione delle pagine Produzioni e Residenze, degli accessi contestuali e del contesto incorporato dei form. La revisione editoriale 1.1 conserva il funzionamento dei brief e la preferenza facoltativa dello studio già implementata in F04 (§7).
 
 Lavorare su `main`, dopo aver verificato branch e modifiche locali. Il branch `staging` e il Worker dei form pubblicato per il team restano il riferimento del collaudo corrente. Non eseguire commit, push, merge o deploy. Non modificare la landing pubblica, GitHub Pages, autenticazione, backoffice, Supabase, dipendenze o infrastruttura.
 
@@ -93,7 +93,7 @@ Sei accordion in una colonna, chiusi all'ingresso e apribili indipendentemente. 
 - **Un progetto, molte possibilità.** Le attività possono essere richieste singolarmente oppure combinate all'interno di un percorso produttivo più ampio. Partiamo dalle esigenze del progetto, individuando insieme le competenze e le risorse necessarie. CTA `Sviluppa il tuo progetto musicale` al dettaglio F01.
 - **Gli spazi e le persone** mantiene il testo già approvato. Link `Esplora gli studi` verso `/studios#studi-di-produzione` e `Chi fa parte di DR` verso la directory.
 - **Progetti realizzati** predispone due ingombri per la revisione interna.
-- **Non sai da dove iniziare?** conserva testo e CTA `Iniziamo a parlarne` verso Orientamento. I form completi si trovano nei dettagli e in Contatti.
+- **Non sai da dove iniziare?** conserva testo e CTA `Iniziamo a parlarne` verso Orientamento. Contatti e i dettagli usano il percorso pubblico condiviso.
 
 ## 4. Template condiviso dei dettagli
 
@@ -104,7 +104,7 @@ Ritorno a Produzioni, H1 dell'ambito, introduzione e CTA verso `#richiesta`, fot
 | Sviluppo del progetto musicale | Tre esempi illustrativi di combinazioni: idee da sviluppare con residenza, arrangiamento e produzione; disco registrato con mix, mastering, vinile e distribuzione; uscita in preparazione con identità visiva, video e presentazione live. Link alle attività pertinenti. | Raccontaci il tuo progetto |
 | Produzione musicale | Scrittura e arrangiamento, preproduzione, produzione e sound design, registrazione, editing, mix, mastering. Tre studi con pari rilevanza, schede e preferenza F04. | Raccontaci il tuo progetto |
 | Residenze artistiche | Apertura «Una residenza è un tempo dedicato alla musica.» Spazio per sviluppare idee, sperimentare, confrontarsi, registrare e preparare il live. Modalità «Lavorare in autonomia» e «Lavorare insieme». Studio 1 senza booth, Studio 2 con booth, entrambi con backline a scelta. Studio 3 con regia SSL, registrazione e risorse analogiche. Periodo, strumentazione, supporto tecnico e artistico, alloggio e sopralluogo si discutono in funzione del progetto. Link agli ambienti in Spazi, a Muziki Factory e a Produzione musicale. | Organizza la tua residenza |
-| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link al sito di AFG, alla Produzione musicale, alla Distribuzione e pubblicazione e alle sezioni di Spazi pertinenti ad AFG, agli studi audio e alla grafica. | Configura il tuo vinile |
+| Produzione vinile | Preparazione audio (master, durate e caratteristiche), definizione dell'edizione (formato, tiratura e colore), produzione fisica, grafica e confezione. Link al sito di AFG, alla Produzione musicale, alla Distribuzione e pubblicazione e alle sezioni di Spazi pertinenti ad AFG, agli studi audio e alla grafica. | Parliamo del tuo vinile |
 | Foto, video e live session | Fotografia e shooting, videoclip, live session, contenuti editoriali e podcast, grafica e identità visiva, web e digital design. Link agli spazi e alla directory. Portfolio predisposto per video e showreel. | Raccontaci la tua idea |
 | Distribuzione e pubblicazione | Materiali e metadati, distribuzione fisica e digitale, eventuali collaborazioni discografiche ed editoriali con MZK Lab, contenuti e presentazione. | Prepara la tua uscita |
 | Eventi e progetti culturali | Progettazione, programmazione artistica e attività teatrali, produzione tecnica, scenografia e allestimenti, documentazione e partecipazione. Link alle risorse in Spazi, ai professionisti e al calendario pubblico tramite `Scopri gli eventi`. | Progettiamo il tuo evento |
@@ -135,40 +135,13 @@ Lo Studio video, grafica e web è collegato a Foto, video e live session e richi
 
 ## 7. Form incorporati e preferenza dello studio
 
-### 7.1 Comportamento condiviso
+Contatti e i sette dettagli usano il contenitore di [PUBLIC_FORMS.md](PUBLIC_FORMS.md), con una sola istanza per pagina. L'indice conserva `Contattaci` e i parametri storici. Nei dettagli la CTA raggiunge `#richiesta`, senza salto automatico quando la pagina si apre senza frammento.
 
-- Riutilizzare motore, configurazioni, validazione, condizioni, preparazione dei dati e conclusione di `src/lib/contact/`. Un componente Svelte condiviso, senza iframe, copie di domande o form riscritti.
-- Sulla pagina indice, `Contattaci` continua ad aprire `/contact` con l'identificativo esistente del percorso. Preservare `richiesta`, `attivita`, `tipo` e gli eventuali altri identificativi validi: i codici F01–F10 sono riferimenti documentali.
-- Nelle pagine di dettaglio, il percorso è determinato dalla pagina. La prima sezione è inizialmente aperta e le successive sono consultabili secondo le regole di [FORMS.md](FORMS.md). Nessun selettore delle dieci esigenze. Le CTA superiori portano al form già montato, senza navigazione a Contatti e senza reset.
-- Nessun salto automatico al form al caricamento normale della pagina. Un accesso diretto con `#richiesta` può portare al titolo del form.
-- Usare un contenitore con ID `richiesta`. Mostrare in H2 il titolo e, sotto, la descrizione introduttiva del percorso in Contatti, leggendo entrambi dalla configurazione condivisa. Mostrare tutte le intestazioni. Superato il titolo del form, mostrare l’header contestuale con il nome del percorso e l’avanzamento. La CTA di completamento diretto compare in fondo al form quando tutte le sezioni sono valide.
-- Mantenerne il focus e lo scroll sotto l'header fisso con la soluzione già corretta nel progetto. Nessun ritorno allo scroll fluido globale per i controlli del wizard.
+Il dettaglio del progetto trasversale apre l'autovalutazione. Residenze, Vinile e Distribuzione aprono le possibilità con il rispettivo modulo attivo. Produzione musicale e Audiovisivo mettono in evidenza le macroaree pertinenti. Il dettaglio Eventi apre la richiesta sintetica. Scorrere la pagina o usare un'ancora interna conserva la bozza. Conferma di abbandono, focus, riepilogo in linea e completamento locale sono condivisi.
 
-### 7.2 Navigazione nel contesto incorporato
+Nelle tre schede di Produzione musicale, «Preferisco questo studio» conserva gli ID `quiet-chaos`, `enisslab` e `bimbo-records` e usa le etichette del catalogo. Il form mostra la preferenza, che si può modificare o rimuovere. Una nuova preferenza su una bozza modificata richiede conferma. La scelta non attiva lavorazioni né il modulo di utilizzo degli studi. Gli studi nominati e gli ambienti fisici numerati restano distinti.
 
-- `Torna alle esigenze` resta invariato in Contatti e non compare nel form incorporato. È una differenza del contenitore, non un nuovo percorso.
-- L'accesso alle sezioni, lo sblocco automatico, il completamento diretto e le conferme di abbandono seguono il comportamento comune. L’header contestuale segue la visibilità del form incorporato e scompare nelle sezioni editoriali esterne. Scorrere la pagina o aprire una sezione informativa conserva la bozza.
-- Navigare verso altre pagine, comprese Spazi, Artisti e gli altri approfondimenti, applica la protezione della bozza tramite la modale condivisa descritta in `FORMS.md` §2.2. La conferma resta visibile anche se il form è fuori dal viewport. Annullando si mantengono bozza, posizione di scorrimento e focus di origine.
-- Al completamento simulato, la sola area del form mostra la conclusione condivisa. Il resto della pagina rimane consultabile; non spostare l'utente su una route diversa automaticamente.
-- Conservare i testi finali approvati: `Richiesta inviata.`, ringraziamento e prossimi passi; `Torna alla home` va a `/`; `Invia un'altra richiesta` va a `/contact` senza preselezione. Entrambe le azioni azzerano la richiesta conclusa. Non creare una nuova semantica del secondo pulsante per il contesto incorporato.
-- Nessun invio, persistenza, upload, email o analytics. Nessuna notice dimostrativa nell'interfaccia. Restano valide le condizioni dello staging privato stabilite in `AGENTS.md`.
-
-### 7.3 Unica estensione del brief: preferenza facoltativa in F04
-
-Questa sezione introduce un'aggiunta circoscritta a F04 per rendere utilizzabile il confronto tra studi. Applicarla anche all'accesso da Contatti, così le due presentazioni usano lo stesso form.
-
-- Posizione: prima sezione di F04, dopo il profilo comune.
-- Domanda: **Hai una preferenza sullo studio?**
-- Tipo: scelta singola, facoltativa, senza preselezione all'ingresso generico.
-- Opzioni: **Quiet Chaos**; **Enisslab**; **Bimbo Records**; **Vorrei valutare insieme le alternative**.
-- Aiuto: **La preferenza ci aiuta a orientare il confronto. Lo studio e le modalità di lavoro saranno concordati insieme.**
-- Riepilogo: mostrare **Preferenza sullo studio** solo se compilata, con modifica della prima sezione.
-- `Preferisco questo studio` nella scheda valorizza soltanto questa risposta e porta al form, conservando lo stato di apertura delle sezioni, gli altri valori e gli errori pertinenti. La validità si aggiorna automaticamente.
-- Per rendere comprensibile la preselezione, sopra le sezioni mostrare **Preferenza sullo studio: [nome]** quando è impostata, con `Modifica` che apre la prima sezione mantenendo la bozza. In assenza di scelta, omettere la riga.
-- Cambiare preferenza non modifica attività, budget, domande, studio numerato o form. Non avvia assegnazioni, richieste esterne o prezzi automatici.
-- Se il codice contiene già un campo equivalente, riutilizzarlo e adeguarne il testo; non aggiungerne un duplicato.
-
-Questa estensione supera soltanto l'assenza del campo nella versione 1.0 di F04. Non modifica gli altri nove brief e non impone la scelta di un fornitore.
+I dieci brief operativi sono conservati secondo [FORMS.md](FORMS.md). Il presente paragrafo descrive lo stato della Fase 03 nel codice. Per il deploy consultare [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 8. Ingombri per la revisione interna e portfolio futuri
 

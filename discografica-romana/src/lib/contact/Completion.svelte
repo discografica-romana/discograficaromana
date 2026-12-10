@@ -2,7 +2,10 @@
   import { Check } from 'lucide-svelte';
   import { onMount } from 'svelte';
 
-  let { onnewrequest }: { onnewrequest?: () => void } = $props();
+  let { onnewrequest, simulatedConfirmation = true }: {
+    onnewrequest?: () => void;
+    simulatedConfirmation?: boolean;
+  } = $props();
   const titleId = $props.id();
   let title = $state<HTMLHeadingElement>();
 
@@ -14,15 +17,19 @@
 
 <section class="completion" aria-labelledby={titleId}>
   <span class="completion-icon" aria-hidden="true"><Check size={32} /></span>
-  <h2 id={titleId} bind:this={title} tabindex="-1">Richiesta inviata.</h2>
-  <p>Grazie per averci contattato.</p>
-  <p class="completion-detail">Il nostro team valuterà la tua richiesta e ti ricontatterà per definire insieme i prossimi passi.</p>
+  <h2 id={titleId} bind:this={title} tabindex="-1">{simulatedConfirmation ? 'Richiesta inviata.' : 'Compilazione completata.'}</h2>
+  {#if simulatedConfirmation}
+    <p>Grazie per averci contattato.</p>
+    <p class="completion-detail">Il nostro team valuterà la tua richiesta e ti ricontatterà per definire insieme i prossimi passi.</p>
+  {:else}
+    <p>La richiesta non è stata inviata.</p>
+  {/if}
   <div class="completion-actions">
     <a class="dr-button dr-button-primary" href="/" data-sveltekit-replacestate>Torna alla home</a>
     {#if onnewrequest}
-      <button class="dr-text-link completion-link" type="button" onclick={onnewrequest}>Invia un'altra richiesta</button>
+      <button class="dr-text-link completion-link" type="button" onclick={onnewrequest}>{simulatedConfirmation ? "Invia un'altra richiesta" : 'Compila una nuova richiesta'}</button>
     {:else}
-      <a class="dr-text-link completion-link" href="/contact" data-sveltekit-replacestate>Invia un'altra richiesta</a>
+      <a class="dr-text-link completion-link" href="/contact" data-sveltekit-replacestate>{simulatedConfirmation ? "Invia un'altra richiesta" : 'Compila una nuova richiesta'}</a>
     {/if}
   </div>
 </section>

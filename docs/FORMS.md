@@ -1,5 +1,7 @@
 # FORMS.md — Discografica Romana
 
+Questo documento conserva le specifiche e i comportamenti storici dei dieci brief operativi. L'esperienza pubblica del codice corrente è descritta in [PUBLIC_FORMS.md](PUBLIC_FORMS.md). I riferimenti a route, CTA, selettore e staging nelle schede seguenti descrivono il collaudo storico dei brief. Lo stato di deploy è indicato separatamente in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 **Versione:** 1.0 — specifiche consolidate per lo staging, 2 dicembre 2026.
 
 **Stato:** progettazione preliminare dei dieci percorsi da implementare e testare con il team. Non costituisce approvazione definitiva delle offerte commerciali. Il team potrà modificare domande, obbligatorietà, sequenze e servizi dopo i test.

@@ -1,5 +1,7 @@
 # PUBLIC_FORMS.md — Discografica Romana
 
+La Fase 03 integra il percorso modulare in Contatti e nei sette dettagli del codice sorgente. I dieci brief storici rimangono in [FORMS.md](FORMS.md) e nella suite operativa isolata. La conferma locale dichiara che la richiesta non è stata inviata. La migrazione nel codice non implica un aggiornamento degli ambienti distribuiti.
+
 **Versione:** 0.1 — proposta operativa per revisione e successiva implementazione.  
 **Riferimenti:** feedback T001–T005 e R001; `docs/FORMS.md` (brief esistenti); audit della revisione `a16c59f` (547 coppie percorso–campo, 7 form incorporati).  
 **Stato:** bozza progettuale. Le formulazioni, la tassonomia, i mapping e le scelte tecniche qui proposte diventano operative solo per il perimetro del prompt esplicitamente autorizzato. Non costituiscono approvazione commerciale dei servizi né autorizzazione al deploy.
