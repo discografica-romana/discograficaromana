@@ -4,7 +4,7 @@
   import SectionHeading from '$lib/demo/SectionHeading.svelte';
   import ProfileFacts from '$lib/demo/ProfileFacts.svelte';
   import { artistProfiles } from '$lib/demo/profiles';
-  import { host, productionNetwork } from '$lib/demo/places';
+  import { host, productionNetwork, scenography } from '$lib/demo/places';
   import EditorialPreviews from '$lib/home/EditorialPreviews.svelte';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { productionPhotos, studioPhotos } from '$lib/home/media';
@@ -74,7 +74,7 @@
       {/each}
     </div>
     <h3>Altri spazi produttivi</h3>
-    <div class="dr-grid dr-grid-two">
+    <div class="dr-grid dr-grid-three">
       {#each otherProductionSpaces as space (space.id)}
         <article class="dr-panel">
           <HomeMedia image={space.homePhoto} ratio="16/9" />
@@ -100,6 +100,7 @@
           <p>{member.summary}</p>
         </li>
       {/each}
+      <li><h3>{scenography.title}</h3><p>{scenography.summary}</p></li>
     </ul>
   </div>
 </section>

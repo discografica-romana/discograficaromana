@@ -339,7 +339,9 @@ I tre ambienti sono spazi fisici con denominazioni descrittive provvisorie. Gli 
 |---|---|---|
 | `studio-video-grafica-web` | Studio video, grafica e web | **Foto e video** (fotografia e shooting, concept e regia, riprese, montaggio e post-produzione). **Grafica e identità visiva** (visual design, progettazione grafica, identità visiva, comunicazione visiva). **Web e digital design** (UI design, UX design, progettazione di siti web e di interfacce per applicazioni, accessibilità digitale). |
 | `area-tecnica-multifunzione` | Area tecnica multifunzione | Teatro, eventi, performance, shooting fotografici, produzioni video, live session e podcast. |
-| `laboratorio-falegnameria-scenografia` | Laboratorio di falegnameria e scenografia | Realizzazione di elementi scenici e allestimenti. |
+| `laboratorio-falegnameria-scenografia` | Laboratorio di falegnameria e scenografia | Risorsa interna per elementi scenici e allestimenti. Il laboratorio fisico non è pubblicizzabile fino all’ottenimento delle autorizzazioni necessarie. Prima di reintegrarlo nelle pagine pubbliche serve la conferma esplicita dell’utente. |
+
+Falegnameria e scenografia (`scenography`) è una competenza produttiva pubblicizzabile per la realizzazione di elementi scenici e allestimenti. I referenti sono Cristian Buccioli (Bimbo) e Luca Giordano.
 
 Restano da definire fotografie e crediti, dotazioni tecniche e modalità di utilizzo. Da confermare per l'Area tecnica multifunzione anche capienza, configurazioni, condizioni di accesso e disponibilità. Per il laboratorio restano da censire eventuali attrezzature, materiali e lavorazioni specialistiche.
 
@@ -364,7 +366,8 @@ Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico,
 | `o-replay-filmmaker` | `contribuisce_a` | `studio-video-grafica-web` | Fotografia e filmmaking | confermato | U |
 | `p-jacopo-mancini` | `collabora_con` | `p-micol-salomone` | Produzione audiovisiva e comunicazione visiva nello Studio video, grafica e web. Micol opera in autonomia professionale. | confermato | U |
 | `p-nicholas-rutigliano` | `competenze_pertinenti_a` | `studio-video-grafica-web` | Videomaking e suono nel collettivo | confermato | U |
-| `p-luca-giordano` | `competenze_pertinenti_a` | `laboratorio-falegnameria-scenografia` | Scenografia e macchinistica teatrale | confermato | U |
+| `p-cristian-buccioli` | `referente_per` | `scenography` | Falegnameria e scenografia | confermato | U |
+| `p-luca-giordano` | `referente_per` | `scenography` | Falegnameria e scenografia | confermato | U |
 | `p-giuseppe-tillieci` | `fondatore_di` | `o-enisslab` | Fondatore | confermato | U |
 | `p-giuseppe-tillieci` | `direzione_di` | `o-enisslab` | Sala di produzione e post-produzione diretta da Giuseppe Tillieci | confermato | V |
 | `p-giuseppe-tillieci` | `coinvolgimento_in` | `o-afg` | Ruolo preciso non indicato | confermato | U |

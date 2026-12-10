@@ -1,4 +1,4 @@
-import { ctrlZ, mzk, vinylManufacturer } from './places';
+import { ctrlZ, mzk, scenography, vinylManufacturer } from './places';
 import { bimboRecords, quietChaos } from '$lib/productions/studios';
 import type { CollectiveProfile } from './profiles';
 
@@ -61,6 +61,9 @@ const members: readonly Omit<CollectiveProfile, 'kind' | 'legalName'>[] = [
 
 export const collectiveMembers: readonly CollectiveProfile[] = members.map((member) => ({
   ...member,
+  activities: scenography.people.includes(member.slug)
+    ? [...(member.activities ?? []), 'Referente per falegnameria e scenografia']
+    : member.activities,
   kind: 'person',
   legalName: member.title
 }));

@@ -8,8 +8,7 @@ const screenshotDir = process.env.SPACES_SCREENSHOTS;
 const menuLabels = ['La discografica', 'Artisti', 'Residenze', 'Produzioni', 'Spazi', 'Magazine', 'Eventi'];
 const video = ['studio-video-grafica-web', 'Studio video, grafica e web', 2];
 const technical = ['area-tecnica-multifunzione', 'Area tecnica multifunzione', 3];
-const workshop = ['laboratorio-falegnameria-scenografia', 'Laboratorio di falegnameria e scenografia', 2];
-const newSpaces = [video, technical, workshop];
+const newSpaces = [video, technical];
 const homeSpaces = [...newSpaces, ['afg', 'AFG Record Manufacturing']];
 const audiovisual = '/services/foto-video-live-session';
 const culturalEvents = '/services/eventi-progetti-culturali';
@@ -23,8 +22,7 @@ const contextualLinks = [
   ...homeSpaces.map(([id, name]) => ['/', name, id]),
   [audiovisual, video[1], video[0]],
   [audiovisual, technical[1], technical[0]],
-  [culturalEvents, technical[1], technical[0]],
-  [culturalEvents, workshop[1], workshop[0]]
+  [culturalEvents, technical[1], technical[0]]
 ];
 
 let browser;
@@ -55,10 +53,11 @@ for (const width of [1440, 390]) {
       });
       assert.deepEqual(await home.getByRole('heading', { level: 4 }).allTextContents(),
         ['Enisslab', 'Bimbo Records', 'Quiet Chaos', ...homeSpaces.map(([, title]) => title)]);
-      assert.deepEqual(await home.locator('.dr-grid-two .placeholder').evaluateAll((nodes) =>
-        nodes.map((node) => getComputedStyle(node).aspectRatio)), Array(4).fill('16 / 9'));
-      assert.equal(await home.locator('.dr-grid-two').evaluate((node) =>
-        getComputedStyle(node).gridTemplateColumns.split(' ').length), width === 1440 ? 2 : 1);
+      const additionalSpaces = home.locator('.dr-grid-three').last();
+      assert.deepEqual(await additionalSpaces.locator('.placeholder').evaluateAll((nodes) =>
+        nodes.map((node) => getComputedStyle(node).aspectRatio)), Array(3).fill('16 / 9'));
+      assert.equal(await additionalSpaces.evaluate((node) =>
+        getComputedStyle(node).gridTemplateColumns.split(' ').length), width === 1440 ? 3 : 1);
       await screenshot(page, 'home', width);
       const menu = page.getByRole('navigation', { name: 'Navigazione principale' });
       if (width === 390) await page.getByRole('button', { name: 'Menu' }).press('Enter');
@@ -81,8 +80,9 @@ for (const width of [1440, 390]) {
       ]);
       assert.deepEqual(await main.locator('.placeholder').evaluateAll((nodes) =>
         nodes.map((node) => getComputedStyle(node).aspectRatio)),
-      ['21 / 9', ...Array(12).fill('4 / 3'), '16 / 9', ...Array(12).fill('4 / 3')]);
+      ['21 / 9', ...Array(10).fill('4 / 3'), '16 / 9', ...Array(11).fill('4 / 3')]);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.doesNotMatch(await main.innerText(), /laboratorio di falegnameria|lavorazione scenografica/i);
       await screenshot(page, 'spazi', width);
       for (const [id, , photos] of newSpaces) {
         assert.deepEqual(await main.locator('#' + id + ' .placeholder').evaluateAll((nodes) =>
@@ -110,7 +110,6 @@ for (const width of [1440, 390]) {
           '/about#claudio-giordano', '/about#michael-tonanzi', '/services/produzione-musicale']],
         ['#' + video[0], ['/about#jacopo-mancini', '/about#micol-salomone', '/about#nicholas-rutigliano', audiovisual]],
         ['#' + technical[0], [audiovisual, culturalEvents]],
-        ['#' + workshop[0], ['/about#luca-giordano', culturalEvents, audiovisual]],
         ['#afg', ['/about#andrea-ferrari', '/services/vinile', 'https://afgmediacompany.com/it/']],
         ['#ambienti-di-lavoro', ['/residencies']],
         ['#oltre-la-factory', ['/about#rete']],
@@ -141,6 +140,12 @@ for (const width of [1440, 390]) {
       ]) {
         await open(page, path);
         for (const heading of headings) await main.getByRole('heading', { name: heading, exact: true }).waitFor();
+        if ([audiovisual, culturalEvents, '/services/project-development'].includes(path)) {
+          const contacts = main.getByRole('list', { name: 'Referenti per falegnameria e scenografia' });
+          assert.deepEqual(await contacts.getByRole('link').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
+            ['/about#cristian-buccioli', '/about#luca-giordano']);
+        }
+        assert.equal(await main.locator('a[href*="laboratorio-falegnameria-scenografia"]').count(), 0);
         if (path === release) {
           assert.deepEqual(await main.getByRole('list', { name: 'Artisti affiliati a MZK Lab' }).getByRole('link').allTextContents(),
             ['Marco Russo', 'Nùma e i Numeri a Caso', 'Quattordici']);

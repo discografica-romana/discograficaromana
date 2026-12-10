@@ -41,17 +41,7 @@ export const technicalArea: ProductionSpace = {
   photos: [undefined, undefined, undefined]
 };
 
-export const sceneryWorkshop: ProductionSpace = {
-  id: 'laboratorio-falegnameria-scenografia',
-  title: 'Laboratorio di falegnameria e scenografia',
-  summary: 'Un laboratorio per realizzare elementi scenici e allestimenti.',
-  description: 'Uno spazio di lavoro dedicato alla realizzazione di elementi scenici e allestimenti, che mette in relazione progettazione, materiali e produzione culturale.',
-  people: ['luca-giordano'],
-  productions: ['evento', 'audiovisivo'],
-  photos: [undefined, undefined]
-};
-
-export const productionSpaceDetails = [videoDesign, technicalArea, sceneryWorkshop];
+export const productionSpaceDetails = [videoDesign, technicalArea];
 
 export const otherProductionSpaces: readonly Pick<ProductionSpace, 'id' | 'title' | 'summary' | 'homePhoto'>[] = [
   ...productionSpaceDetails,

@@ -28,6 +28,13 @@ export const spaceCadets = { id: 'space-cadets', title: 'Space Cadets', summary:
 export const replayFilmmaker = { id: 'replay-filmmaker', title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' } as const;
 export const ctrlZ = { id: 'ctrl-z', title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' } as const;
 
+export const scenography = {
+  id: 'scenography',
+  title: 'Falegnameria e scenografia',
+  summary: 'Realizzazione di elementi scenici e allestimenti per produzioni artistiche, audiovisive e culturali.',
+  people: ['cristian-buccioli', 'luca-giordano']
+};
+
 export const productionNetwork: readonly NetworkEntry[] = [
   mzk,
   { ...vinylManufacturer, summary: 'Produzione del vinile.' },

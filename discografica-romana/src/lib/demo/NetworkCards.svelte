@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { collectiveNetwork } from './places';
+  import { collectiveNetwork, scenography } from './places';
 </script>
 
 <ul class="dr-resource-list dr-grid dr-grid-three">
@@ -10,6 +10,7 @@
       <p>{member.summary}</p>
     </li>
   {/each}
+  <li><h3>{scenography.title}</h3><p>{scenography.summary}</p></li>
 </ul>
 
 <style>

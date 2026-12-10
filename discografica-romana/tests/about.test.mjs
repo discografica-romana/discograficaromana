@@ -67,10 +67,13 @@ for (const width of [1440, 390]) {
 
       await open(page, '/about#rete');
       const network = page.locator('#rete');
-      assert.equal(await network.locator('.dr-resource-list').getByRole('listitem').count(), 11);
+      assert.equal(await network.locator('.dr-resource-list').getByRole('listitem').count(), 12);
       await network.getByRole('heading', { name: 'MZK Lab', exact: true }).waitFor();
       await network.getByText('Etichetta discografica, produzione discografica ed editoria musicale.').waitFor();
       await page.locator('#marco-gargani').getByText('Fondatore · MZK Lab').waitFor();
+      for (const slug of ['cristian-buccioli', 'luca-giordano']) {
+        await page.locator('#' + slug).getByText('Referente per falegnameria e scenografia', { exact: true }).waitFor();
+      }
       const micol = page.locator('#micol-salomone');
       assert.match(await micol.innerText(), /UI\/UX design per siti web e applicazioni.*accessibilità digitale.*grafica/s);
       assert.doesNotMatch(await micol.innerText(), /Replay|ditta individuale/i);
@@ -79,7 +82,7 @@ for (const width of [1440, 390]) {
       assert.deepEqual(await network.locator('a[href^="/studios#"]').evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute('href'))), [
         '/studios#studio-video-grafica-web', '/studios#area-tecnica-multifunzione',
-        '/studios#laboratorio-falegnameria-scenografia', '/studios#muziki-factory'
+        '/studios#muziki-factory'
       ]);
       assert.doesNotMatch(await network.innerText(), /Leave Music|Spazio Disponibile/);
       const anchorTop = (await network.boundingBox()).y;

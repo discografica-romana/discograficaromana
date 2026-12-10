@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ctrlZ, host, mzk, replayFilmmaker, spaceCadets, vinylManufacturer } from '$lib/demo/places';
+  import { ctrlZ, host, mzk, replayFilmmaker, scenography, spaceCadets, vinylManufacturer } from '$lib/demo/places';
   import { artistProfiles, collectiveProfiles, organizationText, profileTitle, roleNames, type CollectiveProfile } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
-  import { sceneryWorkshop, spaceHref, technicalArea, videoDesign } from '$lib/spaces/production-spaces';
+  import { spaceHref, technicalArea, videoDesign } from '$lib/spaces/production-spaces';
   import type { ProductionId } from './catalog';
   import { musicStudios, type MusicStudioId } from './studios';
 
@@ -15,7 +15,8 @@
   };
   const labelArtists = artistProfiles.filter((artist) => artist.affiliations?.some(({ label }) => label === mzk.id));
   const audiovisualPeople = collectiveProfiles.filter(({ slug }) => videoDesign.people.includes(slug));
-  const eventPeople = collectiveProfiles.filter(({ slug }) => ['michael-tonanzi', 'luca-giordano'].includes(slug));
+  const eventPeople = collectiveProfiles.filter(({ slug }) => slug === 'michael-tonanzi');
+  const scenographyPeople = collectiveProfiles.filter(({ slug }) => scenography.people.includes(slug));
   const vinylPeople = collectiveProfiles.filter(({ slug }) => ['andrea-ferrari', 'micol-salomone'].includes(slug));
 </script>
 
@@ -90,7 +91,7 @@
             </li>
           {/each}
         </ul>
-        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere shooting, live session e podcast. Per eventuali elementi scenici, il riferimento è il <a class="dr-text-link" href={spaceHref(sceneryWorkshop)}>{sceneryWorkshop.title}</a>.</p>
+        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere shooting, live session e podcast.</p>
       {:else if area === 'uscita'}
         <h3><a class="dr-text-link" href="/about#rete">{mzk.title}</a></h3>
         <p>{mzk.summary} Fondata da <a class="dr-text-link" href="/about#marco-gargani">Marco Gargani</a>, opera all'interno di Discografica Romana con la propria identità e i propri progetti artistici. Le collaborazioni si valutano caso per caso. È possibile lavorare con il collettivo anche senza un accordo con {mzk.title}.</p>
@@ -104,7 +105,7 @@
       {:else if area === 'evento'}
         <h3><a class="dr-text-link" href="/about#rete">{ctrlZ.title}</a></h3>
         <p>{ctrlZ.summary} La rete può coinvolgere competenze tecniche e audiovisive per la produzione e la documentazione dell'evento.</p>
-        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere attività teatrali, eventi e performance. Il <a class="dr-text-link" href={spaceHref(sceneryWorkshop)}>{sceneryWorkshop.title}</a> è una risorsa per elementi scenici e allestimenti.</p>
+        <p>L'<a class="dr-text-link" href={spaceHref(technicalArea)}>{technicalArea.title}</a> può accogliere attività teatrali, eventi e performance.</p>
         <ul class="dr-bullets">
           {#each eventPeople as person (person.slug)}
             {@const affiliation = person.organizations?.find(({ organization }) => organization.id === ctrlZ.id)}
@@ -119,6 +120,15 @@
         <p>Il team di Discografica Romana individua con te le competenze da coinvolgere in base al progetto. Il percorso parte dalle tue esigenze artistiche e tiene conto delle collaborazioni che hai già avviato.</p>
         <p>Le produzioni sono aperte anche a chi lavora fuori dal collettivo. Puoi richiederle indipendentemente da una residenza o da un accordo con {mzk.title}.</p>
         <a class="dr-text-link" href="/about#chi-fa-parte-di-dr">Chi fa parte di DR</a>
+      {/if}
+      {#if area === 'audiovisivo' || area === 'evento' || area === 'progetto-musicale'}
+        <h3>{scenography.title}</h3>
+        <p>{scenography.summary}</p>
+        <ul class="dr-bullets" aria-label="Referenti per falegnameria e scenografia">
+          {#each scenographyPeople as person (person.slug)}
+            <li>{@render personLinks(person)}{#if person.roles.length} — {person.roles.map((role) => roleNames[role]).join(', ')}{/if}</li>
+          {/each}
+        </ul>
       {/if}
     </div>
   {/if}
