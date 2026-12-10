@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { tick, untrack } from 'svelte';
-  import { getChoice, type ChoiceId } from './choices';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { focusContact as focus } from './focus';
   import { activeAnswers, isAnswered, prepareRequest, visibleFields, type PreparedRequest } from './form';
-  import { musicStudioPreference, musicStudioPreferenceOptions } from './music-production';
-  import { suggestedPath } from './paths';
   import {
     dependentErrors, inactiveResponses, newRequirements, removedChoice, sameAnswer, sectionSummary,
     sectionValidity, stillInactive, type InactiveResponse
@@ -13,14 +10,18 @@
   import FieldGroup from './FieldGroup.svelte';
   import Progress from './Progress.svelte';
   import SectionDisclosure from './SectionDisclosure.svelte';
-  import VinylSummary from './VinylSummary.svelte';
 
-  let { path, answers, embedded, onanswer, onchoose, oncomplete }: {
+  type Suggestion = { id: string; title: string; description: string };
+  let { path, answers, embedded, progressName, studioPreference, suggest, sectionExtra, onanswer, onchoose, oncomplete }: {
     path: Path;
     answers: Answers;
     embedded?: boolean;
     onanswer: (id: string, value: string | readonly string[], edited: boolean) => void;
-    onchoose: (id: ChoiceId) => void;
+    progressName: string;
+    studioPreference?: { field: string; step: number; options: readonly { value: string; label: string }[] };
+    suggest?: (answers: Answers) => Suggestion | undefined;
+    sectionExtra?: Snippet<[stepId: string, locked: boolean, hasFields: boolean]>;
+    onchoose: (id: string) => void;
     oncomplete: (request: PreparedRequest) => void;
   } = $props();
 
@@ -35,7 +36,7 @@
   let badInputs = $state.raw<ReadonlySet<string>>(new Set());
   let finalButton = $state<HTMLButtonElement>();
   let completing = false;
-  let dismissedSuggestion = $state<ChoiceId>();
+  let dismissedSuggestion = $state<string>();
 
   let active = $derived(activeAnswers(path, answers));
   let validities = $derived(path.steps.map((step) => sectionValidity(step, answers, badInputs)));
@@ -43,12 +44,10 @@
   let ready = $derived(firstPending === -1);
   let action = $derived(typeof path.summary.action === 'function' ? path.summary.action(answers) : path.summary.action);
   let note = $derived(typeof path.summary.note === 'function' ? path.summary.note(answers) : path.summary.note);
-  let suggestedId = $derived(path.id === 'orientamento' ? suggestedPath(answers) : undefined);
-  let suggestion = $derived(suggestedId && dismissedSuggestion !== suggestedId ? getChoice(suggestedId) : undefined);
+  let suggested = $derived(suggest?.(answers));
+  let suggestion = $derived(suggested?.id !== dismissedSuggestion ? suggested : undefined);
 
-  let studio = $derived(path.id === 'produzione'
-    ? musicStudioPreferenceOptions.find(({ value }) => value === answers[musicStudioPreference])
-    : undefined);
+  let studio = $derived(studioPreference?.options.find(({ value }) => value === answers[studioPreference?.field ?? '']));
 
   const sectionId = (id: string) => 'contact-section-' + id;
 
@@ -65,7 +64,7 @@
   }
 
   export function preferStudio(value: string) {
-    answer(0, musicStudioPreference, value);
+    if (studioPreference) answer(studioPreference.step, studioPreference.field, value);
   }
 
   function answer(index: number, id: string, value: string | readonly string[],
@@ -141,7 +140,7 @@
       }
     }
     badInputs = nextBadInputs;
-    if (path.id === 'orientamento' && suggestedPath(before) !== suggestedPath(after)) dismissedSuggestion = undefined;
+    if (suggest?.(before)?.id !== suggest?.(after)?.id) dismissedSuggestion = undefined;
     onanswer(id, value, changed);
     if (focused === finalButton && pending >= 0) {
       reach(pending);
@@ -184,11 +183,11 @@
 <h2 id="contact-path-title" tabindex="-1">{path.title}</h2>
 <p class="contact-intro">{path.intro}</p>
 
-{#if studio}
+{#if studio && studioPreference}
   <div class="contact-studio-preference">
     <p>Preferenza sullo studio: <strong>{studio.label}</strong></p>
     <button class="dr-text-link contact-link" type="button" aria-label="Modifica preferenza sullo studio"
-      onclick={() => reach(0, musicStudioPreference)}>Modifica</button>
+      onclick={() => studioPreference && reach(studioPreference.step, studioPreference.field)}>Modifica</button>
   </div>
 {/if}
 
@@ -258,7 +257,7 @@
               {/snippet}
             </FieldGroup>
           {/each}
-          {#if (!locked || fields.length) && path.id === 'vinile' && step.id === 'disc'}<VinylSummary {answers} />{/if}
+          {@render sectionExtra?.(step.id, locked, fields.length > 0)}
           {#if index === 0 && suggestion}
             <aside class="contact-suggestion" aria-labelledby="contact-suggestion-title">
               <h4 id="contact-suggestion-title">Potrebbe interessarti</h4>
@@ -267,7 +266,7 @@
               <div class="dr-actions">
                 <button type="button" class="dr-button dr-button-outline" onclick={() => onchoose(suggestion.id)}>Esplora questo percorso</button>
                 <button type="button" class="dr-text-link contact-link" onclick={() => {
-                  dismissedSuggestion = suggestedId;
+                  dismissedSuggestion = suggestion.id;
                   void focus(sectionId(step.id), 'nearest');
                 }}>Continua con la tua richiesta</button>
               </div>
@@ -287,5 +286,5 @@
     </div>
   </div>
 {/if}
-<Progress name={getChoice(path.id)?.title ?? path.title}
+<Progress name={progressName}
   completed={validities.filter(({ valid }) => valid).length} total={path.steps.length} />

@@ -4,10 +4,12 @@
   import { choices, contactHref, getChoice, type ChoiceId } from './choices';
   import { transferAnswers, type PreparedRequest } from './form';
   import { focusContact as focus } from './focus';
-  import { contactPrefill, getPath } from './paths';
+  import { contactPrefill, getPath, suggestedPath } from './paths';
+  import { musicStudioPreference, musicStudioPreferenceOptions } from './music-production';
   import type { MusicStudioId } from '$lib/productions/studios';
   import Completion from './Completion.svelte';
   import ExitDialog from './ExitDialog.svelte';
+  import VinylSummary from './VinylSummary.svelte';
   import Wizard from './Wizard.svelte';
   import type { Answers } from './types';
   import './contact.css';
@@ -26,6 +28,11 @@
   let completionUrl: string | undefined;
   let path = $derived(getPath(selected));
   let wizard: Wizard | undefined = $state();
+  const studioPreference = { field: musicStudioPreference, step: 0, options: musicStudioPreferenceOptions };
+
+  function orientationSuggestion(values: Answers) {
+    return getChoice(suggestedPath(values) ?? null);
+  }
 
   type ExitCopy = { title: string; message: string; action: string; continueLabel: string };
   type Exit = ExitCopy & { run: () => void };
@@ -120,8 +127,10 @@
     void focus('contact-selector-title');
   }
 
-  function explore(id: ChoiceId) {
-    const url = new URL(contactHref(id), location.href);
+  function explore(id: string) {
+    const choice = getChoice(id);
+    if (!choice) return;
+    const url = new URL(contactHref(choice.id), location.href);
     pending = { ...explorePrompt, run: () => go(url, true) };
   }
 
@@ -205,7 +214,14 @@
       </button>{/if}
       {#key selected}
         <section class="contact-panel" aria-labelledby="contact-path-title">
-          <Wizard bind:this={wizard} {path} {answers} {embedded} onanswer={setAnswer} onchoose={explore} oncomplete={finish} />
+          <Wizard bind:this={wizard} {path} {answers} {embedded} progressName={getChoice(path.id)?.title ?? path.title}
+            studioPreference={path.id === 'produzione' ? studioPreference : undefined}
+            suggest={path.id === 'orientamento' ? orientationSuggestion : undefined}
+            onanswer={setAnswer} onchoose={explore} oncomplete={finish}>
+            {#snippet sectionExtra(stepId, locked, hasFields)}
+              {#if path?.id === 'vinile' && stepId === 'disc' && (!locked || hasFields)}<VinylSummary {answers} />{/if}
+            {/snippet}
+          </Wizard>
         </section>
       {/key}
     </div>

@@ -2,13 +2,15 @@ import { budgetFields, contactFields, profileFields, timingFields, whenSelected 
 import type { ChoiceId } from './choices';
 import type { Answers, Path } from './types';
 import { residencyPath } from './residency';
-import { studioPrefill, studiosPath } from './studios';
+import { studiosPath } from './studios';
 import { vinylPath } from './vinyl';
-import { musicActivities, musicProductionPath } from './music-production';
-import { audiovisualProductionPath, contentTypes } from './audiovisual-production';
+import { musicProductionPath } from './music-production';
+import { audiovisualProductionPath } from './audiovisual-production';
 import { releasePath } from './release';
 import { eventsPath } from './events';
 import { collaborationPath } from './collaboration';
+
+export { contactPrefill } from './operational-entry';
 
 export const projectPath = {
   id: 'progetto-musicale',
@@ -188,23 +190,6 @@ export function getPath(id: ChoiceId): Path;
 export function getPath(id: ChoiceId | undefined): Path | undefined;
 export function getPath(id: ChoiceId | undefined) {
   return id === undefined ? undefined : paths[id];
-}
-
-export function contactPrefill(params: URLSearchParams): Answers {
-  switch (params.get('richiesta')) {
-    case 'produzione': {
-      const requested = params.getAll('attivita');
-      const selected = musicActivities.map(({ value }) => value).filter((value) => requested.includes(value));
-      const activities = selected.filter((value) => value !== 'guidance');
-      return { 'music-activities': activities.length ? activities : selected };
-    }
-    case 'audiovisivo': {
-      const requested = params.getAll('tipo');
-      return { 'content-types': contentTypes.map(({ value }) => value).filter((value) => requested.includes(value)) };
-    }
-    default:
-      return studioPrefill(params);
-  }
 }
 
 export function suggestedPath(answers: Answers): ChoiceId | undefined {

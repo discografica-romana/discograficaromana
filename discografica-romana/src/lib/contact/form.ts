@@ -1,4 +1,4 @@
-import type { Answers, Condition, Field, FieldItem, Option, Path } from './types';
+import type { Answers, Condition, Field, FieldItem, Option, Path, RequestDefinition } from './types';
 import { numericValue } from './numeric';
 
 export type Errors = Record<string, string>;
@@ -145,11 +145,11 @@ export function validate(items: readonly FieldItem[], answers: Answers, badInput
   return errors;
 }
 
-function allItems(path: Path) {
+function allItems(path: RequestDefinition) {
   return path.steps.flatMap((step) => step.items);
 }
 
-export function activeAnswers(path: Path, answers: Answers): Answers {
+export function activeAnswers(path: RequestDefinition, answers: Answers): Answers {
   return Object.fromEntries(visibleFields(allItems(path), answers)
     .map((field) => [field.id, activeValue(field, answers)] as const)
     .filter(([, value]) => isAnswered(value)));
@@ -188,7 +188,7 @@ export function displayAnswer(field: Field, answers: Answers) {
   return String(value ?? '').trim();
 }
 
-export function prepareRequest(path: Path, answers: Answers) {
+export function prepareRequest<Id extends string>(path: RequestDefinition<Id>, answers: Answers) {
   const active = activeAnswers(path, answers);
   const fields = path.steps.flatMap((step) => visibleFields(step.items, answers));
   const headings = new Map(
@@ -218,4 +218,4 @@ export function prepareRequest(path: Path, answers: Answers) {
   return { path: path.id, values: active, sections };
 }
 
-export type PreparedRequest = ReturnType<typeof prepareRequest>;
+export type PreparedRequest = ReturnType<typeof prepareRequest<Path['id']>>;

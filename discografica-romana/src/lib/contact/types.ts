@@ -32,17 +32,22 @@ export type Step = {
   items: readonly FieldItem[];
   preview?: { choice: string; note: string };
 };
-export type Path = {
-  id: ChoiceId;
+export type RequestDefinition<Id extends string = string> = {
+  id: Id;
+  steps: readonly Step[];
+  summary: {
+    sections: readonly { id: string; title: string; step: string }[];
+  };
+};
+
+export type Path = RequestDefinition<ChoiceId> & {
   kicker: string;
   title: string;
   intro: string;
   access: string;
   tags?: readonly string[];
-  steps: readonly Step[];
   transfer?: Partial<Record<ChoiceId, readonly string[]>>;
   summary: {
-    sections: readonly { id: string; title: string; step: string }[];
     action: string | ((answers: Answers) => string);
     note?: string | ((answers: Answers) => string | undefined);
   };
