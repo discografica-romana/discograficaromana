@@ -11,12 +11,12 @@ export const phaseGroups = {
 export const publicPhases = [
   { value: 'idea', group: 'development', label: "Ho un'idea da sviluppare", description: 'Non ho ancora del materiale musicale definito.' },
   { value: 'writing', group: 'development', label: 'Sto scrivendo i brani' },
-  { value: 'written', group: 'development', label: 'Ho già scritto i brani', description: 'Devo ancora svilupparne arrangiamenti e sonorità.' },
-  { value: 'demo', group: 'production', label: 'Ho delle demo o delle preproduzioni', description: 'Ho già iniziato a definire la forma sonora dei brani.' },
+  { value: 'written', group: 'development', label: 'Ho già scritto i brani' },
+  { value: 'demo', group: 'production', label: 'Ho delle demo o delle preproduzioni', description: 'Versioni di prova dei brani.' },
   { value: 'recording', group: 'production', label: 'Ho iniziato a registrare' },
-  { value: 'recorded', group: 'production', label: 'Ho completato le registrazioni', description: 'Ho il materiale audio da rifinire o missare.' },
-  { value: 'mixed', group: 'release', label: 'Ho già i mix definitivi', description: 'Il materiale è pronto per il mastering.' },
-  { value: 'mastered', group: 'release', label: 'Ho già i master definitivi', description: 'Il materiale audio è pronto per la pubblicazione.' },
+  { value: 'recorded', group: 'production', label: 'Ho completato le registrazioni', description: 'Ho le voci o gli strumenti registrati per i brani.' },
+  { value: 'mixed', group: 'release', label: 'Ho già i mix definitivi', description: 'Ho definito l’equilibrio tra le tracce.' },
+  { value: 'mastered', group: 'release', label: 'Ho già i master definitivi', description: 'Ho le versioni audio finali per la pubblicazione.' },
   { value: 'published', group: 'release', label: 'Ho già pubblicato il progetto' },
   { value: 'varied', group: 'other', label: 'I brani sono in fasi differenti' },
   { value: 'unknown', group: 'other', label: 'Non saprei definire la fase' }

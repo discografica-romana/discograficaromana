@@ -39,7 +39,7 @@ export function choosePublicPhase(draft: PublicDraft, phase: PublicPhase | undef
 export function skipPublicPhase(draft: PublicDraft): PublicDraft {
   if (requestKind(draft) !== 'project') return draft;
   if (draft.skippedPhase) return draft;
-  return { ...draft, skippedPhase: true, edited: true };
+  return { ...draft, phase: undefined, skippedPhase: true, edited: true };
 }
 
 export function choosePublicSpace(draft: PublicDraft, purpose: PublicSpacePurpose | undefined): PublicDraft {
@@ -91,7 +91,6 @@ function currentForm(draft: PublicDraft): {
   const selectedModules = publicModules.filter(({ value }) => draft.moduleChoices[value] ?? contextualModules.includes(value))
     .map(({ value }) => value);
   const studio = draft.studioPreference === undefined ? projectEntry?.studioPreference : draft.studioPreference;
-  const requirePhase = projectEntry?.start === 'assessment' && !draft.skippedPhase;
 
   const answers: Answers = {
     ...draft.fieldAnswers,
@@ -100,7 +99,7 @@ function currentForm(draft: PublicDraft): {
     [publicStudioField]: studio ?? undefined,
     [videoInterestsField]: draft.fieldAnswers[videoInterestsField] ?? projectEntry?.videoInterests
   };
-  return { form: publicProjectForm(requirePhase, draft.studioPreference !== undefined || Boolean(projectEntry?.studioPreference)),
+  return { form: publicProjectForm(draft.studioPreference !== undefined || Boolean(projectEntry?.studioPreference)),
     answers, selectedModules };
 }
 

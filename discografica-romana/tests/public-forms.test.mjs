@@ -62,19 +62,25 @@ test('public catalog covers all phases, macroareas and suggestions without prese
   assert.deepEqual(suggestPublicModules(undefined), []);
 });
 
-test('assessment requires a choice or explicit skip only for exploratory entries', () => {
+test('omission and direct contact produce no phase and preserve other answers', () => {
   const generic = withContacts(start());
-  assert.deepEqual(Object.keys(errors(inspectPublicDraft(generic))), [publicPhaseField]);
+  assert.ok(inspectPublicDraft(generic).request);
+  assert.equal(inspectPublicDraft(generic).request.values[publicPhaseField], undefined);
   const skipped = inspectPublicDraft(skipPublicPhase(generic));
   assert.ok(skipped.request);
   assert.equal(skipped.request.values[publicPhaseField], undefined);
   assert.deepEqual(skipped.suggestedModules, []);
   const withPhase = choosePublicPhase(generic, 'demo');
   const withModule = setPublicModule(withPhase, 'video', true);
-  const direct = inspectPublicDraft(skipPublicPhase(setPublicAnswer(withModule, videoInterestsField, ['live-session'])));
-  assert.equal(direct.request.values[publicPhaseField], 'demo');
+  const directDraft = skipPublicPhase(setPublicAnswer(withModule, videoInterestsField, ['live-session']));
+  const direct = inspectPublicDraft(directDraft);
+  assert.equal(direct.request.values[publicPhaseField], undefined);
+  assert.deepEqual(direct.suggestedModules, []);
   assert.deepEqual(direct.request.values[publicModulesField], ['video']);
   assert.deepEqual(direct.request.values[videoInterestsField], ['live-session']);
+  const next = choosePublicPhase(directDraft, 'mastered');
+  assert.equal(next.skippedPhase, false);
+  assert.equal(inspectPublicDraft(next).request.values[publicPhaseField], 'mastered');
   const vinyl = inspectPublicDraft(withContacts(start('/services/vinile#richiesta')));
   assert.deepEqual(vinyl.request.values[publicModulesField], ['vinyl']);
   assert.equal(vinyl.request.values[publicPhaseField], undefined);

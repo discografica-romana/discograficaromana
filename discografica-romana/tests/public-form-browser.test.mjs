@@ -24,11 +24,13 @@ const open = (page, path = '/contact') => page.goto(new URL(path, base).href, { 
 const stage = (page, id) => page.locator('input[name="contact-field-public-project-phase"][value="' + id + '"]');
 const selected = (page) => page.locator('input[id^=public-module-]:checked').evaluateAll((choices) => choices.map(({ value }) => value));
 const completion = (page) => page.getByRole('heading', { name: 'Compilazione completata.' });
+const advanceAssessment = (page) => button(page, 'Continua').click();
+const advanceActivities = (page) => button(page, 'Prosegui ai recapiti').click();
 
-async function screenshot(page, file) {
+async function screenshot(page, file, fullPage = false) {
   if (!screens) return;
   await mkdir(screens, { recursive: true });
-  await page.screenshot({ path: join(screens, file), animations: 'disabled' });
+  await page.screenshot({ path: join(screens, file), animations: 'disabled', fullPage });
 }
 
 async function scenario(width, run) {
@@ -54,37 +56,87 @@ async function checkLayout(page) {
   }), { fits: true, uniqueIds: true });
 }
 
-for (const width of [1440, 390]) {
+async function checkSectionFocus(page, id) {
+  const heading = section(page, id);
+  await heading.and(page.locator(':focus')).waitFor();
+  assert.ok(await heading.evaluate((target) =>
+    target.getBoundingClientRect().top >= document.querySelector('.dr-header').getBoundingClientRect().bottom - 1));
+}
+
+async function checkAssessmentGrid(page, columns) {
+  const groups = await page.locator('.contact-phase-group .contact-options').evaluateAll((grids) => grids.map((grid) => {
+    const cells = [...grid.querySelectorAll('label')].map((cell) => cell.getBoundingClientRect());
+    return {
+      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      sameWidth: cells.every(({ width }) => Math.abs(width - cells[0].width) < 1),
+      sameHeight: cells.every(({ height }) => height >= 44 && Math.abs(height - cells[0].height) < 1)
+    };
+  }));
+  assert.deepEqual(groups, Array.from({ length: 4 }, () => ({ columns, sameWidth: true, sameHeight: true })));
+}
+
+for (const width of [1440, 768, 390]) {
   test('assessment, optional modules, completion and privacy at ' + width, () => scenario(width, async (page) => {
     const traffic = [];
     page.on('request', (request) => traffic.push([request.url(), request.method(), request.postData()]));
     await open(page);
     const group = page.getByRole('group', { name: /A che punto si trova il tuo progetto musicale/ }).first();
     await group.waitFor();
-    assert.deepEqual(await group.getByRole('radio').evaluateAll((items) => items.map(({ value }) => value)), phases);
+    assert.equal(await page.getByRole('region', { name: 'Parliamone' }).count(), 1);
+    assert.equal(await page.locator('#contact-path-title.sr-only').count(), 1);
+    assert.equal(await group.locator('legend .contact-required').count(), 0);
+    for (const id of ['possibilities', 'contact']) assert.equal(await section(page, id).getAttribute('aria-expanded'), 'false');
+    assert.deepEqual(await group.getByRole('radio').evaluateAll((items) => items.map(({ value }) => value)), [...phases, 'direct-contact']);
     assert.equal(await group.getByRole('radio', { checked: true }).count(), 0);
-    for (const label of ['Preferisco parlarne direttamente', 'La mia richiesta non riguarda un progetto musicale']) {
-      assert.equal(await group.getByRole('button', { name: label }).evaluate((shortcut) => {
-        const firstAnswer = shortcut.closest('fieldset').querySelector('input[type="radio"]');
-        return Boolean(shortcut.compareDocumentPosition(firstAnswer) & Node.DOCUMENT_POSITION_FOLLOWING);
-      }), true);
-    }
+    const alternative = group.getByRole('button', { name: 'La mia richiesta non riguarda un progetto musicale' });
+    assert.equal(await alternative.evaluate((shortcut) => {
+      const firstAnswer = shortcut.closest('fieldset').querySelector('input[type="radio"]');
+      return Boolean(shortcut.compareDocumentPosition(firstAnswer) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), true);
     for (const name of ['Sviluppo', 'Produzione', 'Finalizzazione e uscita', 'Altre situazioni']) {
       assert.equal(await group.getByRole('group', { name, exact: true }).count(), 1);
     }
+    const otherSituations = group.getByRole('group', { name: 'Altre situazioni', exact: true });
+    assert.deepEqual(await otherSituations.getByRole('radio').evaluateAll((items) => items.map(({ value }) => value)), [
+      'varied', 'unknown', 'direct-contact'
+    ]);
     await checkLayout(page);
+    await checkAssessmentGrid(page, width === 1440 ? 3 : width === 768 ? 2 : 1);
     await screenshot(page, 'contatti-' + width + '.png');
     await stage(page, 'idea').focus();
+    const beforePhase = await page.evaluate(() => scrollY);
     await page.keyboard.press('Space');
     assert.equal(await stage(page, 'idea').isChecked(), true);
+    assert.equal(await stage(page, 'idea').and(page.locator(':focus')).count(), 1);
+    assert.equal(await page.evaluate(() => scrollY), beforePhase);
+    assert.equal(await section(page, 'project').getAttribute('aria-expanded'), 'true');
+    assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
     for (const id of phases) await stage(page, id).check();
     await stage(page, 'mastered').check();
+    await advanceAssessment(page);
+    await checkSectionFocus(page, 'possibilities');
+    assert.equal(await section(page, 'project').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#contact-section-project-summary').textContent(), 'Ho già i master definitivi');
     const visible = await page.locator('input[id^=public-module-]:visible').evaluateAll((nodes) => nodes.map(({ value }) => value));
     assert.deepEqual(visible, ['vinyl', 'distribution', 'design', 'photo', 'video', 'promotion', 'live']);
     assert.deepEqual(await selected(page), []);
-    await section(page, 'possibilities').focus();
-    await section(page, 'possibilities').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
     await screenshot(page, 'possibilita-master-' + width + '.png');
+    await section(page, 'project').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+    await screenshot(page, 'autovalutazione-richiusa-' + width + '.png');
+
+    await module(page, 'vinyl').scrollIntoViewIfNeeded();
+    await module(page, 'vinyl').focus();
+    const vinyl = await module(page, 'vinyl').boundingBox();
+    const distribution = await module(page, 'distribution').boundingBox();
+    const beforeModule = await page.evaluate(() => scrollY);
+    await screenshot(page, 'attivita-prima-' + width + '.png');
+    await module(page, 'vinyl').click();
+    assert.equal(await module(page, 'vinyl').isChecked(), true);
+    assert.equal(await module(page, 'vinyl').and(page.locator(':focus')).count(), 1);
+    assert.deepEqual(await module(page, 'vinyl').boundingBox(), vinyl);
+    assert.deepEqual(await module(page, 'distribution').boundingBox(), distribution);
+    assert.equal(await page.evaluate(() => scrollY), beforeModule);
+    await screenshot(page, 'attivita-dopo-' + width + '.png');
 
     await page.getByText('Esplora altre attività', { exact: true }).click();
     await module(page, 'mix').check();
@@ -92,22 +144,50 @@ for (const width of [1440, 390]) {
     await module(page, 'design').check();
     await module(page, 'video').check();
     await module(page, 'distribution').check();
+    await screenshot(page, 'attivita-multiple-' + width + '.png');
+    await module(page, 'vinyl').uncheck();
     await page.getByRole('checkbox', { name: 'Live session', exact: true }).check();
     const headings = page.locator('.public-module h4');
     assert.deepEqual(await headings.allTextContents(), ['Grafica e identità visiva', 'Video e live session', 'Pubblicazione e distribuzione']);
     await headings.first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
     await screenshot(page, 'approfondimenti-' + width + '.png');
+    if (width === 390) await screenshot(page, 'approfondimenti-pagina-390.png', true);
+    await advanceActivities(page);
+    await checkSectionFocus(page, 'contact');
+    assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
+    assert.match(await page.locator('#contact-section-possibilities-summary').textContent(), /Editing e mix · Grafica e identità visiva · \+2/);
     await contacts(page);
-    await button(page, 'Preferisco parlarne direttamente').click();
-    await section(page, 'contact').and(page.locator(':focus')).waitFor();
+    await page.getByText('Aggiungi informazioni', { exact: false }).click();
+    await field(page, 'project-references').fill('Riferimento di collaudo');
+    await section(page, 'project').click();
+    const direct = stage(page, 'direct-contact');
+    await direct.focus();
+    const beforeDirect = await page.evaluate(() => scrollY);
+    await page.keyboard.press('Space');
+    assert.equal(await direct.isChecked(), true);
+    assert.equal(await direct.and(page.locator(':focus')).count(), 1);
+    assert.equal(await page.evaluate(() => scrollY), beforeDirect);
+    assert.equal(await section(page, 'project').getAttribute('aria-expanded'), 'true');
+    await button(page, 'Vai ai recapiti').click();
+    await checkSectionFocus(page, 'contact');
     assert.equal(await field(page, 'contact-name').inputValue(), 'DrSyntheticMarker');
+    assert.equal(await field(page, 'project-references').inputValue(), 'Riferimento di collaudo');
     assert.equal(await section(page, 'project').getAttribute('aria-expanded'), 'false');
     assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
-    assert.equal(await stage(page, 'mastered').isChecked(), true);
+    assert.equal(await stage(page, 'mastered').isChecked(), false);
+    assert.equal(await page.locator('#contact-section-project-summary').textContent(), 'Preferisco parlarne direttamente');
+    await page.getByText('Rivedi le risposte', { exact: true }).click();
+    assert.doesNotMatch(await page.locator('.public-review').allTextContents().then((items) => items.join(' ')), /master definitivi|Preferisco parlarne direttamente/);
+    assert.match(await page.locator('.public-review').allTextContents().then((items) => items.join(' ')), /Live session/);
+    await page.getByText('Rivedi le risposte', { exact: true }).click();
     await section(page, 'project').click();
-    await section(page, 'possibilities').click();
     await stage(page, 'writing').check();
+    await advanceAssessment(page);
     assert.deepEqual(await selected(page), ['mix', 'design', 'video', 'distribution']);
+    await page.getByText('Esplora altre attività', { exact: true }).click();
+    assert.equal(await module(page, 'video').isVisible(), false);
+    await button(page, 'Modifica Video e live session').click();
+    await module(page, 'video').and(page.locator(':focus')).waitFor();
     await module(page, 'video').uncheck();
     assert.equal(await page.getByRole('checkbox', { name: 'Live session', exact: true }).count(), 0);
     await module(page, 'video').check();
@@ -119,12 +199,26 @@ for (const width of [1440, 390]) {
     await completion(page).and(page.locator(':focus')).waitFor();
     assert.equal(await page.getByText('La richiesta non è stata inviata.', { exact: true }).count(), 1);
     await button(page, 'Compila una nuova richiesta').click();
-    await button(page, 'Preferisco parlarne direttamente').click();
+    await stage(page, 'direct-contact').check();
+    assert.equal(await section(page, 'contact').getAttribute('aria-expanded'), 'false');
+    await screenshot(page, 'scelta-diretta-' + width + '.png');
+    await button(page, 'Vai ai recapiti').click();
     await section(page, 'contact').and(page.locator(':focus')).waitFor();
     assert.deepEqual(await selected(page), []);
     assert.equal(await stage(page, 'idea').isVisible(), false);
     assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#contact-section-project-status').textContent().then((text) => text.trim()), 'Saltata');
+    assert.equal(await page.locator('#contact-section-possibilities-status').textContent().then((text) => text.trim()), 'Saltata');
+    const essential = page.locator('#contact-section-contact-body');
+    assert.deepEqual(await essential.locator(':scope > .contact-field input').evaluateAll((fields) => fields.map(({ id }) => id)), [
+      'contact-field-public-contact-name', 'contact-field-public-contact-email', 'contact-field-public-contact-phone'
+    ]);
+    assert.equal(await essential.locator(':scope > details').textContent().then((text) => text.includes('Aggiungi informazioni')), true);
     await screenshot(page, 'recapiti-diretti-' + width + '.png');
+    if (screens) {
+      await section(page, 'project').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+      await screenshot(page, 'sintesi-diretta-' + width + '.png');
+    }
     await section(page, 'project').click();
     await stage(page, 'idea').waitFor();
     await section(page, 'possibilities').click();
@@ -133,6 +227,16 @@ for (const width of [1440, 390]) {
     await field(page, 'contact-email').waitFor();
     assert.equal(await field(page, 'contact-email').inputValue(), '');
     await contacts(page);
+    assert.equal(await page.getByText('Rivedi le risposte', { exact: true }).count(), 0);
+    await button(page, 'Richiedi un primo confronto').click();
+    await completion(page).waitFor();
+    await button(page, 'Compila una nuova richiesta').click();
+    await section(page, 'contact').click();
+    assert.equal(await group.getByRole('radio', { checked: true }).count(), 0);
+    assert.equal(await section(page, 'contact').locator('svg').count(), 1);
+    await contacts(page);
+    assert.equal(await page.getByText('Rivedi le risposte', { exact: true }).count(), 0);
+    await screenshot(page, 'recapiti-manuali-' + width + '.png');
     await button(page, 'Richiedi un primo confronto').click();
     await completion(page).waitFor();
     assert.ok(traffic.every(([url, method, data]) => method === 'GET' && data === null &&
@@ -160,6 +264,8 @@ for (const width of [1440, 390]) {
       if (kind === 'audio') {
         assert.equal(await module(page, 'mix').isVisible(), true);
         assert.equal(await module(page, 'mix').isChecked(), false);
+        assert.equal(await page.getByText('Suggerite per questa fase', { exact: true }).count(), 0);
+        await screenshot(page, 'produzione-incorporata-' + width + '.png');
       }
       if (kind === 'visual') {
         assert.equal(await module(page, 'photo').isVisible(), true);
@@ -173,6 +279,40 @@ for (const width of [1440, 390]) {
   }));
 }
 
+test('explicit progression validates assessment and accepts zero activities', () => scenario(1440, async (page) => {
+  await open(page);
+  await advanceAssessment(page);
+  const error = page.getByText('Scegli una risposta per continuare oppure apri I tuoi recapiti.', { exact: true });
+  await error.waitFor();
+  await field(page, 'project-phase').and(page.locator(':focus')).waitFor();
+  assert.equal(await section(page, 'possibilities').getAttribute('aria-expanded'), 'false');
+  await stage(page, 'idea').check();
+  await advanceAssessment(page);
+  await advanceActivities(page);
+  await section(page, 'contact').and(page.locator(':focus')).waitFor();
+  assert.equal(await page.locator('#contact-section-possibilities-status').textContent().then((text) => text.trim()), 'Facoltativa');
+  assert.equal(await page.locator('#contact-section-possibilities-summary').count(), 0);
+  await section(page, 'project').click();
+  await section(page, 'possibilities').click();
+  assert.equal(await stage(page, 'idea').isChecked(), true);
+  for (const id of ['project', 'possibilities', 'contact']) {
+    assert.equal(await section(page, id).getAttribute('aria-expanded'), 'true');
+  }
+  await contacts(page);
+  await button(page, 'Richiedi un primo confronto').click();
+  await completion(page).waitFor();
+}));
+
+test('the assessment responds to the embedded container on a wide viewport', () => scenario(1440, async (page) => {
+  await open(page, '/services/project-development#richiesta');
+  const panel = page.locator('#richiesta .contact-panel');
+  await panel.evaluate((element) => { element.style.maxWidth = '36rem'; });
+  await checkAssessmentGrid(page, 2);
+  await panel.evaluate((element) => { element.style.maxWidth = '26rem'; });
+  await checkAssessmentGrid(page, 1);
+  await checkLayout(page);
+}));
+
 test('historical parameters, contextual changes, cancellation and browser history', () => scenario(1440, async (page) => {
   await open(page, '/contact?richiesta=produzione&attivita=mix&attivita=mastering&attivita=editing&attivita=%ZZ');
   assert.deepEqual(await selected(page), ['mix', 'mastering']);
@@ -181,6 +321,7 @@ test('historical parameters, contextual changes, cancellation and browser histor
   assert.deepEqual(await selected(page), ['photo', 'video']);
   assert.equal(await page.getByRole('checkbox', { name: 'Live session', exact: true }).isChecked(), true);
   await module(page, 'photo').uncheck();
+  await advanceActivities(page);
   await contacts(page);
   await page.evaluate(() => {
     const link = document.createElement('a');
@@ -227,6 +368,7 @@ test('studio preference protects the draft and is independent of every module', 
   const preference = page.getByRole('group', { name: /Preferenza sullo studio/ });
   assert.equal(await preference.getByRole('radio', { name: 'Quiet Chaos' }).isChecked(), true);
   assert.deepEqual(await selected(page), []);
+  await section(page, 'contact').click();
   await contacts(page);
   await section(page, 'possibilities').click();
   await studio('Bimbo Records').click();
@@ -245,6 +387,7 @@ test('studio preference protects the draft and is independent of every module', 
 
 test('switching between service detail slugs discards the abandoned draft', () => scenario(1440, async (page) => {
   await open(page, '/services/produzione-musicale#richiesta');
+  await advanceActivities(page);
   await contacts(page);
   const destination = page.locator('a[href="/services/vinile"]').first();
   await destination.click();

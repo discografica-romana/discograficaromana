@@ -6,7 +6,9 @@
     pending: 'Da compilare',
     current: 'In compilazione',
     valid: 'Completata',
-    revision: 'Da rivedere'
+    revision: 'Da rivedere',
+    optional: 'Facoltativa',
+    skipped: 'Saltata'
   };
 
   let { id, title, status, open, current = false, locked = false, summary, ontoggle, children }: {
@@ -38,7 +40,8 @@
         {#if locked}<Lock size={15} aria-hidden="true" />{/if}
         <ChevronDown class="contact-section-chevron" size={20} aria-hidden="true" />
       </span>
-      <span id={heading + '-status'} class="contact-section-status" class:sr-only={status !== 'revision'}>
+      <span id={heading + '-status'} class="contact-section-status"
+        class:sr-only={status !== 'revision' && (open || (status !== 'optional' && status !== 'skipped'))}>
         {#if status === 'revision'}<RotateCcw size={15} aria-hidden="true" />{/if}
         {statuses[status]}
         {#if locked}<span class="sr-only">Sola consultazione.</span>{/if}

@@ -4,7 +4,7 @@
   import { numericInput } from './numeric';
   import type { AnswerHandler, Answers, Field, Option } from './types';
 
-  let { field, answers, error, onanswer, onleave, feedback, disc, radioGroups, beforeOptions, markOptional = false }: {
+  let { field, answers, error, onanswer, onleave, feedback, disc, radioGroups, beforeOptions, markOptional = false, markRequired = true }: {
     field: Field;
     answers: Answers;
     error?: string;
@@ -15,6 +15,7 @@
     radioGroups?: readonly { label: string; values: readonly string[] }[];
     beforeOptions?: Snippet;
     markOptional?: boolean;
+    markRequired?: boolean;
   } = $props();
 
   let id = $derived('contact-field-' + field.id);
@@ -58,7 +59,7 @@
 
 {#snippet question()}
   {label}
-  {#if required}<span class="contact-required"> (obbligatorio)</span>{/if}
+  {#if required && markRequired}<span class="contact-required"> (obbligatorio)</span>{/if}
   {#if !required && markOptional}<span class="contact-help"> (facoltativo)</span>{/if}
 {/snippet}
 
@@ -108,6 +109,7 @@
     <legend>{@render question()}</legend>
     {@render help()}
     {@render beforeOptions?.()}
+    {#if radioGroups}{@render validation()}{/if}
     {#if radioGroups}
       {#each radioGroups as group, groupIndex (group.label)}
         <div class="contact-phase-group" role="group" aria-label={group.label}>
@@ -159,7 +161,7 @@
         {/each}
       </div>
     {/if}
-    {@render validation()}
+    {#if !radioGroups}{@render validation()}{/if}
     {@render feedback?.(field.id)}
   </fieldset>
 {:else}

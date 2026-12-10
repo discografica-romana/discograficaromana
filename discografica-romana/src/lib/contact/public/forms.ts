@@ -31,22 +31,22 @@ const moduleFields: readonly Field[] = publicModules.flatMap((module) => 'field'
   ? [{ ...module.field, when: whenIncludes(publicModulesField, module.value) }]
   : []);
 
-export function publicProjectForm(requirePhase: boolean, includeStudioPreference: boolean) {
+export function publicProjectForm(includeStudioPreference: boolean) {
   const steps: readonly Step[] = [
     { id: 'project', title: 'Stato di avanzamento', items: [
       { id: publicPhaseField, type: 'radio', label: 'A che punto si trova il tuo progetto musicale?',
-        summary: 'project', options: publicPhases, required: requirePhase }
+        summary: 'project', options: publicPhases }
     ] },
     { id: 'possibilities', title: 'Esplora le possibilità', items: [
       { id: publicModulesField, type: 'checkbox', label: 'Quali attività ti interessano?',
-        help: 'Puoi anche non selezionare alcuna attività.',
+        help: 'Facoltativo · scelta multipla',
         summary: 'possibilities', options: publicModules },
       ...moduleFields,
       ...(includeStudioPreference ? [studioPreferenceField] : [])
     ] },
     { id: 'contact', title: 'I tuoi recapiti', items: [
-      { id: 'public-project-info', fields: projectInfo },
-      ...contactFields
+      ...contactFields,
+      { id: 'public-project-info', fields: projectInfo }
     ] }
   ];
   return {

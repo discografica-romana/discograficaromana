@@ -45,7 +45,12 @@
     draft = next.draft;
     alternatives = false;
     if (changeLayout) formVersion += 1;
-    void focus('contact-path-title');
+    void focusFormStart();
+  }
+
+  async function focusFormStart() {
+    await tick();
+    form?.focusStart();
   }
 
   export function preferStudio(studio: PublicStudioPreference) {
@@ -123,14 +128,14 @@
         alternatives = false;
         formVersion += 1;
         completed = false;
-        if (embedded && to.url.hash === '#richiesta') void focus('contact-path-title');
+        if (embedded && to.url.hash === '#richiesta') void focusFormStart();
       } else if (JSON.stringify(previous) !== JSON.stringify(entry)) {
         completed = false;
         applyEntry(entry, true);
       }
     }
-    if (embedded && type === 'enter' && to.url.hash === '#richiesta') void focus('contact-path-title');
-    if (!embedded && type === 'enter' && to.url.searchParams.has('richiesta')) void focus('contact-path-title');
+    if (embedded && type === 'enter' && to.url.hash === '#richiesta') void focusFormStart();
+    if (!embedded && type === 'enter' && to.url.searchParams.has('richiesta')) void focusFormStart();
   });
 
   function complete() {
@@ -145,7 +150,7 @@
   function newRequest() {
     completed = false;
     formVersion += 1;
-    void focus('contact-path-title');
+    void focusFormStart();
   }
 </script>
 
