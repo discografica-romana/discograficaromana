@@ -1,14 +1,16 @@
 # PUBLIC_FORMS.md — Discografica Romana
 
-**Versione 0.2.** Specifica del percorso pubblico modulare, aggiornata con la revisione 05.2 della navigazione tra richieste. Contatti e i sette dettagli condividono il motore pubblico. I dieci brief storici sono specificati in [FORMS.md](FORMS.md) e coperti dalla suite operativa isolata.
+**Versione 0.3.** La Fase 05.4 sostituisce la compilazione progressiva con un form di contatto e approfondimenti facoltativi. Contatti e i sette dettagli condividono il motore pubblico. I dieci brief storici sono specificati in [FORMS.md](FORMS.md) e coperti dalla suite operativa isolata.
 
-**Riferimenti.** Feedback T001–T005 e R001, specifiche delle Fasi 03–05.2, audit della revisione `a16c59f` (547 coppie percorso–campo, 7 form incorporati).
+**Riferimenti.** Feedback T001–T005 e R001, specifiche delle Fasi 03–05.4, audit della revisione `a16c59f` (547 coppie percorso–campo, 7 form incorporati).
 
 **Collaudo locale della Fase 05.** Completati il controllo Svelte, le build ordinaria e staging, le verifiche di isolamento dei brief e il collaudo del form in Chromium a 1440, 768 e 390 px su entrambe le build locali. Verificati anche la tastiera, il focus, gli ingressi storici, le conferme sulla bozza e la cronologia. La suite del Worker di staging ha verificato il perimetro di route approvato a 1440 e 390 px. Nel progetto isolato sono passati tutti i 46 scenari comportamentali dei brief conservati. La verifica dello schema conta dieci brief e 547 coppie percorso–campo.
 
 **Collaudo locale della Fase 05.1.** La revisione è stata verificata con il controllo Svelte, entrambe le build, i test di registro e isolamento e le suite Chromium sullo staging locale. I percorsi di accesso diretto e apertura manuale dei recapiti sono stati provati a 1440, 768 e 390 px.
 
 **Collaudo locale della Fase 05.2.** Le suite Chromium sullo staging locale hanno verificato il ritorno esplicito al progetto musicale, la cronologia, la protezione delle risposte e i sette form incorporati. Tastiera, focus e layout sono stati verificati a 1440, 768 e 390 px.
+
+**Collaudo locale della Fase 05.4.** Superati il controllo Svelte, le build ordinaria e staging, 23 scenari Chromium e Worker sullo staging locale e 14 verifiche di registro, schema e isolamento. Il collaudo del form ha coperto 1440, 1024, 768 e 390 px, i sette dettagli incorporati e l'apertura degli accordion quando una risposta facoltativa richiede correzione.
 
 **Ambienti distribuiti.** La revisione riguarda il codice sorgente e il collaudo locale. Questa fase non verifica o aggiorna lo staging distribuito, né autorizza il deploy. La conferma locale dichiara che la richiesta non è stata inviata. Le decisioni commerciali aperte sono elencate al §10.
 
@@ -22,19 +24,19 @@ Il nuovo sistema comprende un unico percorso modulare per il progetto artistico 
 
 ## 2. Percorso artistico pubblico
 
-La pagina si intitola **Contatti** e apre con «Ti aiutiamo a individuare gli spazi, le competenze e le risorse di cui hai bisogno.» **Parliamone** è il nome accessibile della regione generica. I form specialistici mantengono il titolo visibile del servizio. Una sola istanza per pagina, con tre sezioni espandibili nell'ordine **Stato di avanzamento**, **Esplora le possibilità**, **I tuoi recapiti**.
+La pagina si intitola **Contatti** e apre con «Ti aiutiamo a individuare gli spazi, le competenze e le risorse di cui hai bisogno.» **Parliamone** è il nome accessibile della regione generica. I form specialistici mantengono il titolo del servizio. Ogni pagina usa una sola istanza del form e un solo stato della richiesta.
 
-In Contatti solo l'autovalutazione è espansa all'apertura. Subito sotto la domanda, prima del gruppo Sviluppo, il pulsante «La mia richiesta non riguarda un progetto musicale» apre le richieste alternative del §7. **I tuoi recapiti** si può aprire in qualsiasi momento e la compilazione si può completare con nome ed email, anche lasciando l'autovalutazione senza risposta. Gli accessi specialistici aprono la sezione pertinente con il contesto e le preselezioni già definiti.
+**I tuoi recapiti** viene per primo ed è sempre visibile. Segue **Approfondimenti facoltativi** con il testo «Se vuoi, puoi aiutarci a conoscere meglio il tuo progetto. Non è necessario rispondere a queste domande per contattarci.» Gli accordion indipendenti sono **A che punto si trova il tuo progetto musicale?**, **Esplora le possibilità** e **Altre informazioni**. In Contatti è aperto inizialmente quello dell'autovalutazione. Nei contesti specialistici si apre l'approfondimento pertinente, con le preselezioni approvate. In fondo si trovano l'eventuale riepilogo e l'unico pulsante **Richiedi un primo confronto**.
 
-Selezionare un'opzione lascia invariati apertura delle sezioni, focus e scorrimento. Nell'ingresso esplorativo **Continua** richiede una risposta per aprire le possibilità. Con «Preferisco parlarne direttamente» l'azione diventa **Vai ai recapiti**, richiude l'autovalutazione e le attività e apre i recapiti. **Prosegui ai recapiti** richiude le attività e apre i recapiti anche con zero attività o approfondimenti vuoti. Le azioni esplicite portano il focus all'intestazione di destinazione sotto l'header sticky. I comandi delle sezioni consentono di tenerne aperte più di una senza perdere risposte né richiusure automatiche.
+Le sezioni organizzano i contenuti e si possono aprire e chiudere in qualsiasi ordine. Il form è privo di barra di avanzamento, blocchi tra sezioni e azioni di passaggio. L'header sticky del sito continua a essere il riferimento per lo scorrimento verso i campi da correggere.
 
-Le intestazioni richiuse mostrano l'etichetta della fase dichiarata o «Preferisco parlarne direttamente», e fino a due attività con il conteggio delle ulteriori selezioni. Una sezione ancora da compilare, una saltata e una facoltativa senza selezioni hanno stati distinti. Le risposte agli approfondimenti restano nel corpo del form e nel riepilogo attivo.
+Le intestazioni richiuse possono mostrare la fase dichiarata, fino a due attività con il conteggio delle ulteriori selezioni e una sintesi delle altre informazioni. Le sintesi riportano risposte, senza indicatori di completamento.
 
 ### 2.1 Autovalutazione
 
-Domanda **A che punto si trova il tuo progetto musicale?**. Le descrizioni chiariscono stati vicini e termini tecnici senza dedurre lavorazioni o presupporre una sequenza lineare. La domanda non espone l'indicatore «obbligatorio». Se necessario, la validazione di **Continua** indica come scegliere una fase o passare ai recapiti.
+**A che punto si trova il tuo progetto musicale?** è direttamente il titolo dell'accordion. Le descrizioni chiariscono stati vicini e termini tecnici senza dedurre lavorazioni o presupporre una sequenza lineare. In Contatti, l'accesso «La mia richiesta non riguarda un progetto musicale» si trova subito sotto il titolo, prima del gruppo Sviluppo.
 
-Scelta singola, nessuna preselezione. **Altre situazioni** include, dopo `varied` e `unknown`, il radio «Preferisco parlarne direttamente». È una scelta di percorso separata dagli undici stati e dalla matrice. Sostituisce un'eventuale fase precedente nel riepilogo dell'intestazione, elimina la fase dalle risposte attive e conserva attività, approfondimenti e recapiti già inseriti. Selezionare poi una fase effettiva ripristina **Continua**. I quattro gruppi di radio usano la stessa griglia di celle interattive a larghezza uniforme. Con un contenitore sotto i 30 rem la griglia ha una colonna, da 30 rem ne ha due e da 42 rem ne ha tre. Il testo può andare a capo e le altezze si adattano alle descrizioni.
+Scelta facoltativa, singola e senza preselezione nell'ingresso generico. Gli undici stati produttivi restano suddivisi nei quattro gruppi. **Altre situazioni** contiene `varied` e `unknown`. **Annulla selezione** compare quando è presente una fase e la rimuove aggiornando i suggerimenti e conservando le altre risposte. Selezione, modifica e annullamento lasciano invariati focus, scorrimento e apertura delle sezioni. La griglia usa una colonna sotto i 30 rem di larghezza utile, due da 30 rem e tre da 42 rem. Le due celle di Altre situazioni mantengono le stesse dimensioni delle altre.
 
 | ID | Gruppo | Etichetta | Descrizione |
 |---|---|---|---|
@@ -102,7 +104,7 @@ La matrice stabilisce l'ordine di presentazione. Lasciare tutte le altre attivit
 | `published` | promotion, live, photo, video, distribution, design |
 | `varied` | development, production, mix, distribution |
 | `unknown` | development, production, distribution |
-| saltata / nessuna fase | nessun suggerimento basato sulla fase; mostrare le macroaree esplorabili o il contesto di provenienza |
+| nessuna fase | mostrare le attività per macroarea o il contesto di provenienza |
 
 In tutti i casi, è sempre possibile continuare senza moduli. Selezionare o deselezionare cambia lo stato della checkbox senza spostarla, duplicarla o modificare focus e scorrimento. I gruppi si aggiornano al cambio di fase o contesto. La sintesi rende riconoscibili e modificabili anche le scelte uscite dai suggerimenti, mentre le relative risposte condizionali restano attive. Un modulo preselezionato dal contesto di ingresso è modificabile e rimovibile.
 
@@ -112,28 +114,32 @@ Regole di stato:
 - adottare ID dei campi pubblici univoci e distinti per modulo quando i significati differiscono, evitando collisioni del dizionario piatto; non riusare ID operativi ambigui;
 - tenere separate fase, interessi scelti, suggerimenti e provenienza. Un suggerimento non è una risposta;
 - nessuna validazione di un modulo inattivo o non scelto, nessun obbligo di compilare moduli in sequenza, nessun blocco per campi facoltativi vuoti. Validare un URL o email effettivamente inseriti; trattare stringhe facoltative di soli spazi come vuote;
-- se si mantiene un indicatore di avanzamento, contare le tre sezioni principali pertinenti, non tutti i moduli disponibili;
 - nessuna AI, chiamata remota o interpretazione automatica delle descrizioni.
 
 ## 5. Informazioni essenziali e contatti
 
-Sezione **I tuoi recapiti**. La raccolta minima comprende:
+Sezione **I tuoi recapiti**, sempre visibile nell'ordine indicato. Nome ed email bastano per completare:
+
+| Campo | Tipo | Obbligo |
+|---|---|---|
+| Nome e cognome | Testo | R |
+| Email | Email | R |
+| Telefono | Testo | O |
+| Messaggio | Area di testo | O |
+
+Il Messaggio conserva l'identificativo `public-project-note`. L'accordion **Altre informazioni** parte richiuso e contiene questi campi facoltativi:
 
 | Campo | Tipo | Obbligo |
 |---|---|---|
 | Che cosa stai sviluppando? | Radio: Singolo; EP; Album; Progetto live; Altro / da definire | O |
 | Genere o riferimenti musicali | Testo libero breve, senza tassonomia obbligatoria | O |
 | Hai qualcosa da farci ascoltare o vedere? | URL HTTP(S) | O |
-| C'è qualcosa che vorresti raccontarci? | Area di testo | O |
 | Come ti presenti? | Radio: Artista o band; Professionista; Etichetta o management; Organizzazione; Altro / preferisco non specificare | O |
 | Nome dell'artista o dell'organizzazione | Testo breve, pertinente se dichiarato | O |
-| Nome e cognome | Testo | R |
-| Email | Email | R |
-| Telefono | Testo | O |
 
 La compilazione non richiede biografia, descrizione, budget, scelta di professionista, quantità di brani, tracce, specifiche tecniche o date. Eventuali vincoli di budget o scadenza si possono indicare nella nota facoltativa. Il genere resta facoltativo e a testo libero.
 
-Mostrare nell'ordine nome e cognome, email, telefono e il gruppo espandibile «Aggiungi informazioni (facoltativo)», che contiene i campi conoscitivi e il profilo. Indicare la facoltatività una volta nel titolo del gruppo. Nome ed email sono obbligatori, il telefono è facoltativo.
+Al completamento si validano i recapiti obbligatori e i valori facoltativi attivi inseriti. Se un campo non valido è in un accordion richiuso, il form lo apre e porta il focus al controllo da correggere. I valori dei moduli disattivati restano esclusi dalla validazione e dalla richiesta.
 
 «Rivedi le risposte» compare prima di **Richiedi un primo confronto** quando sono presenti informazioni oltre ai recapiti, come una fase, attività, approfondimenti, dati conoscitivi o una preferenza studio. Il riepilogo in linea include soltanto le risposte attive e permette di modificarle senza passaggi obbligatori aggiuntivi. Con i soli recapiti basta rivedere i campi esposti. Preservare protezione della bozza, reset, focus e accessibilità. La conferma dichiara che la richiesta non è stata inviata. Un'eventuale conferma che simula l'invio è ammessa solo nello staging privato con tester informati.
 
@@ -154,7 +160,7 @@ Conservare le route e le destinazioni delle CTA esistenti, incluso `#richiesta`.
 | `richiesta=studi&esigenza=visit` | Richiesta sintetica sopralluogo (§7). |
 | `richiesta=studi` senza esigenza valida | Ingresso sintetico Spazi, scelta utilizzo/visita/informazioni. |
 | `richiesta=collaborazione`, alias `altro` | Richiesta sintetica collaborazione (§7). |
-| `richiesta=orientamento` | Autovalutazione artistica con possibilità evidente di saltarla e chiedere un confronto o scegliere informazioni generali; non montare F10. |
+| `richiesta=orientamento` | Form artistico con recapiti visibili e autovalutazione facoltativa inizialmente aperta. |
 | parametro sconosciuto o assente | Ingresso generico, nessuna preselezione inventata. |
 
 Le CTA Home, About, indice Produzioni, Spazi, Eventi e i collegamenti editoriali devono continuare a raggiungere l'esperienza pertinente. Non alterare route editoriali per uniformare gli slug. Non duplicare il form fra pagine.
@@ -174,7 +180,7 @@ In Contatti «La mia richiesta non riguarda un progetto musicale» apre **Altre 
 
 La scelta di una categoria aggiorna l'URL e la cronologia. Gli ingressi storici restano validi. `richiesta=informazioni` identifica Altre informazioni e `richiesta=studi&esigenza=info` identifica informazioni su spazi e strumentazione. Le voci della cronologia identificano il percorso. Fase, attività, approfondimenti musicali e recapiti restano in memoria nella stessa bozza e tornano disponibili quando pertinenti. Prima di scartare risposte specifiche di una categoria alternativa si chiede conferma. L'annullamento preserva anche il selettore e il focus.
 
-Nei dettagli incorporati il percorso è vincolato alla pagina del servizio. Il dettaglio Eventi mostra la propria richiesta sintetica. I dettagli musicali permettono di ampliare le attività nel loro form. Le azioni per cambiare tipologia e tornare al progetto musicale appartengono a Contatti. Le richieste alternative usano gli stessi recapiti e si completano senza una fase musicale.
+Nei dettagli incorporati il percorso è vincolato alla pagina del servizio. Il dettaglio Eventi mostra la propria richiesta sintetica. I dettagli musicali permettono di ampliare le attività nel loro form. Le azioni per cambiare tipologia e tornare al progetto musicale appartengono a Contatti. Le richieste alternative mostrano recapiti e nota o messaggio prima dei campi specifici e si completano senza una fase musicale. Il messaggio resta obbligatorio per Altre informazioni.
 
 | Ingresso | Raccolta sintetica |
 |---|---|
@@ -199,11 +205,10 @@ Il file `FORMS.md` conserva la specifica operativa storica; se occorre aggiornar
 
 | Scenario | Risultato atteso |
 |---|---|
-| Contatti a 1440, 768 e 390 px, anche in un dettaglio con contenitore più stretto | Una sola sezione aperta, griglia a tre, due o una colonna secondo lo spazio, testi senza troncamenti. |
-| Scelta della fase, poi Continua | La scelta conserva posizione, focus e apertura. Solo Continua richiude la fase con la sua sintesi e sposta il focus alle possibilità. |
-| Idea + nessun modulo | Accesso ai recapiti, nessuna descrizione libera obbligatoria. |
-| Preferisco parlarne direttamente | Terzo radio di Altre situazioni. La selezione lascia focus e sezioni invariati. Vai ai recapiti richiude le sezioni precedenti e mostra la sintesi della scelta. L'eventuale fase precedente è omessa dalle risposte attive. |
-| Apertura manuale dei recapiti | Compilazione minima con nome ed email e autovalutazione omessa. |
+| Contatti a 1440, 768 e 390 px, anche in un dettaglio con contenitore più stretto | Recapiti visibili, padding simmetrico e griglia a tre, due o una colonna secondo lo spazio. |
+| Completamento con nome ed email, con o senza un messaggio | La richiesta artistica si completa anche con autovalutazione e attività vuote. |
+| Apertura indipendente degli accordion e annullamento della fase | Le macroaree sono accessibili senza fase. L'annullamento aggiorna i suggerimenti e conserva attività, approfondimenti, recapiti, focus e posizione. |
+| Valore facoltativo non valido in una sezione richiusa | Il form apre la sezione e porta il focus al campo. |
 | Master definitivi | Vinile, distribuzione, grafica, fotografia, video, promozione e live suggeriti; non vengono preselezionati. |
 | Master definitivi + richiesta mix | Il mix rimane selezionabile fra le altre possibilità. |
 | Selezioni consecutive e gruppo aggiuntivo richiuso | Posizioni e focus stabili. La sintesi permette di tornare al controllo originale. |
@@ -225,4 +230,4 @@ Il file `FORMS.md` conserva la specifica operativa storica; se occorre aggiornar
 
 Restano da confermare con il team l'offerta commerciale, le condizioni di erogazione, l'eventuale supporto amministrativo e i flussi futuri di gestione e invio delle richieste. Le attività del form raccolgono manifestazioni di interesse.
 
-L'audit su `a16c59f` era statico e comprendeva verifiche in memoria. I collaudi locali successivi hanno verificato il codice migrato, i mapping nel browser, l'isolamento nelle build e il comportamento dei brief nel progetto di test separato. Gli esiti della revisione 0.2 si riferiscono agli ambienti locali.
+L'audit su `a16c59f` era statico e comprendeva verifiche in memoria. I collaudi locali successivi hanno verificato il codice migrato, i mapping nel browser, l'isolamento nelle build e il comportamento dei brief nel progetto di test separato. La versione 0.3 riguarda il codice sorgente e il collaudo locale.

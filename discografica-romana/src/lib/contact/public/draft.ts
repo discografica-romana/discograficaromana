@@ -11,7 +11,6 @@ import {
 export type PublicDraft = Readonly<{
   entry: PublicEntry;
   phase?: PublicPhase;
-  skippedPhase: boolean;
   moduleChoices: Readonly<Partial<Record<PublicModule, boolean>>>;
   studioPreference?: PublicStudioPreference | null;
   fieldAnswers: Answers;
@@ -19,7 +18,7 @@ export type PublicDraft = Readonly<{
 }>;
 
 export function createPublicDraft(entry: PublicEntry): PublicDraft {
-  return { entry, skippedPhase: false, moduleChoices: {}, fieldAnswers: {}, edited: false };
+  return { entry, moduleChoices: {}, fieldAnswers: {}, edited: false };
 }
 
 export function changePublicEntry(draft: PublicDraft, entry: PublicEntry, confirmed = false) {
@@ -29,8 +28,9 @@ export function changePublicEntry(draft: PublicDraft, entry: PublicEntry, confir
   const previousKind = draft.entry.kind;
   const nextKind = entry.kind;
   const discarded = previousKind !== 'project' && previousKind !== 'spaces' && previousKind !== nextKind
-    ? visibleFields(publicAlternativeForm(previousKind).steps[0].items, draft.fieldAnswers)
+    ? publicAlternativeForm(previousKind).steps.flatMap(({ items }) => visibleFields(items, draft.fieldAnswers))
       .filter(({ id }) => {
+        if (id.startsWith('public-contact-')) return false;
         const answer = draft.fieldAnswers[id];
         return typeof answer === 'string' ? Boolean(answer.trim()) : Boolean(answer?.length);
       })
@@ -48,14 +48,8 @@ export function changePublicEntry(draft: PublicDraft, entry: PublicEntry, confir
 
 export function choosePublicPhase(draft: PublicDraft, phase: PublicPhase | undefined): PublicDraft {
   if (draft.entry.kind !== 'project') return draft;
-  if (draft.phase === phase && !draft.skippedPhase) return draft;
-  return { ...draft, phase, skippedPhase: false, edited: true };
-}
-
-export function skipPublicPhase(draft: PublicDraft): PublicDraft {
-  if (draft.entry.kind !== 'project') return draft;
-  if (draft.skippedPhase) return draft;
-  return { ...draft, phase: undefined, skippedPhase: true, edited: true };
+  if (draft.phase === phase) return draft;
+  return { ...draft, phase, edited: true };
 }
 
 export function setPublicModule(draft: PublicDraft, module: PublicModule, selected: boolean): PublicDraft {

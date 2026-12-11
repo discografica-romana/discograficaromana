@@ -285,22 +285,16 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         for (const id of choices) {
           const direct = await page.goto(new URL('/contact?richiesta=' + id, base).href);
           assert.equal(direct.status(), 200, id);
-          const target = ['progetto-musicale', 'orientamento'].includes(id) ? 'contact-section-project' : 'contact-path-title';
+          const target = ['progetto-musicale', 'orientamento'].includes(id) ? 'contact-section-contact' : 'contact-path-title';
           await page.locator('#' + target + ':focus').waitFor();
           assert.equal(await page.locator('.contact-selector').count(), 0);
         }
 
         await page.goto(new URL(ask, base).href);
-        await page.locator('#contact-section-project:focus').waitFor();
-        const progress = page.locator('.contact-header progress');
-        const skip = page.getByRole('radio', { name: 'Preferisco parlarne direttamente', exact: true });
-        await skip.focus();
-        await page.keyboard.press('Space');
-        assert.equal(await skip.isChecked(), true);
-        assert.equal(await page.locator('#contact-section-contact').getAttribute('aria-expanded'), 'false');
-        await button('Vai ai recapiti').press('Enter');
         await page.locator('#contact-section-contact:focus').waitFor();
-        assert.equal(await progress.getAttribute('aria-valuetext'), '0 di 3 sezioni completate');
+        await page.keyboard.press('Tab');
+        await field('public-contact-name').and(page.locator(':focus')).waitFor();
+        assert.equal(await page.locator('.contact-header').count(), 0);
         await field('public-contact-name').fill(marker);
         const home = page.locator('header .dr-logo');
         await home.click();
@@ -309,10 +303,8 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
         await home.and(page.locator(':focus')).waitFor();
         assert.equal(await field('public-contact-name').inputValue(), marker);
         await field('public-contact-email').fill('staging-marker@example.test');
-        assert.equal(await progress.getAttribute('aria-valuetext'), '1 di 3 sezioni completate');
         await button('Richiedi un primo confronto').press('Enter');
         await completion.and(page.locator(':focus')).waitFor();
-        assert.equal(await progress.count(), 0);
         await page.waitForURL(new URL('/contact', base).href);
         await page.getByRole('link', { name: 'Torna alla home', exact: true }).click();
         await page.waitForURL(base.href);
@@ -320,7 +312,7 @@ test('Contatti works by keyboard at 1440 and 390 px without sending or storing a
 
         assert.equal(await completion.count(), 0);
         await page.goto(new URL(ask, base).href, { waitUntil: 'networkidle' });
-        await button('I tuoi recapiti').click();
+        await field('public-contact-name').waitFor();
         assert.equal(await field('public-contact-name').inputValue(), '');
         for (const request of requests) {
           assert.equal(new URL(request.url()).origin, base.origin);

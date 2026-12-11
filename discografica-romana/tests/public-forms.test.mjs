@@ -23,7 +23,7 @@ const {
   publicPhases, phaseGroups, publicAreas, publicModules, suggestPublicModules,
   resolvePublicEntry, publicAlternativeEntries, publicAlternativeChoices,
   publicPhaseField, publicModulesField, publicStudioField, videoInterestsField,
-  createPublicDraft, changePublicEntry, choosePublicPhase, skipPublicPhase,
+  createPublicDraft, changePublicEntry, choosePublicPhase,
   setPublicModule, setPublicStudioPreference, setPublicAnswer, inspectPublicDraft
 } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));
 
@@ -62,29 +62,33 @@ test('public catalog covers all phases, macroareas and suggestions without prese
   assert.deepEqual(suggestPublicModules(undefined), []);
 });
 
-test('omission and direct contact produce no phase and preserve other answers', () => {
+test('contact details and message work without a phase, and clearing the phase preserves other answers', () => {
   const generic = withContacts(start());
-  assert.ok(inspectPublicDraft(generic).request);
-  assert.equal(inspectPublicDraft(generic).request.values[publicPhaseField], undefined);
-  const skipped = inspectPublicDraft(skipPublicPhase(generic));
-  assert.ok(skipped.request);
-  assert.equal(skipped.request.values[publicPhaseField], undefined);
-  assert.deepEqual(skipped.suggestedModules, []);
-  const withPhase = choosePublicPhase(generic, 'demo');
+  const view = inspectPublicDraft(generic);
+  assert.ok(view.request);
+  assert.deepEqual(view.sections.map(({ id }) => id), ['contact', 'project', 'possibilities', 'project-info']);
+  assert.deepEqual(view.sections[0].fields.map(({ id }) => id), [
+    'public-contact-name', 'public-contact-email', 'public-contact-phone', 'public-project-note'
+  ]);
+  assert.equal(view.request.values[publicPhaseField], undefined);
+  assert.deepEqual(view.suggestedModules, []);
+  const message = setPublicAnswer(generic, 'public-project-note', 'Messaggio di prova');
+  assert.equal(inspectPublicDraft(message).request.values['public-project-note'], 'Messaggio di prova');
+  const withPhase = choosePublicPhase(message, 'demo');
   const withModule = setPublicModule(withPhase, 'video', true);
-  const directDraft = skipPublicPhase(setPublicAnswer(withModule, videoInterestsField, ['live-session']));
+  const directDraft = choosePublicPhase(setPublicAnswer(withModule, videoInterestsField, ['live-session']), undefined);
   const direct = inspectPublicDraft(directDraft);
   assert.equal(direct.request.values[publicPhaseField], undefined);
   assert.deepEqual(direct.suggestedModules, []);
   assert.deepEqual(direct.request.values[publicModulesField], ['video']);
   assert.deepEqual(direct.request.values[videoInterestsField], ['live-session']);
+  assert.equal(direct.request.values['public-project-note'], 'Messaggio di prova');
   const next = choosePublicPhase(directDraft, 'mastered');
-  assert.equal(next.skippedPhase, false);
   assert.equal(inspectPublicDraft(next).request.values[publicPhaseField], 'mastered');
   const vinyl = inspectPublicDraft(withContacts(start('/services/vinile#richiesta')));
   assert.deepEqual(vinyl.request.values[publicModulesField], ['vinyl']);
   assert.equal(vinyl.request.values[publicPhaseField], undefined);
-  assert.equal(vinyl.sections.length, 3);
+  assert.equal(vinyl.sections.length, 4);
   assert.deepEqual(Object.keys(vinyl.request.values).sort(), [
     'public-contact-email', 'public-contact-name', publicModulesField
   ].sort());
@@ -123,7 +127,7 @@ test('public fields are independent, optional and excluded while their module is
 });
 
 test('optional whitespace is empty, while email and HTTP(S) links still validate', () => {
-  let draft = withContacts(skipPublicPhase(start()));
+  let draft = withContacts(start());
   for (const id of ['public-project-note', 'public-project-references', 'public-project-link', 'public-contact-phone']) {
     draft = setPublicAnswer(draft, id, '  ');
   }

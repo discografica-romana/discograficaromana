@@ -96,8 +96,6 @@ export function suggestPublicModules(phase: PublicPhase | undefined): readonly P
 }
 
 export const publicNavigationCopy = {
-  directContact: 'Preferisco parlarne direttamente',
   alternative: 'La mia richiesta non riguarda un progetto musicale',
-  otherPossibilities: 'Esplora altre attività',
-  addProjectInfo: 'Aggiungi informazioni'
+  otherPossibilities: 'Esplora altre attività'
 } as const;

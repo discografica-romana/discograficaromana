@@ -8,6 +8,8 @@ export const publicModulesField = 'public-project-modules';
 export const publicStudioField = 'public-production-studio-preference';
 export const publicSpacePurposeField = 'public-space-purpose';
 
+const phaseQuestion = 'A che punto si trova il tuo progetto musicale?';
+
 const contactFields = [
   { id: 'public-contact-name', type: 'text', label: 'Nome e cognome', summary: 'contact', required: true },
   { id: 'public-contact-email', type: 'email', label: 'Email', summary: 'contact', required: true },
@@ -15,15 +17,14 @@ const contactFields = [
 ] as const satisfies readonly Field[];
 
 const projectInfo = [
-  { id: 'public-project-type', type: 'radio', label: 'Che cosa stai sviluppando?', summary: 'contact',
+  { id: 'public-project-type', type: 'radio', label: 'Che cosa stai sviluppando?', summary: 'project-info',
     options: options(['single', 'Singolo'], ['ep', 'EP'], ['album', 'Album'], ['live', 'Progetto live'], ['other', 'Altro / da definire']) },
-  { id: 'public-project-references', type: 'text', label: 'Genere o riferimenti musicali', summary: 'contact' },
-  { id: 'public-project-link', type: 'url', label: 'Hai qualcosa da farci ascoltare o vedere?', summary: 'contact' },
-  { id: 'public-project-note', type: 'textarea', label: "C'è qualcosa che vorresti raccontarci?", summary: 'contact' },
-  { id: 'public-project-profile', type: 'radio', label: 'Come ti presenti?', summary: 'contact',
+  { id: 'public-project-references', type: 'text', label: 'Genere o riferimenti musicali', summary: 'project-info' },
+  { id: 'public-project-link', type: 'url', label: 'Hai qualcosa da farci ascoltare o vedere?', summary: 'project-info' },
+  { id: 'public-project-profile', type: 'radio', label: 'Come ti presenti?', summary: 'project-info',
     options: options(['artist', 'Artista o band'], ['professional', 'Professionista'], ['label', 'Etichetta o management'],
       ['organization', 'Organizzazione'], ['other', 'Altro / preferisco non specificare']) },
-  { id: 'public-project-entity', type: 'text', label: "Nome dell'artista o dell'organizzazione", summary: 'contact',
+  { id: 'public-project-entity', type: 'text', label: "Nome dell'artista o dell'organizzazione", summary: 'project-info',
     when: whenSelected('public-project-profile', 'artist', 'professional', 'label', 'organization') }
 ] as const satisfies readonly Field[];
 
@@ -33,8 +34,12 @@ const moduleFields: readonly Field[] = publicModules.flatMap((module) => 'field'
 
 export function publicProjectForm(includeStudioPreference: boolean) {
   const steps: readonly Step[] = [
-    { id: 'project', title: 'Stato di avanzamento', items: [
-      { id: publicPhaseField, type: 'radio', label: 'A che punto si trova il tuo progetto musicale?',
+    { id: 'contact', title: 'I tuoi recapiti', items: [
+      ...contactFields,
+      { id: 'public-project-note', type: 'textarea', label: 'Messaggio', summary: 'contact' }
+    ] },
+    { id: 'project', title: phaseQuestion, items: [
+      { id: publicPhaseField, type: 'radio', label: phaseQuestion,
         summary: 'project', options: publicPhases }
     ] },
     { id: 'possibilities', title: 'Esplora le possibilità', items: [
@@ -44,10 +49,7 @@ export function publicProjectForm(includeStudioPreference: boolean) {
       ...moduleFields,
       ...(includeStudioPreference ? [studioPreferenceField] : [])
     ] },
-    { id: 'contact', title: 'I tuoi recapiti', items: [
-      ...contactFields,
-      { id: 'public-project-info', fields: projectInfo }
-    ] }
+    { id: 'project-info', title: 'Altre informazioni', items: projectInfo }
   ];
   return {
     id: 'project', steps,
@@ -111,14 +113,16 @@ export function publicAlternativeForm(kind: AlternativeKind): RequestDefinition<
   return {
     id: kind,
     steps: [
+      { id: 'contact', title: 'I tuoi recapiti', items: [
+        ...contactFields,
+        { id: 'public-' + kind + '-note', type: 'textarea', label: kind === 'information' ? 'Messaggio' : 'Nota',
+          required: kind === 'information', summary: 'contact' }
+      ] },
       { id: 'request', title, items: [
         ...alternativeFields[kind],
-        { id: 'public-' + kind + '-note', type: 'textarea', label: kind === 'information' ? 'Messaggio' : 'Nota',
-          required: kind === 'information', summary: 'request' },
         { id: 'public-' + kind + '-link', type: 'url', label: 'Link', summary: 'request' }
-      ] },
-      { id: 'contact', title: 'I tuoi recapiti', items: contactFields }
+      ] }
     ],
-    summary: { sections: [{ id: 'request', title, step: 'request' }, { id: 'contact', title: 'I tuoi recapiti', step: 'contact' }] }
+    summary: { sections: [{ id: 'contact', title: 'I tuoi recapiti', step: 'contact' }, { id: 'request', title, step: 'request' }] }
   };
 }
