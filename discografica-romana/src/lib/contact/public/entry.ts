@@ -12,9 +12,9 @@ const detailSources = {
 } as const;
 
 export type PublicDetailSource = (typeof detailSources)[keyof typeof detailSources];
-type PublicContactSource = PublicDetailSource | 'studi' | 'collaborazione' | 'orientamento';
+type PublicContactSource = PublicDetailSource | 'studi' | 'collaborazione' | 'orientamento' | 'informazioni';
 
-export function publicContactHref(...[source, purpose]: [PublicContactSource] | ['studi', 'use' | 'visit']) {
+export function publicContactHref(...[source, purpose]: [PublicContactSource] | ['studi', 'use' | 'visit' | 'info']) {
   const params = new URLSearchParams({ richiesta: source });
   if (purpose) params.set('esigenza', purpose);
   return '/contact?' + params;
@@ -41,6 +41,13 @@ export const publicAlternativeEntries = {
   collaboration: { kind: 'collaboration', source: 'collaborazione' },
   information: { kind: 'information', source: 'alternative' }
 } as const satisfies Record<string, PublicEntry>;
+
+export const publicAlternativeHrefs = {
+  event: publicContactHref('evento'),
+  spaces: publicContactHref('studi'),
+  collaboration: publicContactHref('collaborazione'),
+  information: publicContactHref('informazioni')
+} satisfies Record<keyof typeof publicAlternativeEntries, string>;
 
 const activityModules = {
   writing: 'development',
@@ -92,11 +99,14 @@ export function resolvePublicEntry(url: URL, studioFromCard?: string): PublicEnt
     case 'studi': {
       const purpose = url.searchParams.get('esigenza');
       if (purpose === 'use') return { kind: 'project', source, start: 'possibilities', modules: ['studio'] };
+      if (purpose === 'info') return { kind: 'space-info', source: 'alternative' };
       return { kind: purpose === 'visit' ? 'visit' : 'spaces', source };
     }
     case 'altro':
     case 'collaborazione':
       return publicAlternativeEntries.collaboration;
+    case 'informazioni':
+      return publicAlternativeEntries.information;
     default:
       return { kind: 'project', source: 'generic', start: 'assessment' };
   }

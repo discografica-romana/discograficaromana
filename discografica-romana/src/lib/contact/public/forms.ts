@@ -69,8 +69,6 @@ export const publicSpacePurposes = [
   { value: 'info', label: 'Informazioni su spazi e strumentazione' }
 ] as const;
 
-export type PublicSpacePurpose = (typeof publicSpacePurposes)[number]['value'];
-
 export const publicAlternativeChoices = [
   { value: 'event', label: 'Eventi e progetti culturali' },
   { value: 'spaces', label: 'Spazi' },

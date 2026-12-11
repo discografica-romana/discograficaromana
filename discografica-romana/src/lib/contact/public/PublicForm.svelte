@@ -6,10 +6,10 @@
   import SectionDisclosure from '../SectionDisclosure.svelte';
   import { phaseGroups, publicAreas, publicModules, publicNavigationCopy, publicPhases, type PublicModule } from './catalog';
   import {
-    choosePublicPhase, choosePublicSpace, inspectPublicDraft, setPublicAnswer, setPublicModule,
+    choosePublicPhase, inspectPublicDraft, setPublicAnswer, setPublicModule,
     setPublicStudioPreference, skipPublicPhase, type PublicDraft
   } from './draft';
-  import { publicStudioPreferences } from './entry';
+  import { publicContactHref, publicStudioPreferences } from './entry';
   import { publicModulesField, publicPhaseField, publicSpacePurposes, publicStudioField } from './forms';
 
   let { draft, view, embedded, onupdate, oncomplete, onalternative }: {
@@ -35,7 +35,8 @@
   let project = $derived(view.form.id === 'project');
   let action = $derived('action' in view.form.summary ? view.form.summary.action : 'Completa la richiesta');
   let context = $derived(draft.entry.kind === 'project' ? draft.entry : undefined);
-  let contextualTitle = $derived(context?.source === 'studi' || draft.entry.kind === 'spaces'
+  let studioUse = $derived(context?.source === 'studi');
+  let contextualTitle = $derived(studioUse
     ? 'Utilizzo degli studi'
     : productions.find(({ id }) => id === context?.source && (id !== 'progetto-musicale' || embedded))?.label);
   let title = $derived(project ? contextualTitle ?? 'Parliamone' : view.form.steps[0].title);
@@ -45,7 +46,6 @@
   let preferred = $derived.by(() => {
     if (draft.phase) return view.suggestedModules;
     const ids = new Set<PublicModule>([...(context?.modules ?? []), ...(context?.related ?? [])]);
-    if (draft.entry.kind === 'spaces' && draft.spacePurpose === 'use') ids.add('studio');
     for (const module of publicModules) {
       if (context?.areas?.includes(module.area)) ids.add(module.value);
     }
@@ -152,17 +152,6 @@
     }
   }
 
-  function chooseSpace(purpose: (typeof publicSpacePurposes)[number]['value'] | undefined) {
-    const next = choosePublicSpace(draft, purpose);
-    const kind = inspectPublicDraft(next).form.id;
-    opened = {};
-    touched = {};
-    tried = false;
-    possibilitiesSkipped = false;
-    onupdate(next);
-    reach(kind === 'project' ? 'possibilities' : 'request');
-  }
-
   async function clearStudio() {
     onupdate(setPublicStudioPreference(draft, null));
     await focus('contact-field-' + publicStudioField, 'nearest');
@@ -186,7 +175,7 @@
 {#snippet alternativeLink()}
   {#if onalternative}
     <button id="public-alternative-switch" type="button" class="dr-text-link contact-link" onclick={onalternative}>
-      {project ? publicNavigationCopy.alternative : 'Esplora altre richieste'}
+      {project && !studioUse ? publicNavigationCopy.alternative : 'Cambia tipologia di richiesta'}
     </button>
   {/if}
 {/snippet}
@@ -198,11 +187,16 @@
 {/snippet}
 
 {#if onalternative && !shortcutInAssessment}
-  <div class="dr-actions public-switch">{@render alternativeLink()}</div>
+  <div class="dr-actions public-switch">
+    {@render alternativeLink()}
+    {#if !project || studioUse}
+      <a class="dr-text-link contact-link" href="/contact">Torna al progetto musicale</a>
+    {/if}
+  </div>
 {/if}
 
-{#if draft.entry.kind === 'spaces' && view.form.id !== 'spaces'}
-  <button type="button" class="dr-text-link contact-link public-switch" onclick={() => chooseSpace(undefined)}>Cambia esigenza</button>
+{#if !embedded && (studioUse || view.form.id === 'visit' || view.form.id === 'space-info')}
+  <a class="dr-text-link contact-link public-switch" href={publicContactHref('studi')}>Cambia esigenza</a>
 {/if}
 
 {#snippet control(field: (typeof view.sections)[number]['fields'][number], errors: Record<string, string>, markOptional = field.id !== publicPhaseField)}
@@ -229,9 +223,9 @@
 {#if view.form.id === 'spaces'}
   <ul class="contact-choices">
     {#each publicSpacePurposes as purpose (purpose.value)}
-      <li><button type="button" class="contact-choice" onclick={() => chooseSpace(purpose.value)}>
+      <li><a class="contact-choice" href={publicContactHref('studi', purpose.value)}>
         <span class="contact-choice-title">{purpose.label}</span><span aria-hidden="true">→</span>
-      </button></li>
+      </a></li>
     {/each}
   </ul>
 {:else}

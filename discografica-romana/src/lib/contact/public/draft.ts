@@ -5,14 +5,13 @@ import { publicModules, suggestPublicModules, videoInterestsField, type PublicMo
 import type { PublicEntry, PublicRequestKind, PublicStudioPreference } from './entry';
 import {
   publicAlternativeForm, publicModulesField, publicPhaseField, publicProjectForm, publicSpacesForm,
-  publicStudioField, type PublicSpacePurpose
+  publicStudioField
 } from './forms';
 
 export type PublicDraft = Readonly<{
   entry: PublicEntry;
   phase?: PublicPhase;
   skippedPhase: boolean;
-  spacePurpose?: PublicSpacePurpose;
   moduleChoices: Readonly<Partial<Record<PublicModule, boolean>>>;
   studioPreference?: PublicStudioPreference | null;
   fieldAnswers: Answers;
@@ -26,34 +25,46 @@ export function createPublicDraft(entry: PublicEntry): PublicDraft {
 export function changePublicEntry(draft: PublicDraft, entry: PublicEntry, confirmed = false) {
   // The resolver emits contextual choices in catalog order, regardless of query order.
   if (JSON.stringify(draft.entry) === JSON.stringify(entry)) return { status: 'unchanged', draft } as const;
-  if (draft.edited && !confirmed) return { status: 'confirmation-required', draft } as const;
-  return { status: 'applied', draft: { ...draft, entry } } as const;
+  const next = { ...draft, entry };
+  const previousKind = draft.entry.kind;
+  const nextKind = entry.kind;
+  const discarded = previousKind !== 'project' && previousKind !== 'spaces' && previousKind !== nextKind
+    ? visibleFields(publicAlternativeForm(previousKind).steps[0].items, draft.fieldAnswers)
+      .filter(({ id }) => {
+        const answer = draft.fieldAnswers[id];
+        return typeof answer === 'string' ? Boolean(answer.trim()) : Boolean(answer?.length);
+      })
+    : [];
+  if (!confirmed) {
+    if (discarded.length) return { status: 'confirmation-required', reason: 'answers', draft } as const;
+    if (draft.edited && previousKind === 'project' && nextKind === 'project' && entry.source !== 'generic') {
+      return { status: 'confirmation-required', reason: 'context', draft } as const;
+    }
+  }
+  const fieldAnswers = { ...draft.fieldAnswers };
+  for (const { id } of discarded) delete fieldAnswers[id];
+  return { status: 'applied', draft: { ...next, fieldAnswers } } as const;
 }
 
 export function choosePublicPhase(draft: PublicDraft, phase: PublicPhase | undefined): PublicDraft {
-  if (requestKind(draft) !== 'project') return draft;
+  if (draft.entry.kind !== 'project') return draft;
   if (draft.phase === phase && !draft.skippedPhase) return draft;
   return { ...draft, phase, skippedPhase: false, edited: true };
 }
 
 export function skipPublicPhase(draft: PublicDraft): PublicDraft {
-  if (requestKind(draft) !== 'project') return draft;
+  if (draft.entry.kind !== 'project') return draft;
   if (draft.skippedPhase) return draft;
   return { ...draft, phase: undefined, skippedPhase: true, edited: true };
 }
 
-export function choosePublicSpace(draft: PublicDraft, purpose: PublicSpacePurpose | undefined): PublicDraft {
-  if (draft.entry.kind !== 'spaces' || draft.spacePurpose === purpose) return draft;
-  return { ...draft, spacePurpose: purpose, edited: true };
-}
-
 export function setPublicModule(draft: PublicDraft, module: PublicModule, selected: boolean): PublicDraft {
-  if (requestKind(draft) !== 'project' || draft.moduleChoices[module] === selected) return draft;
+  if (draft.entry.kind !== 'project' || draft.moduleChoices[module] === selected) return draft;
   return { ...draft, moduleChoices: { ...draft.moduleChoices, [module]: selected }, edited: true };
 }
 
 export function setPublicStudioPreference(draft: PublicDraft, preference: PublicStudioPreference | null): PublicDraft {
-  if (requestKind(draft) !== 'project' || draft.studioPreference === preference) return draft;
+  if (draft.entry.kind !== 'project' || draft.studioPreference === preference) return draft;
   return { ...draft, studioPreference: preference, edited: true };
 }
 
@@ -67,39 +78,29 @@ export function setPublicAnswer(draft: PublicDraft, id: string, value: string | 
   return { ...draft, fieldAnswers: { ...draft.fieldAnswers, [id]: value }, edited: true };
 }
 
-function requestKind({ entry, spacePurpose }: PublicDraft): PublicRequestKind {
-  if (entry.kind !== 'spaces') return entry.kind;
-  switch (spacePurpose) {
-    case 'use': return 'project';
-    case 'visit': return 'visit';
-    case 'info': return 'space-info';
-    default: return 'spaces';
-  }
-}
-
 function currentForm(draft: PublicDraft): {
   form: ReturnType<typeof publicProjectForm> | RequestDefinition<Exclude<PublicRequestKind, 'project'>>;
   answers: Answers;
   selectedModules: readonly PublicModule[];
 } {
-  const kind = requestKind(draft);
+  const kind = draft.entry.kind;
   if (kind === 'spaces') return { form: publicSpacesForm, answers: {}, selectedModules: [] };
   if (kind !== 'project') return { form: publicAlternativeForm(kind), answers: draft.fieldAnswers, selectedModules: [] };
 
-  const projectEntry = draft.entry.kind === 'project' ? draft.entry : undefined;
-  const contextualModules = projectEntry?.modules ?? (draft.entry.kind === 'spaces' ? ['studio'] : []);
+  const projectEntry = draft.entry;
+  const contextualModules = projectEntry.modules ?? [];
   const selectedModules = publicModules.filter(({ value }) => draft.moduleChoices[value] ?? contextualModules.includes(value))
     .map(({ value }) => value);
-  const studio = draft.studioPreference === undefined ? projectEntry?.studioPreference : draft.studioPreference;
+  const studio = draft.studioPreference === undefined ? projectEntry.studioPreference : draft.studioPreference;
 
   const answers: Answers = {
     ...draft.fieldAnswers,
     [publicPhaseField]: draft.phase,
     [publicModulesField]: selectedModules,
     [publicStudioField]: studio ?? undefined,
-    [videoInterestsField]: draft.fieldAnswers[videoInterestsField] ?? projectEntry?.videoInterests
+    [videoInterestsField]: draft.fieldAnswers[videoInterestsField] ?? projectEntry.videoInterests
   };
-  return { form: publicProjectForm(draft.studioPreference !== undefined || Boolean(projectEntry?.studioPreference)),
+  return { form: publicProjectForm(draft.studioPreference !== undefined || Boolean(projectEntry.studioPreference)),
     answers, selectedModules };
 }
 

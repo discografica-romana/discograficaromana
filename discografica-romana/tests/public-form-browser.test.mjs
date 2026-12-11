@@ -17,6 +17,7 @@ const routes = [
   ['/services/distribuzione-uscita', 'distribution'], ['/services/eventi-progetti-culturali', 'event']
 ];
 const button = (page, name) => page.getByRole('button', { name, exact: true });
+const link = (page, name) => page.getByRole('link', { name, exact: true });
 const field = (page, id) => page.locator('#contact-field-public-' + id);
 const module = (page, id) => page.locator('#public-module-' + id);
 const section = (page, id) => page.locator('#contact-section-' + id);
@@ -260,7 +261,12 @@ for (const width of [1440, 768, 390]) {
       await checkLayout(page);
       if (['residency', 'vinyl', 'distribution'].includes(kind)) assert.deepEqual(await selected(page), [kind]);
       if (kind === 'assessment') assert.equal(await stage(page, 'idea').isVisible(), true);
-      if (kind === 'event') assert.equal(await page.getByRole('radio', { name: 'Workshop', exact: true }).isVisible(), true);
+      if (kind === 'event') {
+        assert.equal(await page.getByRole('radio', { name: 'Workshop', exact: true }).isVisible(), true);
+        await screenshot(page, 'eventi-incorporato-' + width + '.png');
+      }
+      assert.equal(await button(page, 'Cambia tipologia di richiesta').count(), 0);
+      assert.equal(await link(page, 'Torna al progetto musicale').count(), 0);
       if (kind === 'audio') {
         assert.equal(await module(page, 'mix').isVisible(), true);
         assert.equal(await module(page, 'mix').isChecked(), false);
@@ -420,17 +426,17 @@ test('synthetic alternatives, main calls to action and exit protection', () => s
   await completion(page).waitFor();
 
   await open(page, '/contact?richiesta=studi&esigenza=malformed');
-  await button(page, 'Utilizzare uno studio').click();
+  await link(page, 'Utilizzare uno studio').click();
   assert.deepEqual(await selected(page), ['studio']);
-  await button(page, 'Cambia esigenza').click();
-  await button(page, 'Informazioni su spazi e strumentazione').click();
+  await link(page, 'Cambia esigenza').click();
+  await link(page, 'Informazioni su spazi e strumentazione').click();
   await contacts(page);
   await button(page, 'Completa la richiesta').click();
   await completion(page).waitFor();
 
   await open(page);
   await button(page, 'La mia richiesta non riguarda un progetto musicale').click();
-  await button(page, 'Altre informazioni').click();
+  await link(page, 'Altre informazioni').click();
   assert.equal(await stage(page, 'idea').count(), 0);
   await contacts(page);
   await button(page, 'Completa la richiesta').click();
@@ -445,4 +451,89 @@ test('synthetic alternatives, main calls to action and exit protection', () => s
   assert.equal(await field(page, 'information-note').inputValue(), 'Messaggio sintetico');
   await button(page, 'Completa la richiesta').click();
   await completion(page).waitFor();
+}));
+
+for (const width of [1440, 768, 390]) {
+  test('explicit return from alternative categories preserves the musical draft at ' + width, () => scenario(width, async (page) => {
+    const change = button(page, 'Cambia tipologia di richiesta');
+    const selector = page.getByRole('region', { name: 'Altre richieste', exact: true });
+    const alternate = button(page, 'La mia richiesta non riguarda un progetto musicale');
+    const title = page.locator('#contact-path-title');
+    const back = link(page, 'Torna al progetto musicale');
+    await open(page);
+    await stage(page, 'mastered').check();
+    await section(page, 'contact').click();
+    await contacts(page);
+    await field(page, 'contact-phone').fill('060000001');
+    await alternate.press('Enter');
+    await selector.getByRole('heading').and(page.locator(':focus')).waitFor();
+    await checkLayout(page);
+    await screenshot(page, 'altre-richieste-' + width + '.png');
+    await page.keyboard.press('Escape');
+    await alternate.and(page.locator(':focus')).waitFor();
+    assert.equal(await stage(page, 'mastered').isChecked(), true);
+    assert.equal(await field(page, 'contact-phone').inputValue(), '060000001');
+    await alternate.click();
+    await selector.getByRole('link', { name: 'Eventi e progetti culturali', exact: true }).click();
+    await title.and(page.locator(':focus')).waitFor();
+    await screenshot(page, 'categoria-eventi-' + width + '.png');
+    await change.click();
+    await selector.getByRole('link', { name: 'Torna al progetto musicale', exact: true }).click();
+    await checkSectionFocus(page, 'project');
+    assert.equal(new URL(page.url()).search, '');
+    assert.equal(await stage(page, 'mastered').isChecked(), true);
+    await alternate.click();
+    await selector.getByRole('link', { name: 'Collaborazioni', exact: true }).click();
+    await back.click();
+    await checkSectionFocus(page, 'project');
+    assert.equal(await field(page, 'contact-phone').inputValue(), '060000001');
+  }));
+}
+
+test('alternative URLs, confirmation, history and studio use share one request at a time', () => scenario(1440, async (page) => {
+  await open(page, '/contact?richiesta=evento');
+  await contacts(page);
+  await field(page, 'event-note').fill('Nota specifica di prova');
+  const back = link(page, 'Torna al progetto musicale');
+  const change = button(page, 'Cambia tipologia di richiesta');
+  const selector = page.getByRole('region', { name: 'Altre richieste', exact: true });
+  await change.click();
+  const returnFromSelector = selector.getByRole('link', { name: 'Torna al progetto musicale', exact: true });
+  await returnFromSelector.click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await returnFromSelector.and(page.locator(':focus')).waitFor();
+  assert.match(page.url(), /richiesta=evento$/);
+  await page.keyboard.press('Escape');
+  await change.and(page.locator(':focus')).waitFor();
+  assert.equal(await field(page, 'event-note').inputValue(), 'Nota specifica di prova');
+  await back.click();
+  await button(page, 'Abbandona e cambia tipologia').click();
+  await checkSectionFocus(page, 'project');
+  assert.equal(new URL(page.url()).search, '');
+  await page.goBack();
+  await field(page, 'event-note').waitFor();
+  assert.equal(await field(page, 'event-note').inputValue(), '');
+  assert.equal(await field(page, 'contact-name').inputValue(), 'DrSyntheticMarker');
+  await page.goForward();
+  await checkSectionFocus(page, 'project');
+
+  await button(page, 'La mia richiesta non riguarda un progetto musicale').click();
+  for (const [label, search] of [
+    ['Spazi', 'studi'], ['Altre informazioni', 'informazioni'], ['Collaborazioni', 'collaborazione'], ['Eventi e progetti culturali', 'evento']
+  ]) {
+    await selector.getByRole('link', { name: label, exact: true }).click();
+    await page.waitForURL(new URL('/contact?richiesta=' + search, base).href);
+    await change.click();
+  }
+  await selector.getByRole('link', { name: 'Spazi', exact: true }).click();
+  await link(page, 'Utilizzare uno studio').click();
+  await page.waitForURL(new URL('/contact?richiesta=studi&esigenza=use', base).href);
+  assert.deepEqual(await selected(page), ['studio']);
+  await advanceActivities(page);
+  assert.equal(await field(page, 'contact-email').inputValue(), 'dr-marker@example.test');
+  await back.click();
+  await checkSectionFocus(page, 'project');
+  assert.equal(new URL(page.url()).search, '');
+  assert.deepEqual(await selected(page), []);
 }));

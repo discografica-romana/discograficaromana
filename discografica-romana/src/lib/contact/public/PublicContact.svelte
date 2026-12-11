@@ -5,9 +5,8 @@
   import Completion from '../Completion.svelte';
   import ExitDialog from '../ExitDialog.svelte';
   import { focusContact as focus } from '../focus';
-  import { publicNavigationCopy } from './catalog';
   import { changePublicEntry, createPublicDraft, inspectPublicDraft, setPublicStudioPreference, type PublicDraft } from './draft';
-  import { publicAlternativeEntries, resolvePublicEntry, type PublicEntry, type PublicStudioPreference } from './entry';
+  import { publicAlternativeHrefs, resolvePublicEntry, type PublicEntry, type PublicStudioPreference } from './entry';
   import { publicAlternativeChoices, publicStudioField } from './forms';
   import PublicForm from './PublicForm.svelte';
   import '../contact.css';
@@ -35,16 +34,24 @@
     draft = next;
   }
 
-  function applyEntry(entry: PublicEntry, confirmed = false) {
-    const next = changePublicEntry(draft, entry, confirmed);
-    if (next.status === 'confirmation-required') {
-      askContext(() => applyEntry(entry, true));
-      return;
-    }
-    const changeLayout = draft.entry.kind !== entry.kind;
-    draft = next.draft;
+  function openAlternatives() {
+    alternatives = true;
+    void focus('public-alternative-title');
+  }
+
+  function dismissAlternatives(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.defaultPrevented || !alternatives || pending) return;
+    event.preventDefault();
     alternatives = false;
-    if (changeLayout) formVersion += 1;
+    void focus('public-alternative-switch');
+  }
+
+  function closeSelectorOnCurrentUrl(event: MouseEvent) {
+    const link = event.currentTarget;
+    if (!(link instanceof HTMLAnchorElement) || link.href !== page.url.href ||
+      event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    alternatives = false;
     void focusFormStart();
   }
 
@@ -90,7 +97,8 @@
     }
     const from = navigation.from?.url;
     const samePage = !navigation.willUnload && target.url.pathname === from?.pathname;
-    if (samePage && from && JSON.stringify(resolvePublicEntry(from)) === JSON.stringify(resolvePublicEntry(target.url))) return;
+    const change = samePage ? changePublicEntry(draft, resolvePublicEntry(target.url)) : undefined;
+    if (change && change.status !== 'confirmation-required') return;
 
     navigation.cancel();
     if (pending) return;
@@ -107,7 +115,13 @@
         });
       }
     };
-    if (samePage) askContext(run);
+    if (change?.status === 'confirmation-required' && change.reason === 'answers') pending = {
+      title: 'Vuoi abbandonare le risposte di questa tipologia?',
+      message: 'Le risposte specifiche di questa richiesta andranno perse. I recapiti e i dati del progetto musicale verranno conservati.',
+      action: 'Abbandona e cambia tipologia',
+      run
+    };
+    else if (samePage) askContext(run);
     else pending = {
       title: 'Vuoi abbandonare la richiesta?',
       message: 'Hai iniziato a compilare il form. Se esci da questa pagina, le modifiche non verranno conservate.',
@@ -121,7 +135,6 @@
     if (!to) return;
     if (type !== 'enter' && from) {
       const entry = resolvePublicEntry(to.url);
-      const previous = resolvePublicEntry(from.url);
       if (from.url.pathname !== to.url.pathname) {
         // SvelteKit can reuse the detail component for another service slug.
         draft = createPublicDraft(entry);
@@ -129,9 +142,17 @@
         formVersion += 1;
         completed = false;
         if (embedded && to.url.hash === '#richiesta') void focusFormStart();
-      } else if (JSON.stringify(previous) !== JSON.stringify(entry)) {
-        completed = false;
-        applyEntry(entry, true);
+      } else if (from.url.search !== to.url.search) {
+        const change = changePublicEntry(draft, entry, true);
+        if (change.status === 'applied') {
+          if (view.form.id !== inspectPublicDraft(change.draft).form.id) formVersion += 1;
+          draft = change.draft;
+          completed = false;
+        }
+        if (change.status === 'applied' || alternatives) {
+          alternatives = false;
+          void focusFormStart();
+        }
       }
     }
     if (embedded && type === 'enter' && to.url.hash === '#richiesta') void focusFormStart();
@@ -154,6 +175,8 @@
   }
 </script>
 
+<svelte:window onkeydown={dismissAlternatives} />
+
 {#if !completed}{@render intro?.()}{/if}
 <div id={embedded ? 'richiesta' : undefined} tabindex="-1"
   class="contact-experience" class:dr-wrap={!embedded} class:dr-page-body={!embedded}>
@@ -164,26 +187,20 @@
       <section class="contact-panel" aria-labelledby="contact-path-title" hidden={alternatives}>
         {#key formVersion}
           <PublicForm bind:this={form} {draft} {view} {embedded} onupdate={update} oncomplete={complete}
-            onalternative={!embedded || draft.entry.kind === 'project' ? () => {
-              alternatives = true;
-              void focus('public-alternative-title');
-            } : undefined} />
+            onalternative={!embedded ? openAlternatives : undefined} />
         {/key}
       </section>
       {#if alternatives}
         <section class="contact-panel" aria-labelledby="public-alternative-title">
-          <h2 id="public-alternative-title" tabindex="-1">{publicNavigationCopy.alternative}</h2>
+          <h2 id="public-alternative-title" tabindex="-1">Altre richieste</h2>
           <ul class="contact-choices">
             {#each publicAlternativeChoices as choice (choice.value)}
-              <li><button class="contact-choice" type="button" onclick={() => applyEntry(publicAlternativeEntries[choice.value])}>
+              <li><a class="contact-choice" href={publicAlternativeHrefs[choice.value]} onclick={closeSelectorOnCurrentUrl}>
                 <span class="contact-choice-title">{choice.label}</span><span aria-hidden="true">→</span>
-              </button></li>
+              </a></li>
             {/each}
           </ul>
-          <button type="button" class="dr-text-link contact-link" onclick={() => {
-            alternatives = false;
-            void focus('public-alternative-switch');
-          }}>Torna alla compilazione</button>
+          <a class="dr-text-link contact-link" href="/contact" onclick={closeSelectorOnCurrentUrl}>Torna al progetto musicale</a>
         </section>
       {/if}
     </div>

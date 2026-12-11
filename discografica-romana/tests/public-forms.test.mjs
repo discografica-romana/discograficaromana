@@ -23,7 +23,7 @@ const {
   publicPhases, phaseGroups, publicAreas, publicModules, suggestPublicModules,
   resolvePublicEntry, publicAlternativeEntries, publicAlternativeChoices,
   publicPhaseField, publicModulesField, publicStudioField, videoInterestsField,
-  createPublicDraft, changePublicEntry, choosePublicPhase, skipPublicPhase, choosePublicSpace,
+  createPublicDraft, changePublicEntry, choosePublicPhase, skipPublicPhase,
   setPublicModule, setPublicStudioPreference, setPublicAnswer, inspectPublicDraft
 } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));
 
@@ -236,7 +236,7 @@ test('alternative requests share only contact fields and complete without assess
   assert.deepEqual(publicAlternativeChoices.map(({ value }) => value), Object.keys(publicAlternativeEntries));
   const spaces = createPublicDraft(publicAlternativeEntries.spaces);
   assert.equal(inspectPublicDraft(spaces).request, undefined);
-  const use = inspectPublicDraft(withContacts(choosePublicSpace(spaces, 'use')));
+  const use = inspectPublicDraft(withContacts(start('/contact?richiesta=studi&esigenza=use')));
   assert.deepEqual(use.request.values[publicModulesField], ['studio']);
   assert.equal(use.request.values[publicPhaseField], undefined);
 
@@ -244,8 +244,7 @@ test('alternative requests share only contact fields and complete without assess
     createPublicDraft(publicAlternativeEntries.event),
     createPublicDraft(publicAlternativeEntries.collaboration),
     start('/contact?richiesta=studi&esigenza=visit'),
-    choosePublicSpace(spaces, 'visit'),
-    choosePublicSpace(spaces, 'info')
+    start('/contact?richiesta=studi&esigenza=info')
   ];
   for (const draft of alternatives) {
     const view = inspectPublicDraft(withContacts(draft));
@@ -266,7 +265,7 @@ test('public field identifiers do not collide and the public module graph has no
   const projectView = inspectPublicDraft(setPublicAnswer(project, 'public-project-profile', 'organization'));
   const all = [projectView, ...Object.values(publicAlternativeEntries).map((value) => inspectPublicDraft(createPublicDraft(value))),
     inspectPublicDraft(start('/contact?richiesta=studi&esigenza=visit')),
-    inspectPublicDraft(choosePublicSpace(createPublicDraft(publicAlternativeEntries.spaces), 'info'))];
+    inspectPublicDraft(start('/contact?richiesta=studi&esigenza=info'))];
   const ids = all.flatMap((view) => details(view).map(({ id }) => id)).filter((id) => !id.startsWith('public-contact-'));
   assert.ok(ids.every((id) => id.startsWith('public-')));
   assert.equal(new Set(ids).size, ids.length);
@@ -275,4 +274,20 @@ test('public field identifiers do not collide and the public module graph has no
   const unexpected = inputs.filter((file) =>
     file !== '<stdin>' && !file.includes('/contact/public/') && !shared.some((name) => file.endsWith('/' + name)));
   assert.deepEqual(unexpected, []);
+});
+
+test('alternative navigation preserves the project and contacts and guards incompatible answers', () => {
+  const generic = entry('/contact');
+  const project = setPublicModule(choosePublicPhase(withContacts(start()), 'recorded'), 'video', true);
+  const { draft: event } = changePublicEntry(project, entry('/contact?richiesta=evento'));
+  assert.equal(event.entry.kind, 'event');
+  const answered = setPublicAnswer(event, 'public-event-note', 'Nota di test');
+  assert.equal(changePublicEntry(answered, generic).reason, 'answers');
+  const { draft: restored } = changePublicEntry(answered, generic, true);
+  const view = inspectPublicDraft(restored);
+  assert.equal(view.request.values[publicPhaseField], 'recorded');
+  assert.deepEqual(view.selectedModules, ['video']);
+  assert.equal(restored.fieldAnswers['public-contact-email'], project.fieldAnswers['public-contact-email']);
+  assert.equal(restored.fieldAnswers['public-event-note'], undefined);
+  assert.equal(entry('/contact?richiesta=informazioni').kind, 'information');
 });

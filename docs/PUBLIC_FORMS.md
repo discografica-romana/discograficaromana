@@ -1,12 +1,14 @@
 # PUBLIC_FORMS.md — Discografica Romana
 
-**Versione 0.2.** Specifica del percorso pubblico modulare, aggiornata con la revisione 05.1 dell'accesso ai recapiti. Contatti e i sette dettagli usano lo stesso percorso pubblico. I dieci brief storici sono specificati in [FORMS.md](FORMS.md) e coperti dalla suite operativa isolata.
+**Versione 0.2.** Specifica del percorso pubblico modulare, aggiornata con la revisione 05.2 della navigazione tra richieste. Contatti e i sette dettagli condividono il motore pubblico. I dieci brief storici sono specificati in [FORMS.md](FORMS.md) e coperti dalla suite operativa isolata.
 
-**Riferimenti.** Feedback T001–T005 e R001, specifiche delle Fasi 03–05.1, audit della revisione `a16c59f` (547 coppie percorso–campo, 7 form incorporati).
+**Riferimenti.** Feedback T001–T005 e R001, specifiche delle Fasi 03–05.2, audit della revisione `a16c59f` (547 coppie percorso–campo, 7 form incorporati).
 
 **Collaudo locale della Fase 05.** Completati il controllo Svelte, le build ordinaria e staging, le verifiche di isolamento dei brief e il collaudo del form in Chromium a 1440, 768 e 390 px su entrambe le build locali. Verificati anche la tastiera, il focus, gli ingressi storici, le conferme sulla bozza e la cronologia. La suite del Worker di staging ha verificato il perimetro di route approvato a 1440 e 390 px. Nel progetto isolato sono passati tutti i 46 scenari comportamentali dei brief conservati. La verifica dello schema conta dieci brief e 547 coppie percorso–campo.
 
 **Collaudo locale della Fase 05.1.** La revisione è stata verificata con il controllo Svelte, entrambe le build, i test di registro e isolamento e le suite Chromium sullo staging locale. I percorsi di accesso diretto e apertura manuale dei recapiti sono stati provati a 1440, 768 e 390 px.
+
+**Collaudo locale della Fase 05.2.** Le suite Chromium sullo staging locale hanno verificato il ritorno esplicito al progetto musicale, la cronologia, la protezione delle risposte e i sette form incorporati. Tastiera, focus e layout sono stati verificati a 1440, 768 e 390 px.
 
 **Ambienti distribuiti.** La revisione riguarda il codice sorgente e il collaudo locale. Questa fase non verifica o aggiorna lo staging distribuito, né autorizza il deploy. La conferma locale dichiara che la richiesta non è stata inviata. Le decisioni commerciali aperte sono elencate al §10.
 
@@ -168,7 +170,11 @@ Non usare `getPath` operativo per risolvere ingressi pubblici. I nuovi ID pubbli
 
 ## 7. Richieste non riconducibili a un progetto musicale
 
-Accesso secondario visibile nella pagina Contatti e da CTA contestuali. Queste richieste non obbligano a dichiarare una fase del progetto musicale e usano il medesimo motore pubblico e gli stessi recapiti. Non ripristinare F07–F10 integrali.
+In Contatti «La mia richiesta non riguarda un progetto musicale» apre **Altre richieste**. Ogni categoria offre **Cambia tipologia di richiesta** per riaprire il selettore e **Torna al progetto musicale** per raggiungere l'autovalutazione generica su `/contact`. Il selettore offre lo stesso ritorno esplicito. Aprirlo o chiuderlo con Escape mantiene il form attivo, la bozza e gli URL. Escape riporta il focus all'azione di apertura.
+
+La scelta di una categoria aggiorna l'URL e la cronologia. Gli ingressi storici restano validi. `richiesta=informazioni` identifica Altre informazioni e `richiesta=studi&esigenza=info` identifica informazioni su spazi e strumentazione. Le voci della cronologia identificano il percorso. Fase, attività, approfondimenti musicali e recapiti restano in memoria nella stessa bozza e tornano disponibili quando pertinenti. Prima di scartare risposte specifiche di una categoria alternativa si chiede conferma. L'annullamento preserva anche il selettore e il focus.
+
+Nei dettagli incorporati il percorso è vincolato alla pagina del servizio. Il dettaglio Eventi mostra la propria richiesta sintetica. I dettagli musicali permettono di ampliare le attività nel loro form. Le azioni per cambiare tipologia e tornare al progetto musicale appartengono a Contatti. Le richieste alternative usano gli stessi recapiti e si completano senza una fase musicale.
 
 | Ingresso | Raccolta sintetica |
 |---|---|
