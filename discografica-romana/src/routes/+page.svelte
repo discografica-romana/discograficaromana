@@ -97,6 +97,7 @@
         <li>
           {#if member.logo}<img class="network-logo" src={member.logo} alt="" loading="lazy" />{/if}
           <h3>{#if member.href}<a href={member.href}>{member.title}</a>{:else}{member.title}{/if}</h3>
+          {#if member.activity}<p>{member.activity}</p>{/if}
           <p>{member.summary}</p>
         </li>
       {/each}

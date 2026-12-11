@@ -34,11 +34,11 @@
   <div class="dr-grid dr-grid-three">
     {#each magazinePreviews as preview}
       <ContentCard title={preview?.title ?? 'Titolo del contenuto'} href={preview?.href}
-        meta={preview ? [preview.category, preview.format].filter(Boolean).join(' · ') : demo}>
+        meta={preview ? [preview.category, preview.format].filter(Boolean).join(' · ') : demo} summary={preview?.summary}>
         {#snippet media()}<HomeMedia image={preview?.image} ratio="4/3" />{/snippet}
         {#snippet details()}
           {#if preview}
-            {#if preview.byline}<p>{preview.byline}</p>{/if}
+            {#if preview.producers}<p>Prodotto da {preview.producers}</p>{/if}
             {#if preview.date}<p><time datetime={preview.date}>{formatDate(preview.date)}</time></p>{/if}
             {#if preview.platforms}
               <div class="dr-actions">

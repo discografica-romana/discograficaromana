@@ -14,6 +14,8 @@ const residents = {
 const neel = 'Neel';
 const artistSlugs = ['marco-russo', 'neel', 'numa-e-i-numeri-a-caso', 'quattordici', 'yuman'];
 const coFounder = 'Cofondatore · Spazio Disponibile';
+const neelTitle = 'Artista e mastering engineer';
+const mentorship = 'Mentorship per piccoli gruppi di 3–4 partecipanti';
 const yumanInstagram = 'https://www.instagram.com/yumanmusic/';
 const entrances = [
   ['/contact?richiesta=progetto-musicale', 'Parliamone'],
@@ -70,6 +72,9 @@ for (const width of [1440, 390]) {
       assert.equal(await network.locator('.dr-resource-list').getByRole('listitem').count(), 12);
       await network.getByRole('heading', { name: 'MZK Lab', exact: true }).waitFor();
       await network.getByText('Etichetta discografica, produzione discografica ed editoria musicale.').waitFor();
+      const distributor = network.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Space Cadets', exact: true }) });
+      await distributor.getByText('Distribuzione discografica', { exact: true }).waitFor();
+      assert.match(await distributor.innerText(), /distribuzione fisica di musica elettronica indipendente/i);
       await page.locator('#marco-gargani').getByText('Fondatore · MZK Lab').waitFor();
       for (const slug of ['cristian-buccioli', 'luca-giordano']) {
         await page.locator('#' + slug).getByText('Referente per falegnameria e scenografia', { exact: true }).waitFor();
@@ -159,6 +164,9 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     await neelCard.getByText('Giuseppe Tillieci', { exact: true }).waitFor();
     assert.match(await neelCard.locator('dl').innerText(), /Artista del collettivo/);
     assert.doesNotMatch(await neelCard.locator('dl').innerText(), /Resident|Etichetta/);
+    await neelCard.getByText(neelTitle, { exact: true }).waitFor();
+    assert.match(await neelCard.locator('dl').innerText(), new RegExp('Formazione, ' + mentorship + ', Consulenza'));
+    assert.doesNotMatch(await neelCard.innerText(), /Distribuzione discografica|Tecnico del suono/i);
     await neelCard.getByText(coFounder, { exact: true }).waitFor();
 
     await open(page, '/artists');
@@ -170,7 +178,8 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     }
     assert.deepEqual(await features.getByRole('heading', { level: 2 }).allTextContents(),
       ['Marco Russo', 'Neel', 'Nùma e i Numeri a Caso', 'Quattordici', 'Yuman']);
-    await features.nth(1).getByText(coFounder, { exact: true }).waitFor();
+    await features.nth(1).getByText(neelTitle, { exact: true }).waitFor();
+    assert.equal(await features.nth(1).getByText(coFounder, { exact: true }).count(), 0);
     const allowedLinkCounts = [9, 10, 8, 6, 6];
     for (const [index, feature] of (await features.all()).entries()) {
       assert.equal(await feature.locator('a[href^="https://"]').count(), allowedLinkCounts[index]);
@@ -189,9 +198,14 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     assert.equal(await yumanLink.evaluate((node) => node.matches(':focus-visible')), true);
     await page.getByRole('link', { name: 'Profilo artista — Neel', exact: true }).click();
     await page.getByRole('heading', { level: 1, name: neel }).waitFor();
-    assert.match(await page.getByRole('main').locator('dl').innerText(), /Enisslab/);
-    await page.getByRole('main').getByText(coFounder, { exact: true }).waitFor();
-    assert.doesNotMatch(await page.getByRole('main').locator('dl').innerText(), /Resident/);
+    const neelProfile = page.getByRole('main');
+    await neelProfile.getByText(neelTitle, { exact: true }).waitFor();
+    assert.match(await neelProfile.locator('dl').innerText(), new RegExp('Formazione, ' + mentorship + ', Consulenza'));
+    assert.doesNotMatch(await neelProfile.locator('dl').innerText(), /Enisslab|post-produzione|Spazio Disponibile|Resident/i);
+    const bio = await neelProfile.locator('section').filter({ has: page.getByRole('heading', { name: 'Presentazione', exact: true }) }).innerText();
+    assert.match(bio, /sound engineer.*fondato Enisslab.*post-produzione, nel mix e nel mastering/);
+    assert.match(bio, /Donato Dozzy.*Spazio Disponibile.*Movimento EP/);
+    assert.doesNotMatch(await neelProfile.innerText(), /Distribuzione discografica|Tecnico del suono/i);
     for (const [slug, label] of Object.entries(residents)) {
       await open(page, '/artists/' + slug);
       assert.equal(await page.getByRole('main').locator('dd').innerText(), label);
@@ -205,7 +219,7 @@ test('Profili e affiliazioni coerenti fra About, Artisti e Home', async () => {
     assert.equal(await homeArtists.getByText('Giuseppe Tillieci', { exact: true }).count(), 0);
     assert.equal(await homeArtists.getByText('Resident', { exact: true }).count(), 4);
     assert.equal(await homeArtists.getByText('Artista del collettivo', { exact: true }).count(), 1);
-    await homeArtists.getByText(coFounder, { exact: true }).waitFor();
+    await homeArtists.getByText(neelTitle, { exact: true }).waitFor();
     assert.deepEqual(await homeArtists.locator('a[href^="/artists/"]').evaluateAll((links) =>
       links.map((link) => link.getAttribute('href'))), artistSlugs.map((slug) => '/artists/' + slug));
     assert.equal(await homeArtists.locator(`a[href="${yumanInstagram}"]`).count(), 1);

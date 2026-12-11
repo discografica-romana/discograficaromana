@@ -4,13 +4,13 @@
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { spaceHref, technicalArea, videoDesign } from '$lib/spaces/production-spaces';
   import type { ProductionId } from './catalog';
-  import { musicStudios, type MusicStudioId } from './studios';
+  import { enisslab, musicStudios, type MusicStudioId } from './studios';
 
   let { area, preferStudio }: { area: ProductionId; preferStudio: (id: MusicStudioId) => void } = $props();
 
   const studioDescriptions: Record<MusicStudioId, string> = {
     'bimbo-records': 'Mix e mastering, banco analogico, risorse strumentali, lavorazioni su nastro e Dolby Atmos.',
-    enisslab: 'Produzione, post-produzione, mix, mastering e ricerca attraverso la sintesi sonora.',
+    enisslab: enisslab.overview + ' Lo studio si occupa anche di ricerca attraverso la sintesi sonora.',
     'quiet-chaos': 'Arrangiamento, sound design, sperimentazione, costruzione di progetti, mix e mastering.'
   };
   const labelArtists = artistProfiles.filter((artist) => artist.affiliations?.some(({ label }) => label === mzk.id));
@@ -18,6 +18,7 @@
   const eventPeople = collectiveProfiles.filter(({ slug }) => slug === 'michael-tonanzi');
   const scenographyPeople = collectiveProfiles.filter(({ slug }) => scenography.people.includes(slug));
   const vinylPeople = collectiveProfiles.filter(({ slug }) => ['andrea-ferrari', 'micol-salomone'].includes(slug));
+  const projectMentors = artistProfiles.filter(({ slug }) => slug === 'neel');
 </script>
 
 {#snippet personLinks(person: CollectiveProfile)}
@@ -100,7 +101,8 @@
             <li><a class="dr-text-link" href={'/artists/' + artist.slug}>{artist.title}</a></li>
           {/each}
         </ul>
-        <p><a class="dr-text-link" href="/about#rete">{spaceCadets.title}</a> può contribuire alla distribuzione fisica.</p>
+        <h3><a class="dr-text-link" href="/about#rete">{spaceCadets.title}</a></h3>
+        <p>{spaceCadets.activity}. {spaceCadets.summary}</p>
         <p>Per i materiali visivi dell'uscita, esplora lo <a class="dr-text-link" href={spaceHref(videoDesign)}>{videoDesign.title}</a>.</p>
       {:else if area === 'evento'}
         <h3><a class="dr-text-link" href="/about#rete">{ctrlZ.title}</a></h3>
@@ -120,6 +122,14 @@
         <p>Il team di Discografica Romana individua con te le competenze da coinvolgere in base al progetto. Il percorso parte dalle tue esigenze artistiche e tiene conto delle collaborazioni che hai già avviato.</p>
         <p>Le produzioni sono aperte anche a chi lavora fuori dal collettivo. Puoi richiederle indipendentemente da una residenza o da un accordo con {mzk.title}.</p>
         <a class="dr-text-link" href="/about#chi-fa-parte-di-dr">Chi fa parte di DR</a>
+        {#each projectMentors as artist (artist.slug)}
+          <h3><a class="dr-text-link" href={'/artists/' + artist.slug}>{artist.title}</a></h3>
+          <ul class="dr-bullets">
+            {#each artist.activities ?? [] as activity (activity)}
+              <li>{activity}</li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
       {#if area === 'audiovisivo' || area === 'evento' || area === 'progetto-musicale'}
         <h3>{scenography.title}</h3>

@@ -12,7 +12,7 @@ type MusicStudio = {
 
 export const enisslab = {
   id: 'enisslab', title: 'Enisslab', text: 'Mix e mastering. Lavoro con sintetizzatori.',
-  overview: 'Produzione, post-produzione, mix e mastering.'
+  overview: 'Studio indipendente di produzione musicale e post-produzione, mix e mastering.'
 } as const satisfies MusicStudio;
 
 export const [quietChaos, bimboRecords] = [

@@ -58,17 +58,18 @@ export type CollectiveProfile = {
   alias?: string;
   memberSlugs?: readonly string[];
   roles: readonly (keyof typeof roleNames)[];
+  professionalTitle?: string;
   relationship?: Relationship;
   skills?: readonly string[];
   activities?: readonly string[];
   projectSlugs?: readonly string[];
-  organizations?: readonly { organization: { id: string; title: string }; role: keyof typeof organizationRoles }[];
+  organizations?: readonly { organization: { id: string; title: string }; role: keyof typeof organizationRoles; biographical?: boolean }[];
   affiliations?: readonly { label: keyof typeof recordLabelNames }[];
   photo?: HomeImage;
   links?: Link[];
 };
 
-export type ArtistProfile = CollectiveProfile & { kind: 'artist-project'; artistLinks: ArtistLinks; summary?: string };
+export type ArtistProfile = CollectiveProfile & { kind: 'artist-project'; artistLinks: ArtistLinks; summary?: string; bio?: string };
 
 const italianNames = new Intl.Collator('it');
 const compareByTitle = (a: CollectiveProfile, b: CollectiveProfile) => italianNames.compare(a.title, b.title);
@@ -98,14 +99,16 @@ const artists: ArtistProfile[] = [
   },
   {
     slug: 'neel', title: 'Neel', kind: 'artist-project', formation: 'individual', legalName: 'Giuseppe Tillieci', alias: 'Neel', relationship: 'collective-artist',
-    roles: ['artist', 'dj', 'producer', 'sound-engineer'],
-    skills: ['Produzione', 'post-produzione', 'mix', 'mastering'],
-    activities: ['Distribuzione discografica'],
+    roles: ['artist', 'dj', 'producer'],
+    professionalTitle: 'Artista e mastering engineer',
+    skills: ['Mastering'],
+    activities: ['Formazione', 'Mentorship per piccoli gruppi di 3–4 partecipanti', 'Consulenza'],
     organizations: [
       { organization: enisslab, role: 'founder' },
       { organization: vinylManufacturer, role: 'contributor' },
-      { organization: { id: 'spazio-disponibile', title: 'Spazio Disponibile' }, role: 'co-founder' }
+      { organization: { id: 'spazio-disponibile', title: 'Spazio Disponibile' }, role: 'co-founder', biographical: true }
     ],
+    bio: 'Neel è il progetto artistico di Giuseppe Tillieci, DJ, produttore e sound engineer. Ha fondato Enisslab, studio dove ha maturato esperienza nella produzione musicale, nella post-produzione, nel mix e nel mastering. Insieme a Donato Dozzy ha fondato l’etichetta Spazio Disponibile, che nel suo catalogo include Movimento EP di Neel.',
     artistLinks: artistLinks.neel
   }
 ];

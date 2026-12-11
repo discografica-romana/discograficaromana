@@ -24,6 +24,7 @@ type Block =
   | { kind: 'text'; title: string; paragraphs: string[] }
   | { kind: 'image'; media: EditorialImage }
   | { kind: 'pair'; media: [EditorialImage, EditorialImage] }
+  | { kind: 'credits'; entries: readonly { label: string; value: string }[] }
   | { kind: 'links'; links: readonly Link[] };
 
 export type Article = {
@@ -46,6 +47,8 @@ export const memoriterPlatforms = {
 } satisfies Record<string, Link>;
 
 export const featuredSlug = 'memoriter';
+export const memoriterSummary = 'Un viaggio musicale personale attraverso dieci tracce, alla scoperta dei ricordi, delle emozioni e delle esperienze che abitano la nostra memoria.';
+export const memoriterProducers = 'Enisslab e Muziki Factory';
 
 export const articles: Article[] = [
   {
@@ -53,13 +56,29 @@ export const articles: Article[] = [
     category: 'inside-dr',
     format: 'podcast',
     title: 'Memoriter: conversazioni tra linguaggi artistici',
-    summary: 'Il podcast di Enisslab e Muziki Factory incontra artisti di ambiti diversi e mette in dialogo esperienze e percorsi creativi.',
+    summary: memoriterSummary,
     cover: { ratio: '1/1' },
     body: [
       {
         kind: 'text',
-        title: 'Voci e percorsi',
-        paragraphs: ['Memoriter è il podcast di Enisslab e Muziki Factory. Le conversazioni incontrano artisti di ambiti diversi e mettono in relazione esperienze, linguaggi e pratiche creative.']
+        title: 'Il progetto',
+        paragraphs: [
+          'Scrive Stephen King: “Nulla apre gli occhi della memoria come una canzone.”',
+          'Per noi tutti il senso dell’udito è legato ai ricordi e la musica è un tassello essenziale della memoria.',
+          'La psicologia musicale ci spiega che la musica tende ad accompagnare numerosi eventi rilevanti della nostra vita; certi suoni e melodie definiscono una o più emozioni, che ci permettono di tornare indietro nel tempo con estrema precisione.',
+          'È un legame intimo quello che ci unisce alla musica, numerosi momenti, fasi e periodi chiave della nostra esistenza sono collegati a essa; per questo motivo, alcuni brani scandiscono vere e proprie fasi della nostra identità e della nostra memoria autobiografica.',
+          'L’idea di Memoriter è quella di creare un viaggio musicale personale attraverso dieci tracce che la persona intervistata sceglierà, per portare alla luce ricordi, confidenze, emozioni e tutto quello che abita la nostra memoria.',
+        ]
+      },
+      {
+        kind: 'credits',
+        entries: [
+          { label: 'Creato e condotto da', value: 'Barbara Cavalier' },
+          { label: 'Nato al', value: 'Fanfulla' },
+          { label: 'Prodotto da', value: memoriterProducers },
+          { label: 'Registrato presso', value: 'Muziki Factory' },
+          { label: 'Logo e grafiche', value: 'Olivia Spadolini' },
+        ]
       },
       { kind: 'image', media: { ratio: '16/9' } },
       {

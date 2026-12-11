@@ -1,6 +1,6 @@
 <script lang="ts">
   import PageIntro from '$lib/demo/PageIntro.svelte';
-  import { host, vinylManufacturer } from '$lib/demo/places';
+  import { host, spaceCadets, vinylManufacturer } from '$lib/demo/places';
   import { collectiveProfiles, profileTitle } from '$lib/demo/profiles';
   import HomeMedia from '$lib/home/HomeMedia.svelte';
   import { studioPhotos } from '$lib/home/media';
@@ -158,6 +158,7 @@
     <h2>Oltre la Factory</h2>
     <div class="dr-prose">
       <p>Altri ambienti, studi indipendenti e luoghi culturali possono entrare a far parte dei percorsi produttivi attraverso la rete del collettivo.</p>
+      <p><strong>{spaceCadets.title}</strong> · {spaceCadets.activity}. {spaceCadets.summary}</p>
       <p><a class="dr-text-link" href="/about#rete">Il luogo e la rete</a></p>
     </div>
   </section>

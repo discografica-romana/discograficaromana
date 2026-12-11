@@ -102,6 +102,8 @@ for (const width of [1440, 390]) {
 
       const studios = main.locator('#studi-di-produzione');
       const rooms = main.locator('#ambienti-di-lavoro');
+      assert.match(await main.locator('#oltre-la-factory').innerText(),
+        /Space Cadets · Distribuzione discografica.*distribuzione fisica di musica elettronica indipendente/i);
       assert.deepEqual(await studios.getByRole('heading', { level: 3 }).allTextContents(), ['Bimbo Records', 'Enisslab', 'Quiet Chaos']);
       assert.deepEqual(await rooms.getByRole('heading', { level: 3 }).allTextContents(), ['Studio 1', 'Studio 2', 'Studio 3']);
       for (const [section, destinations] of [
@@ -134,7 +136,7 @@ for (const width of [1440, 390]) {
       for (const [path, name, headings] of [
         [audiovisual, 'foto-video-live-session', ['Grafica e identità visiva', 'Web e digital design', 'Replay Filmmaker']],
         [culturalEvents, 'eventi-progetti-culturali', ['Scenografia', 'CTRL+Z']],
-        [release, 'distribuzione-uscita', ['Distribuzione fisica', 'Distribuzione digitale', 'MZK Lab']],
+        [release, 'distribuzione-uscita', ['Distribuzione fisica', 'Distribuzione digitale', 'MZK Lab', 'Space Cadets']],
         ['/services/vinile', 'vinile', ['Grafica e confezione']],
         ['/services/project-development', 'sviluppo-progetto-musicale', ["Sto preparando un'uscita"]]
       ]) {
@@ -149,10 +151,25 @@ for (const width of [1440, 390]) {
         if (path === release) {
           assert.deepEqual(await main.getByRole('list', { name: 'Artisti affiliati a MZK Lab' }).getByRole('link').allTextContents(),
             ['Marco Russo', 'Nùma e i Numeri a Caso', 'Quattordici']);
+          assert.match(await main.getByText(/^Distribuzione discografica\. Realtà specializzata/).innerText(),
+            /Distribuzione discografica.*distribuzione fisica.*ambient.*techno.*musica sperimentale/);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
         await screenshot(page, name, width);
       }
+
+      await open(page, '/services/produzione-musicale');
+      const enisslab = main.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Enisslab', exact: true }) });
+      assert.match(await enisslab.innerText(), /Studio indipendente di produzione musicale e post-produzione, mix e mastering/);
+      await enisslab.getByText('Fondatore · Enisslab', { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+
+      await open(page, '/services/project-development');
+      await main.getByText('Mentorship per piccoli gruppi di 3–4 partecipanti', { exact: true }).waitFor();
+      await main.getByRole('link', { name: 'Neel', exact: true }).press('Enter');
+      await page.waitForURL(new URL('/artists/neel', base).href);
+      await main.getByText('Artista e mastering engineer', { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 
       for (const [label, purpose] of [['Richiedi uno spazio', 'use'], ['Organizza una visita', 'visit']]) {
         await open(page, '/studios#vieni-a-conoscerci');

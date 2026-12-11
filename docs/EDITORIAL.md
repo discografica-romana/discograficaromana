@@ -12,7 +12,7 @@ Il dettaglio presenta il ritorno al Magazine, categoria, formato, titolo, sommar
 
 | Contenuto | Categoria e formato | Sommario | Fotografie da acquisire |
 | --- | --- | --- | --- |
-| Memoriter: conversazioni tra linguaggi artistici | Dentro DR · Podcast | Il podcast di Enisslab e Muziki Factory incontra artisti di ambiti diversi e mette in dialogo esperienze e percorsi creativi. | Copertina 1:1 e immagine orizzontale 16:9 nel corpo. |
+| Memoriter: conversazioni tra linguaggi artistici | Dentro DR · Podcast | Un viaggio musicale personale attraverso dieci tracce, alla scoperta dei ricordi, delle emozioni e delle esperienze che abitano la nostra memoria. | Copertina 1:1 e immagine orizzontale 16:9 nel corpo. |
 | Artisti resident: una relazione, percorsi indipendenti | Artisti · Articolo | Cosa significa sviluppare una relazione continuativa con Discografica Romana, mantenendo la propria identità e le proprie collaborazioni. | Copertina 3:4 e immagine verticale 3:4 nel corpo. |
 | Residenze: tempo e spazio per un progetto | Residenze · Articolo | Un periodo dedicato alla ricerca e alla produzione musicale, costruito intorno alle esigenze del progetto. | Copertina 4:3 e immagine orizzontale 16:9 nel corpo. |
 | Dentro gli spazi di Discografica Romana | Dentro DR · Articolo | Luoghi e competenze differenti si incontrano nel lavoro del collettivo, dagli studi alla produzione del vinile. | Copertina 16:9 e coppia di immagini 4:3 nel corpo. |
@@ -49,7 +49,29 @@ Gli URL dimostrativi precedenti `/events/ascolti-in-sala` e `/events/studio-aper
 
 ## Memoriter
 
-Memoriter è un podcast di Enisslab e Muziki Factory.
+### Descrizione ufficiale
+
+Scrive Stephen King: “Nulla apre gli occhi della memoria come una canzone.”
+
+Per noi tutti il senso dell’udito è legato ai ricordi e la musica è un tassello essenziale della memoria.
+
+La psicologia musicale ci spiega che la musica tende ad accompagnare numerosi eventi rilevanti della nostra vita; certi suoni e melodie definiscono una o più emozioni, che ci permettono di tornare indietro nel tempo con estrema precisione.
+
+È un legame intimo quello che ci unisce alla musica, numerosi momenti, fasi e periodi chiave della nostra esistenza sono collegati a essa; per questo motivo, alcuni brani scandiscono vere e proprie fasi della nostra identità e della nostra memoria autobiografica.
+
+L’idea di Memoriter è quella di creare un viaggio musicale personale attraverso dieci tracce che la persona intervistata sceglierà, per portare alla luce ricordi, confidenze, emozioni e tutto quello che abita la nostra memoria.
+
+### Crediti del progetto
+
+- Creato e condotto da: Barbara Cavalier
+- Nato al: Fanfulla
+- Prodotto da: Enisslab e Muziki Factory
+- Registrato presso: Muziki Factory
+- Logo e grafiche: Olivia Spadolini
+
+L’attribuzione della citazione iniziale a Stephen King proviene dal testo ufficiale fornito dall’utente.
+
+### Collegamenti ufficiali
 
 - Instagram [@memoriter_13](https://www.instagram.com/memoriter_13/)
 - [YouTube](https://www.youtube.com/@Memoriter_13/videos)

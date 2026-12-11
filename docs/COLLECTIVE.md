@@ -24,6 +24,7 @@ Questo registro raccoglie le informazioni sulle persone, sui progetti artistici 
 | U | Informazioni fornite direttamente nel corso della progettazione del sito, incluse quelle del 6 dicembre 2026. |
 | V | Documento di Michael Tonanzi, *Un anno di Discografica Romana* (23 novembre 2026), in particolare pp. 2–4; file `Discografica_Romana_Brief_Xonex.pdf.pdf`. |
 | R | Informazioni biografiche su Neel riportate nella precedente ricerca di questa conversazione; da riconfermare prima di aggiungere dettagli non forniti direttamente. |
+| N | Indicazioni di Neel comunicate dal team sulla presentazione del profilo e delle attività professionali. |
 | P | Proposta di organizzazione dei dati o identificativo tecnico; non costituisce un nuovo fatto sul collettivo. |
 
 **Stati:** `confermato` = dichiarato dall'utente o riportato nel documento V (non certificazione giuridica); `da_verificare` = nome, ruolo, relazione o fonte non ancora sufficientemente precisati; `non_indicato` = dato assente, da non dedurre. Per la pubblicazione, verificare consenso, formulazioni, immagini e crediti. I link di seguito sono riferimenti forniti dall'utente o riportati nella documentazione precedente; non sono stati ricontrollati tutti in questa revisione.
@@ -43,7 +44,7 @@ Le dieci persone di seguito sono state indicate come partecipanti a DR. Gli iden
 | `p-jacopo-mancini` | Jacopo Mancini | — | Regista, montatore, filmmaker; fondatore di Replay Film Studio | U |
 | `p-micol-salomone` | Micol Salomone | — | Designer digitale e visual designer, specializzata in UI/UX design per siti web e applicazioni; grafica, accessibilità digitale e area comunicazione DR | U, V |
 | `p-luca-giordano` | Luca Giordano | — | Scenografo, macchinista teatrale | U |
-| `p-giuseppe-tillieci` | Giuseppe Tillieci | Neel | Artista; fondatore di Enisslab; produzione e post-produzione, mix e mastering; legami con AFG e distribuzione discografica. DJ, produttore e sound engineer secondo la biografia già discussa | U, V, R |
+| `p-giuseppe-tillieci` | Giuseppe Tillieci | Neel | Artista e mastering engineer. DJ, produttore e sound engineer, con esperienza in produzione musicale, post-produzione, mix e mastering. Attività nel collettivo: formazione, mentorship per piccoli gruppi di 3–4 partecipanti e consulenza. | U, V, R, N |
 
 Non sono stati forniti alias per Claudio, Andrea, Jacopo, Micol e Luca. Le celle vuote non significano che non ne abbiano. Nessuna biografia completa, fotografia, responsabilità societaria ulteriore o competenza professionale aggiuntiva viene inventata.
 
@@ -73,7 +74,7 @@ I progetti artistici sono separati dalle persone e dalle etichette. I quattro re
 | `a-yuman` | Yuman | Resident | Leave Music | Non indicata in questo registro | https://yumanmusic.com/it |
 | `a-numa-e-i-numeri-a-caso` | Nùma e i Numeri a Caso | Resident | MZK Lab | Non indicata in questo registro | https://www.numeriacaso.it/ |
 | `a-marco-russo` | Marco Russo | Resident | MZK Lab | Non indicata in questo registro | https://www.marcorussomusic.it/ |
-| `a-neel` | Neel | Artista; relazione artistica specifica da precisare | Non indicata; pubblicazioni e cofondazione di etichette sono relazioni distinte | `p-giuseppe-tillieci` | https://it.ra.co/dj/neel/biography |
+| `a-neel` | Neel | Artista del collettivo | Non indicata; pubblicazioni e cofondazione di etichette sono relazioni distinte | `p-giuseppe-tillieci` | https://it.ra.co/dj/neel/biography |
 
 Fonte: U; per i dettagli biografici aggiuntivi di Neel, R. L'affiliazione discografica indicata non stabilisce termini contrattuali, diritti, durata, rappresentanza o esclusività. Per le band raccogliere i componenti e i loro eventuali ruoli nel collettivo. Le identità personali confermate sono riportate di seguito.
 
@@ -299,16 +300,16 @@ I nomi pubblici e i riferimenti tecnici non equivalgono a denominazioni legali. 
 | `o-muziki-factory` | Muziki Factory | Spazi, sale prova, residenze e registrazione | Luogo ospitante a Formello; https://www.muziki.it/ | V, U |
 | `o-muziki-associazione` | Muziki associazione culturale | Associazione culturale | Realtà collegata; distinguere da Factory e verificare la denominazione ufficiale | U |
 | `o-mzk` | MZK Lab | Etichetta discografica, produzione discografica ed editoria musicale | Fondata da Marco Gargani. Opera all'interno di DR. Affiliazioni artistiche indicate nella sezione 4 | U |
-| `o-enisslab` | Enisslab | Studio di produzione, post-produzione, mix e mastering | Realtà operativa | V, U |
+| `o-enisslab` | Enisslab | Studio indipendente di produzione musicale, post-produzione, mix e mastering, con ricerca attraverso la sintesi sonora | Realtà operativa | V, U, N |
 | `o-bimbo-records` | Bimbo Records | Studio con banco analogico, piano, Hammond, nastro e Dolby Atmos | Realtà operativa | V, U |
 | `o-quiet-chaos` | Quiet Chaos Studio | Arrangiamento, sound design, sperimentazione e costruzione di progetti | Realtà operativa; verificare grafia pubblica Quiet Chaos / Quiet Chaos Studio | V, U |
 | `o-afg` | AFG | Produzione del vinile | Il brief indica AFG Media Company e la lavorazione con AFG Record Manufacturing; precisare il rapporto tra le denominazioni prima di modellarle come entità societarie separate. https://afgmediacompany.com/it/ | V, U |
-| `o-space-cadets` | Space Cadets | Distribuzione fisica di dischi | Realtà operativa; non attribuire automaticamente distribuzione digitale | V |
+| `o-space-cadets` | Space Cadets | Distribuzione discografica fisica di musica elettronica indipendente, con particolare attenzione ad ambient, techno e musica sperimentale | Realtà operativa autonoma nella rete produttiva. Da confermare il perimetro esatto della specializzazione commerciale. | V, N |
 | `o-replay-film-studio` | Replay Film Studio | Regia, montaggio, filmmaking | Nome fornito per la realtà fondata da Jacopo Mancini | U |
 | `o-replay-filmmaker` | Replay Filmmaker | Fotografia e filmmaking, sessioni e videoclip | Nome usato nel brief e nel sito in lavorazione; verificare se coincide con Replay Film Studio prima di unire i dati | V |
 | `o-ctrl-z` | CTRL+Z (anche CTRL-Z nel messaggio dell'utente) | Live, jam partecipative e scena romana | Realtà operativa; grafia pubblica da confermare | V, U |
 | `o-leave-music` | Leave Music | Etichetta discografica | Esterna a DR; affiliazione indicata per Yuman | U |
-| `o-spazio-disponibile` | Spazio Disponibile | Etichetta discografica | Realtà esterna a DR, cofondata da Neel | U |
+| `o-spazio-disponibile` | Spazio Disponibile | Etichetta discografica | Realtà esterna a DR, cofondata da Neel e Donato Dozzy. La cofondazione e le uscite, tra cui Movimento EP, appartengono alla biografia di Neel. | U, R, N |
 
 Micol Salomone esercita la propria attività professionale in autonomia attraverso una ditta individuale. La forma fiscale è registrata per uso interno. Nella rete operativa l'attività di design e accessibilità rimanda al profilo `p-micol-salomone`. Il profilo descrive la progettazione UI/UX di siti e interfacce per applicazioni. Le competenze di programmazione non sono censite. I «fornitori satellite» (home studio, cartotecniche, tipografie e venue culturali) costituiscono per ora una categoria di risorse, non un'unica organizzazione: creare record individuali quando i nomi saranno confermati.
 
@@ -321,15 +322,19 @@ Non inserire I Love Karaoke o Romana Underground come realtà operative già con
 | ID iniziativa | `i-memoriter` |
 | Nome | Memoriter |
 | Tipo | Podcast / format editoriale di interviste |
-| Descrizione | Interviste ad artisti provenienti da ambiti differenti |
+| Descrizione | Interviste costruite intorno a dieci tracce scelte dalla persona intervistata |
 | Frequenza indicativa | Quasi mensile, non calendario garantito |
-| Realtà coinvolte | Enisslab e Muziki; precisare, se necessario, l'entità Muziki da collegare formalmente |
+| Creazione e conduzione | Barbara Cavalier |
+| Origine | Fanfulla |
+| Produzione | Enisslab e Muziki Factory |
+| Registrazione | Muziki Factory |
+| Logo e grafiche | Olivia Spadolini |
 | Instagram | https://www.instagram.com/memoriter_13/ |
 | YouTube | https://www.youtube.com/@Memoriter_13/videos |
 | SoundCloud | https://soundcloud.com/memoriter-13 |
 | Fonte | U |
 
-Predisporre in futuro episodi, ospiti, date, copertine, crediti e link ai singoli contenuti. Non inventarli. Memoriter è già previsto nella Home e in `docs/EDITORIAL.md`.
+Descrizione ufficiale e crediti del progetto sono riportati in `docs/EDITORIAL.md`. Episodi, ospiti, date, copertine e link ai singoli contenuti attendono materiali confermati.
 
 ### 5.3 Spazi produttivi
 
@@ -371,8 +376,7 @@ Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico,
 | `p-giuseppe-tillieci` | `fondatore_di` | `o-enisslab` | Fondatore | confermato | U |
 | `p-giuseppe-tillieci` | `direzione_di` | `o-enisslab` | Sala di produzione e post-produzione diretta da Giuseppe Tillieci | confermato | V |
 | `p-giuseppe-tillieci` | `coinvolgimento_in` | `o-afg` | Ruolo preciso non indicato | confermato | U |
-| `p-giuseppe-tillieci` | `coinvolgimento_in` | Realtà di distribuzione (da identificare) | Non associare automaticamente a Space Cadets | da_verificare | U |
-| `p-giuseppe-tillieci` | `cofondatore_di` | `o-spazio-disponibile` | Relazione di cofondazione | confermato | U |
+| `p-giuseppe-tillieci` | `cofondatore_di` | `o-spazio-disponibile` | Cofondazione con Donato Dozzy, riportata nella biografia | confermato | U, N |
 | `p-giuseppe-tillieci` | `identita_artistica` | `a-neel` | Neel | confermato | U |
 | `a-quattordici` | `resident_di` | `o-dr` | Relazione artistica | confermato | U |
 | `a-yuman` | `resident_di` | `o-dr` | Relazione artistica | confermato | U |
@@ -384,8 +388,8 @@ Una relazione ha un soggetto, un tipo, un oggetto, un eventuale ruolo specifico,
 | `a-yuman` | `affiliazione_discografica` | `o-leave-music` | Termini non specificati | confermato | U |
 | `o-mzk` | `opera_in` | `o-dr` | Etichetta, produzione discografica ed editoria musicale | confermato | U |
 | `o-muziki-factory` | `ospita` | `o-dr` | Spazi del collettivo | confermato | V |
-| `o-enisslab` | `contribuisce_a` | `i-memoriter` | Podcast | confermato | U |
-| Muziki (da risolvere) | `contribuisce_a` | `i-memoriter` | Podcast; denominazione organizzativa da precisare | da_verificare | U |
+| `o-enisslab` | `contribuisce_a` | `i-memoriter` | Produzione del podcast | confermato | U |
+| `o-muziki-factory` | `contribuisce_a` | `i-memoriter` | Produzione e sede della registrazione | confermato | U |
 
 Per Micol e Luca non sono stati indicati incarichi organizzativi ulteriori. Non inventare affiliazioni. Per AFG e Replay i dati possono mantenere i nomi riportati fino alla conferma; non trasformare la normalizzazione di un nome in un'affermazione societaria.
 
@@ -432,11 +436,11 @@ Il futuro database dovrebbe distinguere informazioni interne, informazioni valid
 
 1. Elenco completo delle persone, eventuali alias, ruoli, competenze, siti e brevi presentazioni; verificare anche la grafia ufficiale dei nomi.
 2. Fotografie e crediti, autorizzazioni d'uso e preferenze di presentazione dei singoli profili.
-3. Quale entità Muziki Marco Gargani ha fondato, e quale relazione sussiste tra Muziki Factory e Muziki associazione culturale; quale entità associare a Memoriter.
+3. Quale entità Muziki Marco Gargani ha fondato, e quale relazione sussiste tra Muziki Factory e Muziki associazione culturale.
 4. Rapporto e denominazione pubblica di Replay Film Studio e Replay Filmmaker; evitare doppioni nella directory pubblica.
-5. Denominazioni e articolazione di AFG, AFG Media Company e AFG Record Manufacturing; ruolo preciso di Neel in AFG e nome della realtà di distribuzione cui partecipa.
+5. Denominazioni e articolazione di AFG, AFG Media Company e AFG Record Manufacturing e ruolo preciso di Neel in AFG. Da confermare il perimetro esatto della specializzazione commerciale di Space Cadets.
 6. Denominazione ufficiale di CTRL+Z / CTRL-Z e di Quiet Chaos Studio.
-7. Relazione artistica di Neel con DR e affiliazioni discografiche attuali. Non assegnargli automaticamente la qualifica di resident o MZK Lab come label.
+7. Affiliazioni discografiche attuali di Neel. Neel figura come artista del collettivo.
 8. Relazioni individuali con le band e i progetti artistici; non dedurre partecipazioni o incarichi da nomi condivisi.
 9. Verifica delle etichette e delle formulazioni pubbliche con gli artisti interessati, in particolare per tutelare le relazioni esterne (es. Yuman / Leave Music).
 10. Eventuali altri studi, professionisti, partner e fornitori; associazioni fra studi e ambienti numerati delle residenze.

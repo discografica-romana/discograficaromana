@@ -1,17 +1,18 @@
 <script lang="ts">
   import { affiliationText, collectiveProfiles, organizationText, profileSecondaryNames, relationshipNames, roleNames, type CollectiveProfile } from './profiles';
 
-  let { profile, showRelationship = false, compact = false, showNames = true }: {
+  let { profile, showRelationship = false, compact = false, showNames = true, showOrganizations = true }: {
     profile: Partial<CollectiveProfile>;
     showRelationship?: boolean;
     compact?: boolean;
     showNames?: boolean;
+    showOrganizations?: boolean;
   } = $props();
   const projects = $derived(collectiveProfiles.filter(({ slug, roles }) =>
     profile.projectSlugs?.includes(slug) && roles.includes('artistic-project')));
   const members = $derived(collectiveProfiles.filter(({ slug, kind }) =>
     kind === 'person' && profile.memberSlugs?.includes(slug)));
-  const organizations = $derived(profile.organizations?.filter((entry) => !compact || entry.role === 'co-founder'));
+  const organizations = $derived(profile.organizations?.filter((entry) => !compact || (entry.role === 'co-founder' && !entry.biographical)));
 </script>
 
 {#if showNames && profile.title}
@@ -20,7 +21,9 @@
   {/each}
 {/if}
 
-{#if !compact && profile.roles?.length}
+{#if profile.professionalTitle}
+  <p>{profile.professionalTitle}</p>
+{:else if !compact && profile.roles?.length}
   <p>{profile.roles.map((role) => roleNames[role]).join(', ')}</p>
 {/if}
 
@@ -39,7 +42,7 @@
   {#if !compact && profile.skills?.length}
     <div><dt>Competenze</dt><dd>{profile.skills.join(', ')}</dd></div>
   {/if}
-  {#if organizations?.length}
+  {#if showOrganizations && organizations?.length}
     <div>
       <dt>Realtà</dt>
       {#each organizations as entry (entry.organization.id + '-' + entry.role)}

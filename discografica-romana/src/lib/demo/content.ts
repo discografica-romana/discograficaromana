@@ -5,7 +5,6 @@ export type Artwork = 'grooves' | 'signal' | 'grid' | 'rings';
 
 export type Artist = Pick<ArtistProfile, 'slug' | 'title'> & Partial<ArtistProfile> & {
   summary?: string;
-  bio?: string;
   art?: Artwork;
   project?: { title: string; text: string };
   demo?: true;

@@ -116,7 +116,8 @@ Le singole lavorazioni e i percorsi integrati sono accessibili a chi lavora fuor
 `COLLECTIVE.md` resta il riferimento anagrafico. Il sito riusa i profili, le organizzazioni e le affiliazioni già condivisi con Home, Artisti e La discografica.
 
 - **Bimbo Records** — Cristian Buccioli / Bimbo. Mix, mastering, banco analogico, risorse strumentali, lavorazioni su nastro e Dolby Atmos.
-- **Enisslab** — Giuseppe Tillieci / Neel. Produzione, post-produzione, mix, mastering e sintesi sonora. Il profilo artistico di Neel è raggiungibile da Produzione musicale.
+- **Enisslab** — Studio indipendente di produzione musicale e post-produzione, mix e mastering, con ricerca attraverso la sintesi sonora. Giuseppe Tillieci è il fondatore. Il profilo artistico di Neel è raggiungibile da Produzione musicale.
+- **Sviluppo del progetto musicale** — Il profilo di Neel presenta formazione, mentorship per piccoli gruppi di 3–4 partecipanti e consulenza.
 - **Quiet Chaos** — Nicholas Rutigliano (fondatore), Claudio Giordano e Michael Tonanzi (membri). Arrangiamento, sound design, sperimentazione, costruzione di progetti, mix e mastering.
 - **Residenze** — Muziki Factory ospita gli ambienti. La numerazione degli studi identifica gli spazi fisici.
 - **Vinile** — AFG Record Manufacturing produce il supporto fisico. Andrea Ferrari è fondatore di AFG. Micol Salomone ha competenze di visual design e grafica. Space Cadets opera nella distribuzione fisica.
@@ -129,6 +130,8 @@ Le competenze riportate per gli studi descrivono le realtà. I ruoli dei singoli
 ## 6. Possibilità di collaborazione
 
 Per le residenze, il collettivo può contribuire secondo obiettivi e modalità condivisi. Per il vinile, si valutano lavorazioni audio con gli studi, grafica, distribuzione fisica e contributi di cartotecniche e tipografie. Per audiovisivi ed eventi, si individuano risorse tecniche, set e competenze scenografiche secondo il progetto. L'Area tecnica multifunzione può ospitare anche shooting, produzioni video, live session e podcast. Space Cadets riguarda la distribuzione fisica. Per quella digitale si individuano modalità e risorse in base all'uscita. Le eventuali collaborazioni con MZK Lab si valutano separatamente dalla distribuzione.
+
+Space Cadets figura autonomamente nella rete delle realtà produttive legate agli spazi, con la denominazione «Distribuzione discografica». Il catalogo pubblico comprende musica elettronica indipendente, con particolare attenzione ad ambient, techno e musica sperimentale. Il perimetro esatto della specializzazione commerciale resta da confermare.
 
 Lo Studio video, grafica e web è collegato a Foto, video e live session e richiamato quando servono materiali visivi per il vinile o per un'uscita. L'Area tecnica multifunzione è collegata a Foto, video e live session e a Eventi e progetti culturali. Falegnameria e scenografia sono competenze pubblicizzabili per elementi scenici e allestimenti in Eventi e progetti culturali, Foto, video e live session e, quando pertinente, Sviluppo del progetto musicale. Il laboratorio fisico rimane censito in `COLLECTIVE.md` per uso interno. La pubblicazione richiede le autorizzazioni necessarie e una conferma esplicita dell'utente prima di reintegrarlo nelle pagine pubbliche.
 

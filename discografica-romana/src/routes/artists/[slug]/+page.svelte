@@ -16,7 +16,7 @@
 
 <div class="dr-wrap dr-page-body">
   {#if artist.roles?.length}
-    <ProfileFacts profile={artist} showNames={false} />
+    <ProfileFacts profile={artist} showNames={false} showOrganizations={false} />
   {/if}
   {#if artist.art || artist.bio || artist.demo}
     <div class="dr-detail-grid">

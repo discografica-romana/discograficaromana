@@ -120,7 +120,7 @@
       <div>
         <HomeMedia image={memoriter.image} ratio="4/3" />
         <h3 class="media-title">{memoriter.title}</h3>
-        <p>{memoriter.format} di {memoriter.byline}</p>
+        <p>{memoriter.format} prodotto da {memoriter.producers}</p>
         <ul class="platforms">
           {#each memoriter.platforms as platform (platform.href)}
             <li><a class="dr-text-link" href={platform.href} aria-label={memoriter.title + ' su ' + platform.label}>{platform.label}</a></li>

@@ -5,6 +5,7 @@ type NetworkEntry = {
   id: string;
   title: string;
   summary: string;
+  activity?: string;
   href?: string;
   logo?: string;
 };
@@ -24,7 +25,12 @@ export const vinylManufacturer = {
 };
 
 export const mzk = { id: 'mzk', title: 'MZK Lab', summary: 'Etichetta discografica, produzione discografica ed editoria musicale.' } as const;
-export const spaceCadets = { id: 'space-cadets', title: 'Space Cadets', summary: 'Distribuzione fisica.' } as const;
+export const spaceCadets = {
+  id: 'space-cadets',
+  title: 'Space Cadets',
+  activity: 'Distribuzione discografica',
+  summary: "Realtà specializzata nella distribuzione fisica di musica elettronica indipendente, con particolare attenzione ai territori dell'ambient, della techno e della musica sperimentale."
+} as const satisfies NetworkEntry;
 export const replayFilmmaker = { id: 'replay-filmmaker', title: 'Replay Filmmaker', summary: 'Fotografia e filmmaking.' } as const;
 export const ctrlZ = { id: 'ctrl-z', title: 'CTRL+Z', summary: 'Live, jam e scena musicale romana.' } as const;
 

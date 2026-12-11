@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const base = process.env.MAGAZINE_TEST_URL ?? 'http://127.0.0.1:8787';
+const memoriterSummary = 'Un viaggio musicale personale attraverso dieci tracce, alla scoperta dei ricordi, delle emozioni e delle esperienze che abitano la nostra memoria.';
+const editorial = await readFile(new URL('../../docs/EDITORIAL.md', import.meta.url), 'utf8');
+const memoriterDescription = editorial.split('### Descrizione ufficiale')[1].split('### Crediti del progetto')[0]
+  .trim().split(/\r?\n\r?\n/);
 const platforms = [
   'https://www.youtube.com/@Memoriter_13/videos',
   'https://soundcloud.com/memoriter-13',
@@ -47,6 +52,9 @@ for (const width of [1440, 390]) {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     try {
+      await open(page, '/');
+      await page.getByText(memoriterSummary, { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await open(page, '/magazine');
       const main = page.getByRole('main');
       const filters = main.getByRole('group', { name: 'Categorie del Magazine' });
@@ -58,6 +66,7 @@ for (const width of [1440, 390]) {
         'Tutti', 'Dentro DR', 'Residenze', 'Artisti', 'Gear', 'Uscite', 'Scena ed eventi'
       ]);
       assert.deepEqual(await hrefs(cardLinks), paths);
+      await cards.first().getByText(memoriterSummary, { exact: true }).waitFor();
       assert.deepEqual(await ratios(main), entries.map((entry) => entry[2][0]));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       const positions = await Promise.all((await cards.all()).map((card) => card.boundingBox()));
@@ -102,6 +111,16 @@ for (const width of [1440, 390]) {
         await main.getByText(metadata, { exact: true }).waitFor();
         assert.deepEqual(await ratios(main), media);
         assert.equal(await main.locator('time, .dr-byline, iframe, img').count(), 0);
+        if (index === 0) {
+          const description = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Il progetto', exact: true }) });
+          assert.deepEqual(await description.locator('p').allTextContents(), memoriterDescription);
+          const credits = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Crediti', exact: true }) });
+          assert.deepEqual(await credits.locator('dt, dd').allTextContents(), [
+            'Creato e condotto da', 'Barbara Cavalier', 'Nato al', 'Fanfulla',
+            'Prodotto da', 'Enisslab e Muziki Factory', 'Registrato presso', 'Muziki Factory',
+            'Logo e grafiche', 'Olivia Spadolini'
+          ]);
+        }
         const detailLinks = main.getByRole('link');
         assert.deepEqual(await hrefs(detailLinks), ['/magazine', ...links]);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);

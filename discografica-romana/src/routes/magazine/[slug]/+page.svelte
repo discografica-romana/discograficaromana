@@ -52,6 +52,15 @@
               <HomeMedia image={media.image} ratio={media.ratio} />
             {/each}
           </div>
+        {:else if block.kind === 'credits'}
+          <section class="dr-prose reading-width">
+            <h2>Crediti</h2>
+            <dl>
+              {#each block.entries as { label, value } (label)}
+                <div><dt>{label}</dt><dd>{value}</dd></div>
+              {/each}
+            </dl>
+          </section>
         {:else}
           <ul class="dr-link-list reading-width body-links">
             {#each block.links as link (link.href)}
@@ -82,6 +91,8 @@
   .portrait { width: min(100%, 23rem); margin-inline: auto; }
   .square { width: min(100%, 33rem); margin-inline: auto; }
   .body-links { margin: -1rem auto 0; }
+  dl > div + div { margin-top: .5rem; }
+  dt { font-weight: 700; }
   .image-pair { display: grid; gap: 1rem; }
   .dr-detail-links { margin-top: 0; }
 
