@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 
 const base = new URL(process.env.CONTACT_TEST_URL ?? 'http://127.0.0.1:4178');
 const screens = process.env.CONTACT_SCREENSHOTS;
+const widths = [1440, 1024, 768, 390];
 let browser;
 before(async () => { browser = await chromium.launch({ channel: process.env.CONTACT_TEST_CHANNEL }); });
 after(async () => { await browser?.close(); });
@@ -55,6 +56,70 @@ async function checkLayout(page) {
     const ids = [...document.querySelectorAll('[id]')].map((node) => node.id);
     return { fits: document.documentElement.scrollWidth <= innerWidth, uniqueIds: new Set(ids).size === ids.length };
   }), { fits: true, uniqueIds: true });
+
+  const issues = await page.locator('.contact-flow > .contact-panel:visible').evaluate((panel) => {
+    const box = panel.getBoundingClientRect();
+    const css = getComputedStyle(panel);
+    const leftPadding = parseFloat(css.paddingLeft);
+    const rightPadding = parseFloat(css.paddingRight);
+    const left = box.left + parseFloat(css.borderLeftWidth) + leftPadding;
+    const right = box.right - parseFloat(css.borderRightWidth) - rightPadding;
+    const aligned = [
+      ':scope > h2:not(.sr-only)', '.public-form', '.contact-section-toggle', '.contact-choices', '.contact-choice'
+    ].join(', ');
+    const spans = [
+      '.contact-options', '.contact-category', '.public-module', '.public-review',
+      '.contact-field :is(input:not([type="radio"], [type="checkbox"]), textarea)'
+    ].join(', ');
+    const issues = leftPadding === rightPadding ? [] : ['asymmetric panel padding'];
+    for (const element of panel.querySelectorAll(aligned + ', ' + spans)) {
+      if (!element.getClientRects().length) continue;
+      const bounds = element.getBoundingClientRect();
+      if (Math.abs(bounds.right - right) > 1 ||
+          ((element.matches(aligned) || element.matches('h2')) && Math.abs(bounds.left - left) > 1)) {
+        issues.push(element.id || element.className || element.tagName);
+      }
+    }
+    return issues;
+  });
+  assert.deepEqual(issues, [], page.url());
+}
+
+async function checkNavigationActions(page) {
+  const change = button(page, 'Cambia tipologia di richiesta');
+  const back = link(page, 'Torna al progetto musicale');
+  const metrics = await page.locator('.public-navigation > :is(a, button)').evaluateAll((actions) => actions.map((action) => {
+    const box = action.getBoundingClientRect();
+    const css = getComputedStyle(action);
+    const range = document.createRange();
+    range.selectNodeContents(action);
+    return {
+      top: box.top, bottom: box.bottom, height: box.height,
+      textTop: range.getBoundingClientRect().top,
+      style: [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, css.padding, css.margin]
+    };
+  }));
+  assert.equal(metrics.length, 2);
+  const [first, second] = metrics;
+  assert.deepEqual(first.style, second.style);
+  assert.ok(first.height >= 44 && Math.abs(first.height - second.height) < 1);
+  if (Math.abs(first.top - second.top) < 1) {
+    assert.ok(Math.abs(first.textTop - second.textTop) < 1);
+  } else {
+    assert.ok(second.top >= first.bottom);
+  }
+  await change.focus();
+  await page.keyboard.press('Tab');
+  await back.and(page.locator(':focus-visible')).waitFor();
+  const getOutline = (element) => getComputedStyle(element).outline;
+  const linkOutline = await back.evaluate(getOutline);
+  await page.keyboard.press('Shift+Tab');
+  await change.and(page.locator(':focus-visible')).waitFor();
+  assert.equal(await change.evaluate(getOutline), linkOutline);
+  await change.hover();
+  const linkColor = await change.evaluate((element) => getComputedStyle(element).color);
+  await back.hover();
+  assert.equal(await back.evaluate((element) => getComputedStyle(element).color), linkColor);
 }
 
 async function checkSectionFocus(page, id) {
@@ -76,7 +141,7 @@ async function checkAssessmentGrid(page, columns) {
   assert.deepEqual(groups, Array.from({ length: 4 }, () => ({ columns, sameWidth: true, sameHeight: true })));
 }
 
-for (const width of [1440, 768, 390]) {
+for (const width of widths) {
   test('assessment, optional modules, completion and privacy at ' + width, () => scenario(width, async (page) => {
     const traffic = [];
     page.on('request', (request) => traffic.push([request.url(), request.method(), request.postData()]));
@@ -102,7 +167,7 @@ for (const width of [1440, 768, 390]) {
       'varied', 'unknown', 'direct-contact'
     ]);
     await checkLayout(page);
-    await checkAssessmentGrid(page, width === 1440 ? 3 : width === 768 ? 2 : 1);
+    await checkAssessmentGrid(page, width >= 1024 ? 3 : width === 768 ? 2 : 1);
     await screenshot(page, 'contatti-' + width + '.png');
     await stage(page, 'idea').focus();
     const beforePhase = await page.evaluate(() => scrollY);
@@ -150,6 +215,7 @@ for (const width of [1440, 768, 390]) {
     await page.getByRole('checkbox', { name: 'Live session', exact: true }).check();
     const headings = page.locator('.public-module h4');
     assert.deepEqual(await headings.allTextContents(), ['Grafica e identità visiva', 'Video e live session', 'Pubblicazione e distribuzione']);
+    await checkLayout(page);
     await headings.first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
     await screenshot(page, 'approfondimenti-' + width + '.png');
     if (width === 390) await screenshot(page, 'approfondimenti-pagina-390.png', true);
@@ -196,6 +262,7 @@ for (const width of [1440, 768, 390]) {
     await contacts(page);
     await page.getByText('Rivedi le risposte', { exact: true }).click();
     assert.match(await page.locator('.public-review').nth(1).innerText(), /Editing e mix[\s\S]*Live session/);
+    await checkLayout(page);
     await button(page, 'Richiedi un primo confronto').click();
     await completion(page).and(page.locator(':focus')).waitFor();
     assert.equal(await page.getByText('La richiesta non è stata inviata.', { exact: true }).count(), 1);
@@ -260,7 +327,11 @@ for (const width of [1440, 768, 390]) {
         title.getBoundingClientRect().top >= document.querySelector('.dr-header').getBoundingClientRect().bottom - 1));
       await checkLayout(page);
       if (['residency', 'vinyl', 'distribution'].includes(kind)) assert.deepEqual(await selected(page), [kind]);
-      if (kind === 'assessment') assert.equal(await stage(page, 'idea').isVisible(), true);
+      if (kind === 'assessment') {
+        assert.equal(await stage(page, 'idea').isVisible(), true);
+        const available = await page.locator('#richiesta .public-form').evaluate((form) => form.clientWidth);
+        await checkAssessmentGrid(page, available >= 672 ? 3 : available >= 480 ? 2 : 1);
+      }
       if (kind === 'event') {
         assert.equal(await page.getByRole('radio', { name: 'Workshop', exact: true }).isVisible(), true);
         await screenshot(page, 'eventi-incorporato-' + width + '.png');
@@ -427,6 +498,7 @@ test('synthetic alternatives, main calls to action and exit protection', () => s
 
   await open(page, '/contact?richiesta=studi&esigenza=malformed');
   await link(page, 'Utilizzare uno studio').click();
+  await module(page, 'studio').and(page.locator(':checked')).waitFor();
   assert.deepEqual(await selected(page), ['studio']);
   await link(page, 'Cambia esigenza').click();
   await link(page, 'Informazioni su spazi e strumentazione').click();
@@ -437,6 +509,7 @@ test('synthetic alternatives, main calls to action and exit protection', () => s
   await open(page);
   await button(page, 'La mia richiesta non riguarda un progetto musicale').click();
   await link(page, 'Altre informazioni').click();
+  await field(page, 'information-note').waitFor();
   assert.equal(await stage(page, 'idea').count(), 0);
   await contacts(page);
   await button(page, 'Completa la richiesta').click();
@@ -453,7 +526,7 @@ test('synthetic alternatives, main calls to action and exit protection', () => s
   await completion(page).waitFor();
 }));
 
-for (const width of [1440, 768, 390]) {
+for (const width of widths) {
   test('explicit return from alternative categories preserves the musical draft at ' + width, () => scenario(width, async (page) => {
     const change = button(page, 'Cambia tipologia di richiesta');
     const selector = page.getByRole('region', { name: 'Altre richieste', exact: true });
@@ -477,6 +550,8 @@ for (const width of [1440, 768, 390]) {
     await selector.getByRole('link', { name: 'Eventi e progetti culturali', exact: true }).click();
     await title.and(page.locator(':focus')).waitFor();
     await screenshot(page, 'categoria-eventi-' + width + '.png');
+    await checkLayout(page);
+    await checkNavigationActions(page);
     await change.click();
     await selector.getByRole('link', { name: 'Torna al progetto musicale', exact: true }).click();
     await checkSectionFocus(page, 'project');
@@ -484,6 +559,17 @@ for (const width of [1440, 768, 390]) {
     assert.equal(await stage(page, 'mastered').isChecked(), true);
     await alternate.click();
     await selector.getByRole('link', { name: 'Collaborazioni', exact: true }).click();
+    await title.and(page.locator(':focus')).waitFor();
+    await checkLayout(page);
+    await checkNavigationActions(page);
+    for (const [label, screenshotName] of [['Spazi', 'categoria-spazi'], ['Altre informazioni', 'altre-informazioni']]) {
+      await change.click();
+      await selector.getByRole('link', { name: label, exact: true }).click();
+      await title.and(page.locator(':focus')).waitFor();
+      await checkLayout(page);
+      await checkNavigationActions(page);
+      await screenshot(page, screenshotName + '-' + width + '.png');
+    }
     await back.click();
     await checkSectionFocus(page, 'project');
     assert.equal(await field(page, 'contact-phone').inputValue(), '060000001');

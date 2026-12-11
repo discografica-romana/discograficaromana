@@ -187,7 +187,7 @@
 {/snippet}
 
 {#if onalternative && !shortcutInAssessment}
-  <div class="dr-actions public-switch">
+  <div class="public-navigation public-switch">
     {@render alternativeLink()}
     {#if !project || studioUse}
       <a class="dr-text-link contact-link" href="/contact">Torna al progetto musicale</a>
@@ -393,6 +393,22 @@
 <style>
   .public-title:not(.sr-only) { margin-bottom: .65rem; }
   .public-switch { margin-block: .25rem .65rem; }
+  .public-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem 1.15rem;
+  }
+  .public-navigation :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: .2rem 0;
+    font: inherit;
+    line-height: 1.35;
+  }
   .public-shortcuts { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin-block: .15rem .65rem; }
   .public-shortcuts button { min-height: 2.75rem; text-align: start; }
   .public-label { font-weight: 700; margin-block: .65rem .15rem; }
@@ -411,7 +427,7 @@
   .public-review { margin-block: .75rem; overflow-wrap: anywhere; }
   .public-review dt { font-weight: 600; }
   .public-review dd { margin: 0 0 .45rem; }
-  .public-form { max-width: 44rem; container: public-form / inline-size; }
+  .public-form { width: 100%; max-width: none; container: public-form / inline-size; }
   .public-title.sr-only + .public-form { margin-top: 0; }
   .public-form :global(.contact-section-summary) { white-space: normal; line-height: 1.2; }
   .public-form :global(.contact-section-body) { padding-block: .35rem 1rem; }
